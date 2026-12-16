@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from engine.cli import main as cli_main
-from engine.ledger import load_all_records, load_lenses
+from engine.ledger import load_all_records, load_lenses, load_profiles
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
@@ -19,9 +19,18 @@ def test_seed_dataset_and_lenses_validate_cleanly() -> None:
     lenses = load_lenses(DATA_DIR / "lenses.json")
     assert len(lenses) == 3
     records = load_all_records(DATA_DIR)
-    assert len(records) >= 10
+    assert len(records) >= 20
+    ids = {r.id for r in records}
+    assert "ca_sb_53_transparency_2025" not in ids
+    assert "x_sacks_porwell_2026_12_10" not in ids
+    assert "ca_sb53_transparency_frontier_ai_act" in ids
+    assert "david_sacks_p_orwell_vs_p_doom" in ids
     assert any(r.tier.value == "actor_signal" for r in records)
     assert any(r.tier.value == "enacted_law" for r in records)
+
+    profiles, note = load_profiles(DATA_DIR)
+    assert len(profiles) >= 44
+    assert "verbatim" in note.lower()
 
 
 def test_cli_validate_score_ingest_and_export_web(
@@ -130,3 +139,6 @@ def test_cli_validate_score_ingest_and_export_web(
     exp_out = json.loads(capsys.readouterr().out)
     assert exp_out["record_count"] == initial_total + 1
     assert web_out.exists()
+    exported_bundle = json.loads(web_out.read_text(encoding="utf-8"))
+    assert exported_bundle["profile_count"] >= 44
+    assert len(exported_bundle["profiles"]) == exported_bundle["profile_count"]

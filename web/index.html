@@ -15,6 +15,7 @@
         <span class="badge" id="datasetDigest">ledger: loading...</span>
       </div>
       <div class="topbar-links">
+        <a class="btn" href="#playersSection" id="jumpPlayersBtn">Players (<span id="topProfileCount">0</span>)</a>
         <button class="btn primary" id="openScoutBtn" type="button">+ Paste X Scout JSONL</button>
         <button class="btn" id="resetAllBtn" type="button">Reset Defaults</button>
         <a class="btn" href="https://github.com/Jonathan-N-Turner/triad" target="_blank" rel="noopener">GitHub Repo</a>
@@ -97,7 +98,7 @@
       </div>
 
       <div>
-        <section class="card">
+        <section class="card" id="ledgerSection">
           <h2 class="card-title">
             <span>Evidence Ledger (Toggle Instruments ON / OFF)</span>
             <span class="badge" id="ledgerStats">0 / 0</span>
@@ -122,6 +123,24 @@
         </section>
       </div>
     </div>
+
+    <section class="card players-section" id="playersSection" aria-label="AI policy players and companies directory">
+      <h2 class="card-title">
+        <span>Players &amp; Companies Reference (<span id="profileCountBadge">0</span>)</span>
+        <span class="badge">Fact Quotes Separated From Editorial Lean</span>
+      </h2>
+      <p class="players-note" id="profilesNote"></p>
+      <div class="filter-bar">
+        <input id="profileSearchInput" class="search-input" type="search" placeholder="Search company, leader, lawmaker, quote..." />
+        <div class="profile-groups" id="profileGroupButtons"></div>
+      </div>
+      <div class="players-grid">
+        <div class="players-list" id="playersList"></div>
+        <div class="player-detail" id="playerDetail">
+          <span style="color: var(--muted); font-size: 0.85rem;">Select a player or company to inspect verified verbatim quotes, primary links, and matching ledger entries.</span>
+        </div>
+      </div>
+    </section>
   </div>
 
   <div class="modal-backdrop" id="scoutModal" aria-hidden="true">

@@ -124,24 +124,64 @@ def compute_dataset_digest(records: list[InstrumentRecord]) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def load_profiles(data_dir: str | Path) -> tuple[list[dict[str, Any]], str]:
+    """Load and deduplicate actor/company profile JSON files from ``data/profiles/``."""
+    profiles_dir = Path(data_dir) / "profiles"
+    if not profiles_dir.is_dir():
+        return [], ""
+
+    seen: set[str] = set()
+    profiles: list[dict[str, Any]] = []
+    notes: list[str] = []
+
+    for file_path in sorted(profiles_dir.glob("*.json")):
+        raw = json.loads(file_path.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            file_note = raw.get("note")
+            if isinstance(file_note, str) and file_note.strip():
+                notes.append(file_note.strip())
+            items = raw.get("profiles", [])
+        elif isinstance(raw, list):
+            items = raw
+        else:
+            raise ValueError(f"{file_path}: expected JSON object with 'profiles' list or JSON array")
+
+        if not isinstance(items, list):
+            raise ValueError(f"{file_path}: 'profiles' must be a JSON array")
+
+        for item in items:
+            if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+                raise ValueError(f"{file_path}: each profile entry must be an object with string 'id'")
+            pid = item["id"]
+            if pid in seen:
+                continue
+            seen.add(pid)
+            profiles.append(item)
+
+    return profiles, " ".join(notes)
+
+
 def export_web_bundle(
     data_dir: str | Path,
     output_path: str | Path,
 ) -> dict[str, Any]:
-    """Compile validated instruments, signals, lenses, and precomputed defaults for web/."""
+    """Compile validated instruments, signals, profiles, lenses, and defaults for web/."""
     root = Path(data_dir)
     lenses = load_lenses(root / "lenses.json")
     records = load_all_records(root)
+    profiles, profiles_note = load_profiles(root)
     digest = compute_dataset_digest(records)
 
-    inputs = [record_to_input(r) for r in records]
+    default_inputs = [record_to_input(r) for r in records if r.notes != "opt_in_benchmark"]
     default_lens = lens_to_config(lenses[0])
-    default_portfolio = project_portfolio(inputs, default_lens)
+    default_portfolio = project_portfolio(default_inputs, default_lens)
 
     bundle: dict[str, Any] = {
-        "schema_version": "0.1.0",
+        "schema_version": "0.2.0",
         "dataset_sha256": digest,
         "record_count": len(records),
+        "profile_count": len(profiles),
+        "profiles_note": profiles_note,
         "mechanism_weights": {
             code: {"o": w[0], "d": w[1], "a": w[2]}
             for code, w in MECHANISM_BASE_WEIGHTS.items()
@@ -149,6 +189,7 @@ def export_web_bundle(
         "tier_multipliers": dict(TIER_MULTIPLIERS),
         "lenses": [lens.model_dump(mode="json") for lens in lenses],
         "records": [rec.model_dump(mode="json") for rec in records],
+        "profiles": profiles,
         "reference_balanced_final": asdict(default_portfolio.final),
     }
 

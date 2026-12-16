@@ -10,6 +10,50 @@
     return 0;
   }
 
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(value) {
+    const raw = String(value || "").trim();
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return "#";
+  }
+
+  function defaultEnabledIds(records) {
+    return new Set(
+      records.filter((r) => r.notes !== "opt_in_benchmark").map((r) => r.id)
+    );
+  }
+
+  function actorSearchToken(profile) {
+    // Strip parenthetical clarifications like "xAI (now SpaceX Super Intelligence, SpaceXSI)"
+    const raw = String(profile.name || "").replace(/\s*\([^)]*\)/g, "").trim();
+    return raw || String(profile.name || "");
+  }
+
+  function countLedgerMatches(records, token) {
+    const q = token.trim().toLowerCase();
+    if (!q) return 0;
+    return records.filter((r) => {
+      const hay = `${r.title} ${r.actors.join(" ")} ${r.section_or_quote}`.toLowerCase();
+      return hay.includes(q);
+    }).length;
+  }
+
+  function leanClassFromEstimate(estimate) {
+    const text = String(estimate || "").toLowerCase();
+    if (text.startsWith("orwell")) return "Orwell";
+    if (text.startsWith("doom")) return "Doom";
+    if (text.startsWith("abundance")) return "Abundance";
+    return "Balanced";
+  }
+
   const state = {
     bundle: null,
     lenses: [],
@@ -26,10 +70,16 @@
     selectedId: null,
     // Per-instrument live what-if overrides (mechanisms, horizon_years, gating_index)
     overrides: new Map(),
+    // Players & Companies directory state
+    profiles: [],
+    profileGroup: "All",
+    profileQuery: "",
+    selectedProfileId: null,
   };
 
   const els = {
     datasetDigest: document.getElementById("datasetDigest"),
+    topProfileCount: document.getElementById("topProfileCount"),
     valO: document.getElementById("valO"),
     valD: document.getElementById("valD"),
     valA: document.getElementById("valA"),
@@ -55,10 +105,17 @@
     betaSlider: document.getElementById("betaSlider"),
     betaVal: document.getElementById("betaVal"),
     searchInput: document.getElementById("searchInput"),
+    ledgerSection: document.getElementById("ledgerSection"),
     ledgerList: document.getElementById("ledgerList"),
     ledgerStats: document.getElementById("ledgerStats"),
     inspectorTier: document.getElementById("inspectorTier"),
     inspectorBody: document.getElementById("inspectorBody"),
+    profileCountBadge: document.getElementById("profileCountBadge"),
+    profilesNote: document.getElementById("profilesNote"),
+    profileSearchInput: document.getElementById("profileSearchInput"),
+    profileGroupButtons: document.getElementById("profileGroupButtons"),
+    playersList: document.getElementById("playersList"),
+    playerDetail: document.getElementById("playerDetail"),
     resetAllBtn: document.getElementById("resetAllBtn"),
     openScoutBtn: document.getElementById("openScoutBtn"),
     closeScoutBtn: document.getElementById("closeScoutBtn"),
@@ -152,7 +209,7 @@
       const isFinal = idx === portfolio.trajectory.length - 1;
       if (isFinal) return;
       parts.push(
-        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isSelected ? 6 : 3.6}" fill="${isSelected ? "#38bdf8" : "#cbd5e1"}" opacity="0.9" style="cursor:pointer" data-inst="${step.instrument_id}"><title>${step.date}: ${step.instrument_id}</title></circle>`
+        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isSelected ? 6 : 3.6}" fill="${isSelected ? "#38bdf8" : "#cbd5e1"}" opacity="0.9" style="cursor:pointer" data-inst="${escapeHtml(step.instrument_id)}"><title>${escapeHtml(step.date)}: ${escapeHtml(step.instrument_id)}</title></circle>`
       );
     });
 
@@ -215,7 +272,7 @@
     const idxs = Array.from(new Set([0, Math.floor(denom / 2), denom]));
     for (const i of idxs) {
       const x = padL + (innerW * i) / denom;
-      parts.push(`<text x="${x}" y="${H - 6}" text-anchor="middle" fill="#8b9bb4" font-size="10" font-family="monospace">${states[i].label}</text>`);
+      parts.push(`<text x="${x}" y="${H - 6}" text-anchor="middle" fill="#8b9bb4" font-size="10" font-family="monospace">${escapeHtml(states[i].label)}</text>`);
     }
 
     els.timelineSvg.innerHTML = parts.join("");
@@ -227,7 +284,7 @@
       if (state.filterMode === "hard" && r.tier === "actor_signal") return false;
       if (state.filterMode === "signals" && r.tier !== "actor_signal") return false;
       if (!query) return true;
-      const hay = `${r.title} ${r.id} ${r.jurisdiction} ${r.actors.join(" ")} ${r.mechanisms.join(" ")}`.toLowerCase();
+      const hay = `${r.title} ${r.id} ${r.jurisdiction} ${r.actors.join(" ")} ${r.mechanisms.join(" ")} ${r.section_or_quote}`.toLowerCase();
       return hay.includes(query);
     });
 
@@ -240,19 +297,23 @@
         const attr = Engine.scoreInstrument(eff, lens, options);
         const checked = state.enabledIds.has(rec.id) && (state.includeSignals || rec.tier !== "actor_signal");
         const selected = rec.id === state.selectedId;
+        const optInBadge =
+          rec.notes === "opt_in_benchmark"
+            ? '<span class="optin-tag">OPT-IN STRESS CASE</span>'
+            : "";
         return `
-          <div class="inst-row ${selected ? "selected" : ""} ${checked ? "" : "inactive"}" data-row="${rec.id}">
-            <input type="checkbox" data-check="${rec.id}" ${state.enabledIds.has(rec.id) ? "checked" : ""} aria-label="Toggle ${rec.title}" />
+          <div class="inst-row ${selected ? "selected" : ""} ${checked ? "" : "inactive"}" data-row="${escapeHtml(rec.id)}">
+            <input type="checkbox" data-check="${escapeHtml(rec.id)}" ${state.enabledIds.has(rec.id) ? "checked" : ""} aria-label="Toggle ${escapeHtml(rec.title)}" />
             <div>
-              <div class="inst-title">${rec.title}</div>
+              <div class="inst-title">${escapeHtml(rec.title)}${optInBadge}</div>
               <div class="inst-meta">
-                <span>${rec.date}</span>
-                <span>${rec.jurisdiction}</span>
-                <span>${rec.tier}</span>
+                <span>${escapeHtml(rec.date)}</span>
+                <span>${escapeHtml(rec.jurisdiction)}</span>
+                <span>${escapeHtml(rec.tier)}</span>
                 <span>O:${fmtSigned(attr.net_o, 2)} D:${fmtSigned(attr.net_d, 2)} A:${fmtSigned(attr.net_a, 2)}</span>
               </div>
             </div>
-            <span class="lean-pill lean-${attr.dominant_lean}">${attr.dominant_lean}</span>
+            <span class="lean-pill lean-${escapeHtml(attr.dominant_lean)}">${escapeHtml(attr.dominant_lean)}</span>
           </div>
         `;
       })
@@ -290,23 +351,23 @@
     const mechButtons = baseRec.mechanisms
       .map((code) => {
         const isOn = eff.mechanisms.includes(code);
-        return `<button type="button" class="mech-pill ${isOn ? "" : "off"}" data-mech="${code}">${code}</button>`;
+        return `<button type="button" class="mech-pill ${isOn ? "" : "off"}" data-mech="${escapeHtml(code)}">${escapeHtml(code)}</button>`;
       })
       .join("");
 
     els.inspectorBody.innerHTML = `
       <div style="display:flex; justify-content:space-between; gap:8px; align-items:start;">
-        <strong style="color:var(--text); font-size:0.95rem;">${baseRec.title}</strong>
-        <span class="lean-pill lean-${attr.dominant_lean}">${attr.dominant_lean}</span>
+        <strong style="color:var(--text); font-size:0.95rem;">${escapeHtml(baseRec.title)}</strong>
+        <span class="lean-pill lean-${escapeHtml(attr.dominant_lean)}">${escapeHtml(attr.dominant_lean)}</span>
       </div>
       <div class="inst-meta" style="margin-top:4px;">
-        <span>${baseRec.date}</span>
-        <span>Actors: ${baseRec.actors.join(", ")}</span>
-        <a href="${baseRec.source_url}" target="_blank" rel="noopener">Primary Source &nearr;</a>
+        <span>${escapeHtml(baseRec.date)}</span>
+        <span>Actors: ${escapeHtml(baseRec.actors.join(", "))}</span>
+        <a href="${escapeHtml(safeUrl(baseRec.source_url))}" target="_blank" rel="noopener">Primary Source &nearr;</a>
       </div>
-      <div class="quote-box">${baseRec.section_or_quote}</div>
+      <div class="quote-box">${escapeHtml(baseRec.section_or_quote)}</div>
       <div style="font-size:0.78rem; color:var(--muted); margin-bottom:4px;">
-        <strong>Falsifiable 12m indicator:</strong> ${baseRec.falsifiable_12m_indicator}
+        <strong>Falsifiable 12m indicator:</strong> ${escapeHtml(baseRec.falsifiable_12m_indicator)}
       </div>
       <div style="font-size:0.76rem; color:var(--muted); margin-top:10px;">
         Toggle individual statutory/technical mechanisms (what-if):
@@ -362,6 +423,142 @@
     });
   }
 
+  function renderPlayers() {
+    if (!els.playersList || !els.playerDetail) return;
+
+    const query = state.profileQuery.trim().toLowerCase();
+    const visible = state.profiles.filter((p) => {
+      if (state.profileGroup !== "All" && p.group !== state.profileGroup) return false;
+      if (!query) return true;
+      const quotesText = (p.quotes || []).map((q) => q.text || "").join(" ");
+      const hay = `${p.name} ${p.role || ""} ${p.group || ""} ${p.type || ""} ${p.summary || ""} ${quotesText}`.toLowerCase();
+      return hay.includes(query);
+    });
+
+    if (els.profileGroupButtons) {
+      els.profileGroupButtons.querySelectorAll("[data-pgroup]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-pgroup") === state.profileGroup);
+      });
+    }
+
+    els.playersList.innerHTML = visible.length
+      ? visible
+          .map((p) => {
+            const selected = p.id === state.selectedProfileId;
+            const leanCls = leanClassFromEstimate(p.lean_estimate);
+            return `
+              <div class="player-row ${selected ? "selected" : ""}" data-profile="${escapeHtml(p.id)}">
+                <div>
+                  <div class="player-name">${escapeHtml(p.name)}</div>
+                  <div class="player-sub">${escapeHtml(p.group)} · ${escapeHtml(p.role || "")}</div>
+                </div>
+                <span class="lean-pill lean-${escapeHtml(leanCls)}">${escapeHtml(leanCls)}</span>
+              </div>
+            `;
+          })
+          .join("")
+      : `<div style="color:var(--muted); font-size:0.84rem; padding:12px;">No matching profiles.</div>`;
+
+    els.playersList.querySelectorAll("[data-profile]").forEach((row) => {
+      row.addEventListener("click", () => {
+        state.selectedProfileId = row.getAttribute("data-profile");
+        renderPlayers();
+      });
+    });
+
+    const activeProfile =
+      state.profiles.find((p) => p.id === state.selectedProfileId) || visible[0] || null;
+    if (!activeProfile) {
+      els.playerDetail.innerHTML =
+        '<span style="color:var(--muted); font-size:0.85rem;">Select a player or company to inspect verified verbatim quotes and primary links.</span>';
+      return;
+    }
+
+    const token = actorSearchToken(activeProfile);
+    const matchCount = countLedgerMatches(state.records, token);
+    const linksObj = activeProfile.links || {};
+    const linkBtns = Object.entries(linksObj)
+      .filter(([, url]) => typeof url === "string" && /^https?:\/\//i.test(url))
+      .map(
+        ([label, url]) =>
+          `<a class="btn" href="${escapeHtml(safeUrl(url))}" target="_blank" rel="noopener">${escapeHtml(label.toUpperCase())} &nearr;</a>`
+      )
+      .join("");
+
+    const roleSourceLink =
+      activeProfile.role_source && /^https?:\/\//i.test(activeProfile.role_source)
+        ? ` (<a href="${escapeHtml(safeUrl(activeProfile.role_source))}" target="_blank" rel="noopener">source &nearr;</a>)`
+        : "";
+
+    const quotesHtml = (activeProfile.quotes || [])
+      .map((q) => {
+        const label = q.label === "REPORT" ? "REPORT" : "FACT";
+        const srcLink =
+          q.url && /^https?:\/\//i.test(q.url)
+            ? `<a href="${escapeHtml(safeUrl(q.url))}" target="_blank" rel="noopener">Primary Link &nearr;</a>`
+            : "";
+        return `
+          <div class="quote-box">
+            <div style="margin-bottom:4px;">
+              <span class="fact-pill fact-${label}">${label}</span>
+              <span style="font-family:var(--mono); font-size:0.72rem; color:var(--muted);">${escapeHtml(q.date || "")}</span>
+              ${srcLink ? ` · ${srcLink}` : ""}
+            </div>
+            <div>&ldquo;${escapeHtml(q.text)}&rdquo;</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const notesHtml = activeProfile.notes
+      ? `<div style="font-size:0.76rem; color:var(--muted); margin-top:8px;"><strong>Provenance note:</strong> ${escapeHtml(activeProfile.notes)}</div>`
+      : "";
+
+    const filterBtnHtml =
+      matchCount > 0
+        ? `<button type="button" class="btn primary" id="filterByActorBtn">Filter Ledger by ${escapeHtml(token)} (${matchCount})</button>`
+        : `<button type="button" class="btn" id="filterByActorBtn">Search Ledger for ${escapeHtml(token)} (0 current matches)</button>`;
+
+    els.playerDetail.innerHTML = `
+      <div class="player-header">
+        <div>
+          <strong style="color:var(--text); font-size:1.02rem;">${escapeHtml(activeProfile.name)}</strong>
+          <div class="player-sub">${escapeHtml(activeProfile.role || "")}${roleSourceLink}</div>
+        </div>
+        <span class="badge">${escapeHtml(activeProfile.group)} · ${escapeHtml(activeProfile.type)}</span>
+      </div>
+      <p style="margin:10px 0 6px; font-size:0.85rem; color:var(--text);">${escapeHtml(activeProfile.summary || "")}</p>
+      <div class="player-links">
+        ${filterBtnHtml}
+        ${linkBtns}
+      </div>
+      <div class="editorial-box">
+        <strong>Editorial Lean (not scored in ledger):</strong> ${escapeHtml(activeProfile.lean_estimate || "Unspecified")}
+      </div>
+      <div style="font-size:0.76rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:10px;">
+        Verified Verbatim Quotes
+      </div>
+      ${quotesHtml || '<div style="color:var(--muted); font-size:0.82rem; margin-top:6px;">No verbatim quotes recorded.</div>'}
+      ${notesHtml}
+    `;
+
+    const filterBtn = document.getElementById("filterByActorBtn");
+    if (filterBtn) {
+      filterBtn.addEventListener("click", () => {
+        state.searchQuery = token;
+        state.filterMode = "all";
+        els.searchInput.value = token;
+        document.querySelectorAll("[data-filter]").forEach((b) =>
+          b.classList.toggle("active", b.getAttribute("data-filter") === "all")
+        );
+        render();
+        if (els.ledgerSection) {
+          els.ledgerSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+  }
+
   function render() {
     if (!state.bundle) return;
     const lens = currentLens();
@@ -401,6 +598,7 @@
     renderTimeline(portfolio);
     renderLedger(lens, options);
     renderInspector(lens, options);
+    renderPlayers();
   }
 
   function wireControls() {
@@ -428,6 +626,12 @@
       state.searchQuery = els.searchInput.value;
       render();
     });
+    if (els.profileSearchInput) {
+      els.profileSearchInput.addEventListener("input", () => {
+        state.profileQuery = els.profileSearchInput.value;
+        renderPlayers();
+      });
+    }
     document.querySelectorAll("[data-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.filterMode = btn.getAttribute("data-filter");
@@ -444,11 +648,17 @@
       state.includeSignals = true;
       state.enableCoupling = true;
       state.assumeEnacted = false;
+      state.filterMode = "all";
+      state.searchQuery = "";
       state.overrides.clear();
-      state.enabledIds = new Set(state.records.map((r) => r.id));
+      state.enabledIds = defaultEnabledIds(state.records);
+      els.searchInput.value = "";
       els.toggleSignals.checked = true;
       els.toggleCoupling.checked = true;
       els.toggleAssumeEnacted.checked = false;
+      document.querySelectorAll("[data-filter]").forEach((b) =>
+        b.classList.toggle("active", b.getAttribute("data-filter") === "all")
+      );
       render();
     });
 
@@ -496,7 +706,7 @@
             title: String(obj.title),
             tier: String(obj.tier),
             jurisdiction: String(obj.jurisdiction || "GLOBAL"),
-            actors: Array.isArray(obj.actors) ? obj.actors : ["X Scout"],
+            actors: Array.isArray(obj.actors) ? obj.actors.map(String) : ["X Scout"],
             source_url: String(obj.source_url || "https://x.com"),
             section_or_quote: String(obj.section_or_quote || ""),
             mechanisms: obj.mechanisms,
@@ -504,6 +714,7 @@
             gating_index: Number(obj.gating_index || 0),
             delivery_reliability: Number(obj.delivery_reliability || 0.8),
             falsifiable_12m_indicator: String(obj.falsifiable_12m_indicator || "Pending checkpoint"),
+            notes: obj.notes ? String(obj.notes) : null,
           });
         } catch (err) {
           els.scoutStatus.className = "error-msg";
@@ -538,12 +749,18 @@
     state.bundle = bundle;
     state.lenses = bundle.lenses;
     state.records = bundle.records;
-    state.enabledIds = new Set(bundle.records.map((r) => r.id));
+    state.profiles = Array.isArray(bundle.profiles) ? bundle.profiles : [];
+    state.enabledIds = defaultEnabledIds(bundle.records);
     state.selectedId = bundle.records.length ? bundle.records[bundle.records.length - 1].id : null;
+    state.selectedProfileId = state.profiles.length ? state.profiles[0].id : null;
 
     els.datasetDigest.textContent = `sha256: ${bundle.dataset_sha256.slice(0, 12)}`;
+    if (els.topProfileCount) els.topProfileCount.textContent = String(state.profiles.length);
+    if (els.profileCountBadge) els.profileCountBadge.textContent = String(state.profiles.length);
+    if (els.profilesNote) els.profilesNote.textContent = bundle.profiles_note || "";
+
     els.lensButtons.innerHTML = state.lenses
-      .map((l) => `<button type="button" class="btn" data-lens="${l.id}">${l.name}</button>`)
+      .map((l) => `<button type="button" class="btn" data-lens="${escapeHtml(l.id)}">${escapeHtml(l.name)}</button>`)
       .join("");
     els.lensButtons.querySelectorAll("[data-lens]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -554,10 +771,29 @@
       });
     });
 
+    if (els.profileGroupButtons) {
+      const groupOrder = ["All"];
+      for (const p of state.profiles) {
+        if (p.group && !groupOrder.includes(p.group)) groupOrder.push(p.group);
+      }
+      els.profileGroupButtons.innerHTML = groupOrder
+        .map((g) => {
+          const count = g === "All" ? state.profiles.length : state.profiles.filter((p) => p.group === g).length;
+          return `<button type="button" class="btn ${g === "All" ? "active" : ""}" data-pgroup="${escapeHtml(g)}">${escapeHtml(g)} (${count})</button>`;
+        })
+        .join("");
+      els.profileGroupButtons.querySelectorAll("[data-pgroup]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.profileGroup = btn.getAttribute("data-pgroup");
+          renderPlayers();
+        });
+      });
+    }
+
     render();
   }
 
   init().catch((err) => {
-    els.inspectorBody.innerHTML = `<div class="error-msg">Initialization error: ${err.message}</div>`;
+    els.inspectorBody.innerHTML = `<div class="error-msg">Initialization error: ${escapeHtml(err.message)}</div>`;
   });
 })();

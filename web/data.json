@@ -1,7 +1,9 @@
 {
-  "schema_version": "0.1.0",
-  "dataset_sha256": "71c15a67e925556cb9b4dedab9be6dc0c9f95f9da14a578427a766f79d44a10e",
-  "record_count": 30,
+  "schema_version": "0.2.0",
+  "dataset_sha256": "da808ee8411703be8a1a62cc46b91ffe47b0ed0da1a352650e391a2364f3be9f",
+  "record_count": 28,
+  "profile_count": 44,
+  "profiles_note": "Quotes are verbatim. label FACT = the player's own words or official page; REPORT = press report. lean_estimate is an editorial estimate, not fact. X handles checked with the X API.",
   "mechanism_weights": {
     "mandatory_id_kyc": {
       "o": 0.38,
@@ -45,7 +47,7 @@
     },
     "safety_eval_transparency": {
       "o": -0.04,
-      "d": -0.16,
+      "d": -0.07,
       "a": 0.06
     },
     "local_hardware_capability": {
@@ -62,6 +64,11 @@
       "o": -0.18,
       "d": 0.04,
       "a": 0.26
+    },
+    "anti_surveillance_sovereignty": {
+      "o": -0.32,
+      "d": 0.02,
+      "a": 0.18
     }
   },
   "tier_multipliers": {
@@ -393,28 +400,6 @@
       "notes": null
     },
     {
-      "id": "ca_sb_53_transparency_2025",
-      "date": "2025-09-29",
-      "title": "California SB 53 (Transparency in Frontier Artificial Intelligence Act)",
-      "tier": "enacted_law",
-      "jurisdiction": "US-CA",
-      "actors": [
-        "California Legislature",
-        "Governor Newsom"
-      ],
-      "source_url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260SB53",
-      "section_or_quote": "Requires large frontier developers to publish safety frameworks, report critical safety incidents, and adds whistleblower protections without kill-switch mandates.",
-      "mechanisms": [
-        "safety_eval_transparency",
-        "compute_reporting_threshold"
-      ],
-      "horizon_years": 0.5,
-      "gating_index": 0.15,
-      "delivery_reliability": 0.85,
-      "falsifiable_12m_indicator": "Number of published frontier safety frameworks and critical incident disclosures without blocking open-weight releases.",
-      "notes": null
-    },
-    {
       "id": "us_eo_14365_national_ai_policy_framework",
       "date": "2025-12-11",
       "title": "Executive Order 14365 seeks a national AI policy framework and challenges conflicting state AI laws",
@@ -498,7 +483,7 @@
       "gating_index": 0.85,
       "delivery_reliability": 0.45,
       "falsifiable_12m_indicator": "Demonstrates how delayed surplus (T=8y) behind high conditionality (g=0.85) transfers mass from Abundance into Orwell.",
-      "notes": null
+      "notes": "opt_in_benchmark"
     },
     {
       "id": "us_eo_14409_voluntary_frontier_model_framework",
@@ -667,33 +652,12 @@
       "source_url": "https://x.com/DavidSacks/status/2131036907215990871",
       "section_or_quote": "Hysteria about the former makes the latter much more likely.",
       "mechanisms": [
-        "safety_eval_transparency"
+        "anti_surveillance_sovereignty"
       ],
       "horizon_years": 0.0,
       "gating_index": 0.0,
       "delivery_reliability": 0.9,
       "falsifiable_12m_indicator": "Whether federal AI legislation enacted by Dec 15, 2027 adds government access, licensing or surveillance powers over AI systems or users.",
-      "notes": null
-    },
-    {
-      "id": "x_sacks_porwell_2026_12_10",
-      "date": "2026-12-10",
-      "title": "David Sacks: Hysteria Over p(doom) Drives p(Orwell)",
-      "tier": "actor_signal",
-      "jurisdiction": "US-FED",
-      "actors": [
-        "David Sacks"
-      ],
-      "source_url": "https://x.com/DavidSacks/status/2131036907215990871",
-      "section_or_quote": "People in tech love debating their p(doom). They hardly ever discuss p(Orwell). Hysteria about the former makes the latter much more likely.",
-      "mechanisms": [
-        "liability_safe_harbor",
-        "state_patchwork_preemption"
-      ],
-      "horizon_years": 0.5,
-      "gating_index": 0.0,
-      "delivery_reliability": 0.7,
-      "falsifiable_12m_indicator": "Shift in US federal AI policy posture away from licensing/compute caps toward open deployment and preemption.",
       "notes": null
     },
     {
@@ -806,17 +770,1163 @@
       "notes": null
     }
   ],
+  "profiles": [
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "type": "company",
+      "group": "Companies",
+      "role": "AI research and deployment company",
+      "role_source": "https://openai.com/about/",
+      "summary": "Released open-weight models (gpt-oss) in August 2025 and frames open weights as widening access to AI.",
+      "quotes": [
+        {
+          "text": "It\u2019s part of our broader effort to ensure AI is available to the many and not concentrated in the hands of the few.",
+          "url": "https://openai.com/global-affairs/open-weights-and-ai-for-all/",
+          "date": "2025-08-05",
+          "label": "FACT"
+        },
+        {
+          "text": "Safety is foundational to our approach to releasing all our models, and is of particular importance for open models.",
+          "url": "https://openai.com/index/introducing-gpt-oss/",
+          "date": "2025-08-05",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://openai.com",
+        "x": "https://x.com/OpenAI"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "type": "company",
+      "group": "Companies",
+      "role": "AI safety and research company (X bio); Dario Amodei is CEO",
+      "role_source": "https://x.com/AnthropicAI",
+      "summary": "Says it has never advocated a ban on open-weights models, while noting open weights can carry higher misuse risk than closed models.",
+      "quotes": [
+        {
+          "text": "Anthropic has never advocated for a ban on open-weights models.",
+          "url": "https://www.anthropic.com/news/position-open-weights-models",
+          "date": "2026-07-27",
+          "label": "FACT"
+        },
+        {
+          "text": "Open-weights models that don\u2019t have dangerous capabilities are a public good",
+          "url": "https://www.anthropic.com/news/position-open-weights-models",
+          "date": "2026-07-27",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.anthropic.com",
+        "x": "https://x.com/AnthropicAI"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "spacexsi",
+      "name": "xAI (now SpaceX Super Intelligence, SpaceXSI)",
+      "type": "company",
+      "group": "Companies",
+      "role": "SpaceX subsidiary; x.ai now redirects to spacexsi.com",
+      "role_source": "https://spacexsi.com/news/xai-joins-spacex",
+      "summary": "Founded as xAI and acquired by SpaceX on Feb 2, 2026. Open-sourced its Grok Build coding agent in July 2026.",
+      "quotes": [
+        {
+          "text": "We're open-sourcing Grok Build, SpaceXSI's coding agent and TUI. The source is now available on GitHub.",
+          "url": "https://grok.com/news/grok-build-open-source",
+          "date": "2026-07-15",
+          "label": "FACT"
+        },
+        {
+          "text": "SpaceX announced today that it has acquired xAI.",
+          "url": "https://spacexsi.com/news/xai-joins-spacex",
+          "date": "2026-02-02",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://spacexsi.com",
+        "x": "https://x.com/SpaceXSI"
+      },
+      "lean_estimate": "Abundance (editorial estimate)",
+      "notes": "Wikipedia reports later renames (SpaceXAI in July 2026, SpaceXSI in October 2026); not checked on a primary page."
+    },
+    {
+      "id": "meta",
+      "name": "Meta",
+      "type": "company",
+      "group": "Companies",
+      "role": "Social technology company; Mark Zuckerberg is Founder, Chairman and CEO",
+      "role_source": "https://www.meta.com/about/leadership/",
+      "summary": "Says superintelligence should empower individuals, and that it will be careful about what it open sources.",
+      "quotes": [
+        {
+          "text": "We'll need to be rigorous about mitigating these risks and careful about what we choose to open source.",
+          "url": "https://www.meta.com/superintelligence/",
+          "date": "2025-07-30",
+          "label": "FACT"
+        },
+        {
+          "text": "Meta is a strong supporter of open source and I'm proud of these releases.",
+          "url": "https://x.com/finkd/status/2086755195535413696",
+          "date": "2026-08-10",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://about.meta.com",
+        "x": "https://x.com/Meta",
+        "x_ai": "https://x.com/AIatMeta"
+      },
+      "lean_estimate": "Abundance (editorial estimate)",
+      "notes": "about.meta.com returned HTTP 400 to curl but loaded through the web fetch tool."
+    },
+    {
+      "id": "google_deepmind",
+      "name": "Google / Google DeepMind",
+      "type": "company",
+      "group": "Companies",
+      "role": "Google's AI lab; Demis Hassabis is Chair, Google DeepMind and Chief Scientist, Alphabet",
+      "role_source": "https://blog.google/company-news/inside-google/message-ceo/next-chapter-ai-momentum/",
+      "summary": "Releases open Gemma models under Apache 2.0 alongside proprietary Gemini.",
+      "quotes": [
+        {
+          "text": "They complement our Gemini models, giving developers the industry's most powerful combination of both open and proprietary tools.",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/",
+          "date": "2026-04-02",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://deepmind.google",
+        "google": "https://blog.google",
+        "x": "https://x.com/GoogleDeepMind",
+        "x_google": "https://x.com/Google"
+      },
+      "lean_estimate": "Doom (editorial estimate)",
+      "notes": "deepmind.google/about still calls Hassabis 'Co-founder and CEO'; the Google blog post and his X bio say Chair and Chief Scientist, Alphabet. Both kept."
+    },
+    {
+      "id": "nvidia",
+      "name": "NVIDIA",
+      "type": "company",
+      "group": "Companies",
+      "role": "Chip and AI computing company; Jensen Huang is founder and CEO",
+      "role_source": "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Debuts-Nemotron-3-Family-of-Open-Models/",
+      "summary": "Releases open Nemotron models and founded the Open Secure AI Alliance.",
+      "quotes": [
+        {
+          "text": "\u201cOpen innovation is the foundation of AI progress,\u201d said Jensen Huang, founder and CEO of NVIDIA.",
+          "url": "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Debuts-Nemotron-3-Family-of-Open-Models/",
+          "date": "2025-12-15",
+          "label": "FACT"
+        },
+        {
+          "text": "NVIDIA Nemotron 3.5 Decision\u2014an open, customizable 8B model that\u2019s available today",
+          "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/",
+          "date": "2026-12-15",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.nvidia.com",
+        "x": "https://x.com/nvidia"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "microsoft",
+      "name": "Microsoft (Microsoft AI)",
+      "type": "company",
+      "group": "Companies",
+      "role": "Software and cloud company; Microsoft AI (MAI) builds its first-party models",
+      "role_source": "https://microsoft.ai/news/microsoft-ignite-2026/",
+      "summary": "Launched seven MAI models and a 'Licensed Weights' offer in November 2026, while publicly questioning trust in open weights.",
+      "quotes": [
+        {
+          "text": "And if you build on open weights, can you really trust where they came from, or how they\u2019ll behave when you use one as the foundation for your most valuable IP and data?",
+          "url": "https://microsoft.ai/news/microsoft-ignite-2026/",
+          "date": "2026-11-17",
+          "label": "FACT"
+        },
+        {
+          "text": "Today, we\u2019re taking a big step forward with MAI Licensed Weights: models under your control.",
+          "url": "https://microsoft.ai/news/microsoft-ignite-2026/",
+          "date": "2026-11-17",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://microsoft.ai",
+        "microsoft": "https://www.microsoft.com",
+        "x": "https://x.com/Microsoft"
+      },
+      "lean_estimate": "Mixed (editorial estimate)"
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral AI",
+      "type": "company",
+      "group": "Companies",
+      "role": "European AI company; Arthur Mensch is co-founder and CEO (his X bio)",
+      "role_source": "https://x.com/arthurmensch",
+      "summary": "Positions itself on open weights and European AI sovereignty; launched Mistral Large 4 as an open-weight model in October 2026.",
+      "quotes": [
+        {
+          "text": "state-of-the-art performance in critical verticals, delivered through open weights, designed to give customers control over their AI.",
+          "url": "https://mistral.ai/news/mistral-large-4/",
+          "date": "2026-10-06",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://mistral.ai",
+        "x": "https://x.com/MistralAI"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "type": "company",
+      "group": "Companies",
+      "role": "AI lab that releases open-weight models",
+      "role_source": "https://api-docs.deepseek.com/news/news260424/",
+      "summary": "Released DeepSeek-V4 preview with open weights in April 2026.",
+      "quotes": [
+        {
+          "text": "DeepSeek-V4 Preview is officially live & open-sourced!",
+          "url": "https://api-docs.deepseek.com/news/news260424/",
+          "date": "2026-04-24",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.deepseek.com",
+        "x": "https://x.com/deepseek_ai"
+      },
+      "lean_estimate": "Abundance (editorial estimate)",
+      "notes": "Reuters, Dec 3, 2026, reported DeepSeek set limits on open-source models; the page returned HTTP 401 and could not be verified, so it is not used."
+    },
+    {
+      "id": "qwen",
+      "name": "Alibaba Qwen",
+      "type": "company",
+      "group": "Companies",
+      "role": "Alibaba's Qwen model family",
+      "role_source": "https://www.alibabagroup.com/en-US/ai-governance/our-approach",
+      "summary": "Has published open-weight models since August 2023; a Qwen4 model was released with open weights in December 2026.",
+      "quotes": [
+        {
+          "text": "Alibaba published its first open weight models, Qwen and Qwen Chat, in August 2023.",
+          "url": "https://www.alibabagroup.com/en-US/ai-governance/our-approach",
+          "date": "undated page",
+          "label": "FACT"
+        },
+        {
+          "text": "The Qwen team released Qwen4-35B-A3B on Hugging Face on December 4 under the Apache 2.0 license, the first model in the Qwen4 family with downloadable weights.",
+          "url": "https://www.technology.org/2026/12/07/alibaba-qwen4-35b-a3b-open-weight-multimodal-1m-context/",
+          "date": "2026-12-07",
+          "label": "REPORT"
+        }
+      ],
+      "links": {
+        "site": "https://qwen.ai",
+        "x": "https://x.com/Alibaba_Qwen"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "sam_altman",
+      "name": "Sam Altman",
+      "type": "person",
+      "group": "Leaders",
+      "role": "CEO, OpenAI",
+      "role_source": "https://www.axios.com/2026/12/15/exclusive-openai-pitches-new-federal-global-ai-agencies",
+      "summary": "Backs both open and proprietary US models, and says people outside the labs should have a say in how AI develops.",
+      "quotes": [
+        {
+          "text": "i want the US to win in AI both in open source and proprietary models, and i am glad to see this",
+          "url": "https://x.com/sama/status/2080683363174945065",
+          "date": "2026-07-24",
+          "label": "FACT"
+        },
+        {
+          "text": "People outside the AI labs should have a real say in how this technology develops, and a clear way to judge if it's happening safely.",
+          "url": "https://x.com/sama/status/2102414347364335917",
+          "date": "2026-09-22",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://blog.samaltman.com",
+        "x": "https://x.com/sama"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "dario_amodei",
+      "name": "Dario Amodei",
+      "type": "person",
+      "group": "Leaders",
+      "role": "CEO, Anthropic (X bio)",
+      "role_source": "https://x.com/DarioAmodei",
+      "summary": "Argues AI capability progress should be paced so safety work can keep up.",
+      "quotes": [
+        {
+          "text": "We must slow the pace at which we improve the capabilities of AI models.",
+          "url": "https://darioamodei.com/post/we-must-pace-the-frontier",
+          "date": "2026-09",
+          "label": "FACT"
+        },
+        {
+          "text": "Anyone who has read my past writing should know that I don\u2019t regard such bans as a useful measure",
+          "url": "https://www.anthropic.com/news/position-open-weights-models",
+          "date": "2026-07-27",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://darioamodei.com",
+        "x": "https://x.com/DarioAmodei"
+      },
+      "lean_estimate": "Doom (editorial estimate)",
+      "notes": "Second quote refers to bans on open-weights models."
+    },
+    {
+      "id": "elon_musk",
+      "name": "Elon Musk",
+      "type": "person",
+      "group": "Leaders",
+      "role": "Founder of xAI (now SpaceX Super Intelligence)",
+      "role_source": "https://en.wikipedia.org/wiki/SpaceX_Super_Intelligence",
+      "summary": "Announced open-sourcing of Grok 2.5 in 2025 and of the Grok Build coding agent in 2026.",
+      "quotes": [
+        {
+          "text": "The @xAI Grok 2.5 model, which was our best model last year, is now open source.",
+          "url": "https://x.com/elonmusk/status/1959379349322313920",
+          "date": "2025-08-23",
+          "label": "FACT"
+        },
+        {
+          "text": "Grok Build is now open source",
+          "url": "https://x.com/elonmusk/status/2077495635687723408",
+          "date": "2026-07-15",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "x": "https://x.com/elonmusk",
+        "company": "https://spacexsi.com"
+      },
+      "lean_estimate": "Abundance (editorial estimate)",
+      "notes": "Role source is Wikipedia (secondary)."
+    },
+    {
+      "id": "mark_zuckerberg",
+      "name": "Mark Zuckerberg",
+      "type": "person",
+      "group": "Leaders",
+      "role": "Founder, Chairman and Chief Executive Officer, Meta",
+      "role_source": "https://www.meta.com/about/leadership/",
+      "summary": "Frames open source as empowering people and preventing centralization.",
+      "quotes": [
+        {
+          "text": "Open source is a positive and important force for both empowering people and preventing centralization. Proud to support this.",
+          "url": "https://x.com/finkd/status/2080733191237771648",
+          "date": "2026-07-24",
+          "label": "FACT"
+        },
+        {
+          "text": "Still, we believe that building a free society requires that we aim to empower people as much as possible.",
+          "url": "https://www.meta.com/superintelligence/",
+          "date": "2025-07-30",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "x": "https://x.com/finkd",
+        "company": "https://about.meta.com"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "demis_hassabis",
+      "name": "Demis Hassabis",
+      "type": "person",
+      "group": "Leaders",
+      "role": "Chair, Google DeepMind and Chief Scientist, Alphabet",
+      "role_source": "https://blog.google/company-news/inside-google/message-ceo/next-chapter-ai-momentum/",
+      "summary": "Called for a US-led AI watchdog able to screen the most advanced models.",
+      "quotes": [
+        {
+          "text": "Demis Hassabis, Google DeepMind co-founder and CEO, is calling on the U.S. to establish a new AI watchdog with the power to screen the world's most advanced models",
+          "url": "https://www.axios.com/2026/07/14/demis-hassabis-ai-regulation-google-deepmind",
+          "date": "2026-07-14",
+          "label": "REPORT"
+        }
+      ],
+      "links": {
+        "x": "https://x.com/demishassabis",
+        "company": "https://deepmind.google"
+      },
+      "lean_estimate": "Doom (editorial estimate)",
+      "notes": "Axios (July 2026) calls him CEO; Google's blog and his X bio say Chair. Both kept."
+    },
+    {
+      "id": "jensen_huang",
+      "name": "Jensen Huang",
+      "type": "person",
+      "group": "Leaders",
+      "role": "Founder and CEO, NVIDIA",
+      "role_source": "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Debuts-Nemotron-3-Family-of-Open-Models/",
+      "summary": "Promotes open models as strengthening safety, cybersecurity and sovereignty.",
+      "quotes": [
+        {
+          "text": "Open models strengthen safety and cybersecurity, accelerate innovation and diffusion, and enable sovereignty.",
+          "url": "https://x.com/JensenHuang/status/2080643682408321103",
+          "date": "2026-07-24",
+          "label": "FACT"
+        },
+        {
+          "text": "\u201cOpen innovation is the foundation of AI progress,\u201d said Jensen Huang, founder and CEO of NVIDIA.",
+          "url": "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Debuts-Nemotron-3-Family-of-Open-Models/",
+          "date": "2025-12-15",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://nvidianews.nvidia.com/bios/jensen-huang",
+        "x": "https://x.com/JensenHuang"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "david_sacks",
+      "name": "David Sacks",
+      "type": "person",
+      "group": "Leaders",
+      "role": "Co-chair, President's Council of Advisors on Science and Technology (PCAST); former Special Advisor for AI & Crypto",
+      "role_source": "https://www.whitehouse.gov/ostp/presidents-council-of-advisors-on-science-and-technology/",
+      "summary": "No longer White House AI and crypto czar (left the role in March 2026). Argues fear of AI doom raises the risk of Orwellian control, and backs open models.",
+      "quotes": [
+        {
+          "text": "Hysteria about the former makes the latter much more likely.",
+          "url": "https://x.com/DavidSacks/status/2131036907215990871",
+          "date": "2026-12-10",
+          "label": "FACT"
+        },
+        {
+          "text": "Open models are the antidote to the biggest risk of SI, which is concentration of power.",
+          "url": "https://x.com/DavidSacks/status/2131598592653807633",
+          "date": "2026-12-11",
+          "label": "FACT"
+        },
+        {
+          "text": "This is how open models will be shut out of the market \u2014 not through a direct ban but through liability that no developer can accept.",
+          "url": "https://x.com/DavidSacks/status/2132860840206639163",
+          "date": "2026-12-15",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "x": "https://x.com/DavidSacks"
+      },
+      "lean_estimate": "Orwell (editorial estimate)",
+      "notes": "Full Dec 10 post: 'People in tech love debating their p(doom). They hardly ever discuss p(Orwell). Hysteria about the former makes the latter much more likely.' The open-models post was stamped Dec 12 03:54 UTC, which is Dec 11 ET. sacks.substack.com (listed on his X profile) did not respond, so it is left off."
+    },
+    {
+      "id": "pedro_domingos",
+      "name": "Pedro Domingos",
+      "type": "person",
+      "group": "Leaders",
+      "role": "Professor of computer science, University of Washington (X bio)",
+      "role_source": "https://x.com/pmddomingos",
+      "summary": "Argues open-weight models are free speech.",
+      "quotes": [
+        {
+          "text": "Open weight models are free speech",
+          "url": "https://x.com/pmddomingos/status/2131156850905370932",
+          "date": "2026-12-10",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "x": "https://x.com/pmddomingos"
+      },
+      "lean_estimate": "Abundance (editorial estimate)",
+      "notes": "pedrodomingos.org did not respond, so it is left off."
+    },
+    {
+      "id": "yann_lecun",
+      "name": "Yann LeCun",
+      "type": "person",
+      "group": "Leaders",
+      "role": "Founder/Chair, AMI Labs; Professor, NYU; former Chief AI Scientist, Meta (X bio)",
+      "role_source": "https://x.com/ylecun",
+      "summary": "Left Meta and founded AMI Labs; has argued open-source models are outpacing closed ones.",
+      "quotes": [
+        {
+          "text": "To people who think  \"China is surpassing the US in AI\" the correct thought is  \"Open source models are surpassing closed ones\"",
+          "url": "https://x.com/ylecun/status/1882943244679709130",
+          "date": "2025-01-24",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "company": "https://amilabs.xyz",
+        "x": "https://x.com/ylecun",
+        "x_company": "https://x.com/amilabs"
+      },
+      "lean_estimate": "Abundance (editorial estimate)",
+      "notes": "yann.lecun.com returned HTTP 500, so it is left off."
+    },
+    {
+      "id": "arthur_mensch",
+      "name": "Arthur Mensch",
+      "type": "person",
+      "group": "Leaders",
+      "role": "Co-founder and CEO, Mistral AI (X bio)",
+      "role_source": "https://x.com/arthurmensch",
+      "summary": "Argues open ecosystems and open-weight models spread AI's benefits and support safety.",
+      "quotes": [
+        {
+          "text": "Only an open ecosystem can guarantee the safety of AI",
+          "url": "https://x.com/arthurmensch/status/2104641506820935784",
+          "date": "2026-09-28",
+          "label": "FACT"
+        },
+        {
+          "text": "I am confident humanity will ensure that powerful AI models are returned to the commons",
+          "url": "https://x.com/arthurmensch/status/2123778731646885894",
+          "date": "2026-11-20",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "x": "https://x.com/arthurmensch",
+        "company": "https://mistral.ai"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "ai_alliance",
+      "name": "AI Alliance",
+      "type": "coalition",
+      "group": "Open-weight & advocacy",
+      "role": "Global network advancing open, safe and responsible AI",
+      "role_source": "https://thealliance.ai/",
+      "summary": "Coalition focused on open innovation, open-source models and advocacy with industry and government.",
+      "quotes": [
+        {
+          "text": "A global network advancing open, safe, and responsible AI through open innovation, collaboration, and advocacy",
+          "url": "https://thealliance.ai/",
+          "date": "undated page",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://thealliance.ai"
+      },
+      "lean_estimate": "Abundance (editorial estimate)",
+      "notes": "No verified official X account found."
+    },
+    {
+      "id": "osaia",
+      "name": "Open Secure AI Alliance",
+      "type": "coalition",
+      "group": "Open-weight & advocacy",
+      "role": "Open-source AI security initiative hosted by the Linux Foundation; founded by NVIDIA",
+      "role_source": "https://www.prnewswire.com/news-releases/open-secure-ai-alliance-reaches-300-members-to-advance-open-ai-security-302967441.html",
+      "summary": "Passed 300 members on Dec 15, 2026; promotes open tools that defenders can inspect and control.",
+      "quotes": [
+        {
+          "text": "\"Defenders need AI tools they can inspect, adapt and control,\" said Jim Zemlin, CEO of the Linux Foundation.",
+          "url": "https://www.prnewswire.com/news-releases/open-secure-ai-alliance-reaches-300-members-to-advance-open-ai-security-302967441.html",
+          "date": "2026-12-15",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.linuxfoundation.org"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "cais",
+      "name": "Center for AI Safety",
+      "type": "advocacy",
+      "group": "Open-weight & advocacy",
+      "role": "Research and field-building nonprofit",
+      "role_source": "https://safe.ai/",
+      "summary": "Works to reduce societal-scale AI risks through research and advocacy for safety standards.",
+      "quotes": [
+        {
+          "text": "Our mission is to reduce societal-scale risks associated with AI by conducting safety research, building the field of AI safety researchers, and advocating for safety standards.",
+          "url": "https://safe.ai/",
+          "date": "undated page",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://safe.ai",
+        "x": "https://x.com/CAIS"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "fli",
+      "name": "Future of Life Institute",
+      "type": "advocacy",
+      "group": "Open-weight & advocacy",
+      "role": "Nonprofit working on extreme risks from transformative technology",
+      "role_source": "https://x.com/FLI_org",
+      "summary": "Publishes an AI Safety Index grading leading AI companies.",
+      "quotes": [
+        {
+          "text": "AI experts rate leading AI companies on key safety and security domains.",
+          "url": "https://futureoflife.org/ai-safety-index-winter-2026/",
+          "date": "2026-12",
+          "label": "FACT"
+        },
+        {
+          "text": "No CEO should determine our future.",
+          "url": "https://x.com/FLI_org/status/2128536806412935292",
+          "date": "2026-12-03",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://futureoflife.org",
+        "x": "https://x.com/FLI_org"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "encode",
+      "name": "Encode AI",
+      "type": "advocacy",
+      "group": "Open-weight & advocacy",
+      "role": "Advocacy group for AI laws",
+      "role_source": "https://encodeai.org/",
+      "summary": "Says it sponsored California SB 53 and helped pass the New York RAISE Act and Illinois SB 315.",
+      "quotes": [
+        {
+          "text": "Encode advocates for laws, builds coalitions, and influences leaders to ensure AI is a force for good.",
+          "url": "https://encodeai.org/",
+          "date": "undated page",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://encodeai.org"
+      },
+      "lean_estimate": "Doom (editorial estimate)",
+      "notes": "No verified official X account found."
+    },
+    {
+      "id": "pauseai",
+      "name": "PauseAI",
+      "type": "advocacy",
+      "group": "Open-weight & advocacy",
+      "role": "Volunteer community on AI risks (X bio)",
+      "role_source": "https://x.com/PauseAI",
+      "summary": "Volunteer community that says it works to mitigate the risks of AI.",
+      "quotes": [
+        {
+          "text": "Community of volunteers who work together to mitigate the risks of AI.",
+          "url": "https://x.com/PauseAI",
+          "date": "profile bio, checked 2026-12-15",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://pauseai.info",
+        "x": "https://x.com/PauseAI"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "white_house",
+      "name": "The White House (President Donald J. Trump)",
+      "type": "official",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "Executive branch; President Donald J. Trump",
+      "role_source": "https://x.com/WhiteHouse",
+      "summary": "Issued executive orders seeking a minimally burdensome national AI framework and a voluntary frontier-model framework.",
+      "quotes": [
+        {
+          "text": "It is the policy of the United States to sustain and enhance the United States\u2019 global AI dominance through a minimally burdensome national policy framework for AI.",
+          "url": "https://www.whitehouse.gov/presidential-actions/2025/12/eliminating-state-law-obstruction-of-national-artificial-intelligence-policy/",
+          "date": "2025-12-11",
+          "label": "FACT"
+        },
+        {
+          "text": "The United States continues to lead the world in Artificial Intelligence (AI) because of the enormous talent and innovation of our AI industry, and because we refuse to stifle this innovation with overly burdensome regulation.",
+          "url": "https://www.whitehouse.gov/presidential-actions/2026/06/promoting-advanced-artificial-intelligence-innovation-and-security/",
+          "date": "2026-06-02",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.whitehouse.gov",
+        "x": "https://x.com/WhiteHouse",
+        "x_potus": "https://x.com/POTUS"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "ted_cruz",
+      "name": "Sen. Ted Cruz (R-TX)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Texas (X bio)",
+      "role_source": "https://x.com/SenTedCruz",
+      "summary": "Argues more AI regulation would stifle innovation and warns that a Chinese win in AI would mean surveillance and control.",
+      "quotes": [
+        {
+          "text": "I think more regulation in AI will stifle innovation.",
+          "url": "https://x.com/SenTedCruz/status/1920900764118950138",
+          "date": "2025-05-09",
+          "label": "FACT"
+        },
+        {
+          "text": "If China wins the AI race, AI will be a tool for global surveillance and control, carried out by a communist nation.",
+          "url": "https://x.com/SenTedCruz/status/1968053787542863892",
+          "date": "2025-09-16",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.cruz.senate.gov",
+        "x": "https://x.com/SenTedCruz"
+      },
+      "lean_estimate": "Abundance, with Orwell concern about China (editorial estimate)"
+    },
+    {
+      "id": "don_beyer",
+      "name": "Rep. Don Beyer (D-VA)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Representative, Virginia's 8th district (X bio)",
+      "role_source": "https://x.com/RepDonBeyer",
+      "summary": "Co-released the SAFE AI Act outline and co-launched the House AI Safety and Innovation Caucus in November 2026.",
+      "quotes": [
+        {
+          "text": "We can\u2019t afford to wait for a major catastrophe before putting meaningful safeguards in place.",
+          "url": "https://beyer.house.gov/news/documentsingle.aspx?DocumentID=9311",
+          "date": "2026-11-19",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://beyer.house.gov",
+        "x": "https://x.com/RepDonBeyer"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "sara_jacobs",
+      "name": "Rep. Sara Jacobs (D-CA)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Representative from San Diego (X bio)",
+      "role_source": "https://x.com/RepSaraJacobs",
+      "summary": "Co-released the SAFE AI Act outline; calls it a floor, not a ceiling, for state protections.",
+      "quotes": [
+        {
+          "text": "\u201cNo industry gets to police itself, and AI shouldn\u2019t be the exception,\u201d said Rep. Sara Jacobs.",
+          "url": "https://beyer.house.gov/news/documentsingle.aspx?DocumentID=9310",
+          "date": "2026-11-19",
+          "label": "FACT"
+        },
+        {
+          "text": "Our proposal is a floor \u2013 not a ceiling, empowering states to adopt stronger protections for their communities.",
+          "url": "https://beyer.house.gov/news/documentsingle.aspx?DocumentID=9310",
+          "date": "2026-11-19",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://sarajacobs.house.gov",
+        "x": "https://x.com/RepSaraJacobs"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "celeste_maloy",
+      "name": "Rep. Celeste Maloy (R-UT)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Representative, Utah's 2nd district (X bio)",
+      "role_source": "https://x.com/RepMaloyUtah",
+      "summary": "Republican co-lead on the SAFE AI Act outline, which would leave room for state safeguards.",
+      "quotes": [
+        {
+          "text": "This bill gives them clear rules, brings in an outside set of eyes to check their work, and leaves room for Utah and other states to set safeguards of their own.",
+          "url": "https://beyer.house.gov/news/documentsingle.aspx?DocumentID=9310",
+          "date": "2026-11-19",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://maloy.house.gov",
+        "x": "https://x.com/RepMaloyUtah"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "gavin_newsom",
+      "name": "Gov. Gavin Newsom (D-CA)",
+      "type": "official",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US-CA",
+      "role": "Governor of California (X bio)",
+      "role_source": "https://x.com/GavinNewsom",
+      "summary": "Signed SB 53 in 2025 and issued Executive Order N-16-26 on Dec 11, 2026 on RSI limits and emergency model shutdown.",
+      "quotes": [
+        {
+          "text": "California isn\u2019t going to sit back and let the technology outpace our ability to protect people.",
+          "url": "https://www.gov.ca.gov/2026/12/11/governor-newsom-issues-executive-order-advancing-an-emergency-shutoff-caps-on-rsi-and-stronger-encryption-to-inform-pending-legislation/",
+          "date": "2026-12-11",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.gov.ca.gov",
+        "x": "https://x.com/GavinNewsom"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "scott_wiener",
+      "name": "Scott Wiener (D-CA)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US-CA",
+      "role": "California State Senator; Congressman-elect for San Francisco (X bio)",
+      "role_source": "https://x.com/Scott_Wiener",
+      "summary": "Author of SB 53, signed Sept 29, 2025. As representative-elect he called for a real federal regulator.",
+      "quotes": [
+        {
+          "text": "With this law, California is stepping up, once again, as a global leader on both technology innovation and safety,\u201d said Senator Wiener.",
+          "url": "https://sd11.senate.ca.gov/news/governor-newsom-signs-senator-wieners-landmark-ai-law-set-commonsense-guardrails-boost",
+          "date": "2025-09-29",
+          "label": "FACT"
+        },
+        {
+          "text": "Wiener added: \"We also need a real regulator.\"",
+          "url": "https://www.axios.com/2026/12/03/scott-wiener-rep-elect-ai",
+          "date": "2026-12-03",
+          "label": "REPORT"
+        }
+      ],
+      "links": {
+        "site": "https://sd11.senate.ca.gov",
+        "x": "https://x.com/Scott_Wiener"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "kathy_hochul",
+      "name": "Gov. Kathy Hochul (D-NY)",
+      "type": "official",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US-NY",
+      "role": "Governor of New York (X bio)",
+      "role_source": "https://x.com/GovKathyHochul",
+      "summary": "Signed the RAISE Act on Dec 19, 2025.",
+      "quotes": [
+        {
+          "text": "New York is once again leading the nation in setting a strong and sensible standard for frontier AI safety, holding the biggest developers accountable for their safety and transparency protocols",
+          "url": "https://www.governor.ny.gov/news/governor-hochul-signs-nation-leading-legislation-require-ai-frameworks-ai-frontier-models",
+          "date": "2025-12-19",
+          "label": "FACT",
+          "excerpt": true
+        }
+      ],
+      "links": {
+        "site": "https://www.governor.ny.gov",
+        "x": "https://x.com/GovKathyHochul"
+      },
+      "lean_estimate": "Doom (editorial estimate)",
+      "notes": "governor.ny.gov returned HTTP 403 to curl but loaded through the web fetch tool."
+    },
+    {
+      "id": "alex_bores",
+      "name": "Assemblymember Alex Bores (D-NY)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US-NY",
+      "role": "New York State Assemblymember, District 73",
+      "role_source": "https://assembly.state.ny.us/mem/Alex-Bores",
+      "summary": "Co-author of the RAISE Act. Lost the June 2026 Democratic primary for New York's 12th congressional district.",
+      "quotes": [
+        {
+          "text": "That\u2019s why we need simple, smart guardrails.",
+          "url": "https://x.com/AlexBores/status/1921910998392304028",
+          "date": "2025-05-12",
+          "label": "FACT"
+        },
+        {
+          "text": "It\u2019s about ensuring that innovation and new technology is safe and serves people, not corporate power and profits,\u201d said Assemblymember Alex Bores.",
+          "url": "https://www.senatorgounardes.nyc/raise-act-signed",
+          "date": "2025-12-19",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://assembly.state.ny.us/mem/Alex-Bores",
+        "x": "https://x.com/AlexBores"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "andrew_gounardes",
+      "name": "State Sen. Andrew Gounardes (D-NY)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US-NY",
+      "role": "New York State Senator, District 26",
+      "role_source": "https://www.senatorgounardes.nyc/",
+      "summary": "Senate sponsor of the RAISE Act; announced 'RAISE 2.0' in October 2026.",
+      "quotes": [
+        {
+          "text": "With this law, we make clear that tech innovation and safety don\u2019t have to be at odds. In New York, we can lead in both.\u201d",
+          "url": "https://www.senatorgounardes.nyc/raise-act-signed",
+          "date": "2025-12-19",
+          "label": "FACT"
+        },
+        {
+          "text": "RAISE 2.0 strengthens NY\u2019s nation-leading AI safety laws and force AI developers to pace the frontier if their models are dangerous.",
+          "url": "https://x.com/agounardes/status/2115870020538347659",
+          "date": "2026-10-29",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.senatorgounardes.nyc",
+        "x": "https://x.com/agounardes",
+        "x_official": "https://x.com/Sen_Gounardes"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "greg_abbott",
+      "name": "Gov. Greg Abbott (R-TX)",
+      "type": "official",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US-TX",
+      "role": "Governor of Texas (X bio)",
+      "role_source": "https://x.com/GregAbbott_TX",
+      "summary": "Signed HB 149, the Texas Responsible Artificial Intelligence Governance Act, on June 22, 2025; effective Jan 1, 2026.",
+      "quotes": [
+        {
+          "text": "Gov. Greg Abbott, R-Texas, signed House Bill 149, the Texas Responsible Artificial Intelligence Governance Act, into law 22 June.",
+          "url": "https://iapp.org/news/a/governor-signs-texas-responsible-artificial-intelligence-governance-act",
+          "date": "2025-06-23",
+          "label": "REPORT"
+        }
+      ],
+      "links": {
+        "site": "https://gov.texas.gov",
+        "x": "https://x.com/GregAbbott_TX"
+      },
+      "lean_estimate": "Not estimated: no statement by Abbott himself was verified",
+      "notes": "No statement by Abbott in his own words was found; the quote is a trade-press report of the signing."
+    },
+    {
+      "id": "giovanni_capriglione",
+      "name": "Rep. Giovanni Capriglione (R-TX)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US-TX",
+      "role": "Texas State Representative, District 98 (X bio; Ballotpedia lists him as representative)",
+      "role_source": "https://ballotpedia.org/Texas_House_of_Representatives_District_98",
+      "summary": "House author of HB 149 (TRAIGA); said Texas wanted reasonable guardrails without being overburdensome.",
+      "quotes": [
+        {
+          "text": "\"We didn't want to be overburdensome, and we wanted to try to do this in a way that is reasonable and protects people from some of the biggest harms,\" Capriglione said.",
+          "url": "https://iapp.org/news/a/governor-signs-texas-responsible-artificial-intelligence-governance-act",
+          "date": "2025-06-23",
+          "label": "REPORT"
+        }
+      ],
+      "links": {
+        "site": "https://house.texas.gov/members/98",
+        "x": "https://x.com/VoteGiovanni"
+      },
+      "lean_estimate": "Light-touch regulation (editorial estimate)",
+      "notes": "MultiState's district page calls him 'Outgoing officeholder' for the Nov 3, 2026 election; Ballotpedia and his X bio still list him as the representative. The Texas House district page did not render his name."
+    },
+    {
+      "id": "jb_pritzker",
+      "name": "Gov. JB Pritzker (D-IL)",
+      "type": "official",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US-IL",
+      "role": "Governor of Illinois (X bio)",
+      "role_source": "https://x.com/GovPritzker",
+      "summary": "Signed SB 315, the Illinois AI Safety Measures Act, on July 6, 2026.",
+      "quotes": [
+        {
+          "text": "states have a responsibility to protect our people from the dangers of AI while still harnessing the unique potential of the technology",
+          "url": "https://gov-pritzker-newsroom.prezly.com/gov-pritzker-signs-nation-leading-artificial-intelligence-safety-law",
+          "date": "2026-07-06",
+          "label": "FACT",
+          "excerpt": true
+        }
+      ],
+      "links": {
+        "site": "https://gov.illinois.gov",
+        "x": "https://x.com/GovPritzker"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "eu_ai_office",
+      "name": "European AI Office (European Commission)",
+      "type": "official",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "EU",
+      "role": "Commission body implementing and enforcing the AI Act, especially for general-purpose AI; Director Lucilla Sioli",
+      "role_source": "https://digital-strategy.ec.europa.eu/en/miscellaneous/lucilla-sioli",
+      "summary": "Enforces the AI Act's rules for general-purpose AI models.",
+      "quotes": [
+        {
+          "text": "It also enforces the rules for GPAI models and supports the governance bodies in Member States in their tasks.",
+          "url": "https://digital-strategy.ec.europa.eu/en/policies/ai-office",
+          "date": "undated page",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://digital-strategy.ec.europa.eu/en/policies/ai-office",
+        "x": "https://x.com/EU_Commission"
+      },
+      "lean_estimate": "Regulatory (editorial estimate)"
+    },
+    {
+      "id": "henna_virkkunen",
+      "name": "Henna Virkkunen",
+      "type": "official",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "EU",
+      "role": "Executive Vice-President, Tech Sovereignty, Security and Democracy; Digital and Frontier Technologies portfolio",
+      "role_source": "https://commission.europa.eu/about/organisation/college-commissioners/henna-virkkunen_en",
+      "summary": "Commission lead for digital and AI policy, including the Apply AI Strategy.",
+      "quotes": [
+        {
+          "text": "leading work on boosting Artificial Intelligence innovation, working with Member States, industry and civil society to develop an Apply AI Strategy",
+          "url": "https://commission.europa.eu/about/organisation/college-commissioners/henna-virkkunen_en",
+          "date": "undated page",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://commission.europa.eu/about/organisation/college-commissioners/henna-virkkunen_en"
+      },
+      "lean_estimate": "Abundance-leaning (editorial estimate)",
+      "notes": "No verified personal X account found."
+    },
+    {
+      "id": "andy_burnham",
+      "name": "Prime Minister Andy Burnham (UK)",
+      "type": "official",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "UK",
+      "role": "Prime Minister of the United Kingdom (gov.uk)",
+      "role_source": "https://www.gov.uk/government/news/prime-minister-plan-for-britain-will-treat-ai-as-foundational-to-the-economy",
+      "summary": "Set out four 'Trusted AI' guardrails on Dec 15, 2026: human control, transparency, independent verification, and keeping AI from those who would do harm.",
+      "quotes": [
+        {
+          "text": "People the world over need to be reassured that AI is under human control, and that will be a focus of our G20 Presidency.",
+          "url": "https://www.gov.uk/government/news/prime-minister-plan-for-britain-will-treat-ai-as-foundational-to-the-economy",
+          "date": "2026-12-15",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.gov.uk/government/organisations/prime-ministers-office-10-downing-street",
+        "x": "https://x.com/10DowningStreet",
+        "x_personal": "https://x.com/andyburnham"
+      },
+      "lean_estimate": "Doom-leaning (editorial estimate)"
+    },
+    {
+      "id": "kanishka_narayan",
+      "name": "Kanishka Narayan MP",
+      "type": "official",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "UK",
+      "role": "Minister of State (Minister for Artificial Intelligence) since July 20, 2026; AI Security Institute is in his portfolio",
+      "role_source": "https://www.gov.uk/government/ministers/minister-of-state-minister-for-artificial-intelligence",
+      "summary": "UK AI minister; promotes the UK as a home for open-source AI.",
+      "quotes": [
+        {
+          "text": "Britain will now become the home of global open source AI talent.",
+          "url": "https://x.com/KanishkaNarayan/status/2022007831076253801",
+          "date": "2026-02-12",
+          "label": "FACT"
+        },
+        {
+          "text": "Open source technology grasps that chance and spreads opportunity, regardless of background or incumbency.",
+          "url": "https://x.com/KanishkaNarayan/status/2070126585953259836",
+          "date": "2026-06-25",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.gov.uk/government/ministers/minister-of-state-minister-for-artificial-intelligence",
+        "x": "https://x.com/KanishkaNarayan"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "aisi",
+      "name": "AI Security Institute (UK)",
+      "type": "official",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "UK",
+      "role": "Research organisation in the UK government testing advanced AI systems",
+      "role_source": "https://www.aisi.gov.uk/about",
+      "summary": "Tests leading AI systems and informs governments about advanced AI risks.",
+      "quotes": [
+        {
+          "text": "Equipping governments with a scientific understanding of the risks posed by advanced AI.",
+          "url": "https://www.aisi.gov.uk/about",
+          "date": "undated page",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.aisi.gov.uk",
+        "x": "https://x.com/AISecurityInst"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    }
+  ],
   "reference_balanced_final": {
-    "p_orwell": 0.42636057490150175,
-    "p_doom": 0.013902465042668748,
-    "p_abundance": 0.47465262390702,
-    "p_stasis": 0.08508433614880943,
-    "ternary_o": 0.46601079394225847,
-    "ternary_d": 0.015195351431790505,
-    "ternary_a": 0.5187938546259511,
-    "cumulative_w_o": 1.3445736823052048,
-    "cumulative_w_d": -1.1879425079868342,
-    "cumulative_w_a": 1.2793356417765962,
+    "p_orwell": 0.3236863303575508,
+    "p_doom": 0.038860067862655175,
+    "p_abundance": 0.5421656643584994,
+    "p_stasis": 0.09528793742129452,
+    "ternary_o": 0.3577782852092698,
+    "ternary_d": 0.042952967546262315,
+    "ternary_a": 0.5992687472444679,
+    "cumulative_w_o": 0.9574328689471078,
+    "cumulative_w_d": -0.4416820150824945,
+    "cumulative_w_a": 1.2474112350829942,
     "dominant_pole": "Abundance"
   }
 }
