@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Maths — TRIAD p(Orwell) / p(doom) / p(Abundance) Attribution Engine</title>
   <meta name="description" content="Interactive mathematical specification for TRIAD: asymmetric temporal discounting, Gated-Abundance transfer, 3x3 worldview coupling matrix, and 4-pole log-odds simplex projection." />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <div class="shell editorial">
     <header class="topbar">
       <div class="brand">
         <a class="brand-mark" href="./">
-          <img class="brand-logo" src="./favicon.svg" alt="" width="30" height="30" />
+          <img class="brand-logo" src="./favicon.svg?v=4" alt="" width="30" height="30" />
           <span class="brand-title">TRIAD</span>
         </a>
         <nav class="nav-tabs" aria-label="Primary navigation">
@@ -35,9 +35,9 @@
       <p class="maths-kicker">Deterministic Attribution Specification &middot; Zero LLM-as-Judge</p>
       <h1>How Real-World Actions Move Probability Mass Across Orwell, Doom, and Abundance</h1>
       <p class="maths-lead">
-        Every law, executive order, technical release, and verified X Scout signal in TRIAD passes through
-        the exact same four-stage pure-math pipeline. Nothing is hidden in a prompt or black-box weight:
-        every equation below runs live in your browser using the identical engine verified to
+        Every law, executive order, open-weight release, and verified public stance in TRIAD passes through
+        the exact same four-stage calculation. Nothing is hidden in an opaque prompt or secret heuristic:
+        every equation below runs live in your browser using the exact math verified to
         <code>&lt; 1e-9</code> parity against Python in CI.
       </p>
 
@@ -52,7 +52,7 @@
 
       <div class="parity-strip">
         <div class="parity-cell">
-          <div class="parity-cell-label">Active Ledger Fuel</div>
+          <div class="parity-cell-label">Verified Ledger Fuel</div>
           <div class="parity-cell-val" id="statRecords">-- records</div>
         </div>
         <div class="parity-cell">
@@ -73,19 +73,21 @@
     <!-- 01: 4-Stage Pipeline -->
     <section class="maths-section" id="pipeline">
       <div class="section-header">
-        <h2 class="section-title"><span class="section-num">01</span>The 4-Stage Attribution Pipeline</h2>
+        <h2 class="section-title"><span class="section-num">01</span> The 4-Stage Attribution Pipeline</h2>
         <span class="badge">Live Walkthrough on Real Records</span>
       </div>
+      <div class="intuition-callout">
+        <strong>In plain English</strong>Every action starts as cited clauses, loses credit if promised benefits arrive years late, converts into Orwellian leverage if those benefits require ID or compliance gating, and then ripples across the other poles.
+      </div>
       <p class="section-prose">
-        Pick any verified instrument from the live ledger (or one of the presets) to watch its cited
-        mechanisms flow through all four stages—from bounded clause sums to asymmetric time decay,
-        conditionality transfer, and second-order coupling.
+        Pick any verified event from the live ledger (or click one of the 4 presets below) to watch its
+        numbers flow step-by-step from raw clause weights to its final net shift.
       </p>
 
       <div class="card">
         <div class="filter-bar" style="margin-bottom: 10px;">
           <select id="pipeSelect" class="select-input" aria-label="Select an instrument to trace"></select>
-          <select id="pipeLensSelect" class="select-input" style="max-width: 240px;" aria-label="Select worldview lens"></select>
+          <select id="pipeLensSelect" class="select-input" style="max-width: 260px;" aria-label="Select worldview lens"></select>
         </div>
         <div class="controls-row" id="pipePresets" style="margin-bottom: 10px;"></div>
         <div id="pipeMeta" class="quote-box" style="margin-top: 4px;"></div>
@@ -103,8 +105,8 @@
           </div>
           <span class="eq-note">
             Because log-odds shifts add linearly before softmax normalization, portfolio scoring is strictly
-            <strong>order-invariant</strong>: shuffling the ledger produces the exact same final probability distribution,
-            while chronological sorting traces how the trajectory evolved over time.
+            <strong>order-invariant</strong>: shuffling the ledger yields the exact same final probabilities,
+            while chronological sorting shows how the world drifted event by event.
           </span>
         </div>
       </div>
@@ -113,14 +115,15 @@
     <!-- 02: Temporal Asymmetry Lab -->
     <section class="maths-section" id="temporal">
       <div class="section-header">
-        <h2 class="section-title"><span class="section-num">02</span>Asymmetric Temporal Horizon Discounting</h2>
-        <span class="badge">Immediate Control vs. Promised Future Surplus</span>
+        <h2 class="section-title"><span class="section-num">02</span> Asymmetric Temporal Horizon Discounting</h2>
+        <span class="badge">Days vs. Decades</span>
+      </div>
+      <div class="intuition-callout">
+        <strong>In plain English</strong>Control takes effect the day a law is signed. Promised abundance arriving a decade later—maybe—cannot be weighed equally against surveillance that starts today.
       </div>
       <p class="section-prose">
-        Surveillance, licensing gates, and mandatory ID take effect on <strong>Day 1</strong> (<code>t = 0</code>).
-        Promised material or cognitive abundance arriving years later—with real-world execution risk—cannot be
-        credited at face value. TRIAD discounts positive Abundance promises exponentially by delivery horizon
-        <code>T</code> and reliability <code>r</code>, while immediate Orwell control bears full weight.
+        Drag the sliders below to compare how promised future Abundance decays exponentially with delivery
+        horizon <code>T</code> and execution reliability <code>r</code>, while immediate Orwellian control stays locked at 100%.
       </p>
 
       <div class="card">
@@ -131,8 +134,8 @@
           &nbsp;&nbsp;vs.&nbsp;&nbsp;
           <span class="pole-o">w<sub>O</sub><sup>timed</sup> = w<sub>O</sub><sup>raw</sup></span> (undiscounted)
           <span class="eq-note">
-            Only positive Abundance gains decay with horizon <code>T</code>; control mechanisms apply immediately.
-            Claimed Doom risk-reduction scales by execution reliability <code>r</code> without rewarding distant paper promises.
+            Only positive Abundance promises decay over time; immediate controls apply at <code>t = 0</code>.
+            Claimed Doom risk-reduction scales by execution reliability <code>r</code> without rewarding unbuilt paper promises.
           </span>
         </div>
 
@@ -145,14 +148,17 @@
               <div class="slider-box" style="margin-bottom: 14px;">
                 <label><span>Delivery Horizon (T)</span><span id="labTVal">8.0 yr</span></label>
                 <input type="range" id="labTSlider" min="0" max="15" step="0.5" value="8" />
+                <div class="slider-hint"><span>Ships today</span><span>15 years out</span></div>
               </div>
               <div class="slider-box" style="margin-bottom: 14px;">
                 <label><span>Lens Half-Life (H)</span><span id="labHVal">5.0 yr</span></label>
                 <input type="range" id="labHSlider" min="1" max="12" step="0.5" value="5" />
+                <div class="slider-hint"><span>1 yr (skeptical)</span><span>12 yr (patient)</span></div>
               </div>
               <div class="slider-box">
                 <label><span>Delivery Reliability (r)</span><span id="labRVal">0.60</span></label>
                 <input type="range" id="labRSlider" min="0.1" max="1.0" step="0.05" value="0.6" />
+                <div class="slider-hint"><span>0.10 (vaporware)</span><span>1.00 (already live)</span></div>
               </div>
             </div>
 
@@ -166,7 +172,7 @@
                 <div class="r-val pole-o">100.0%</div>
               </div>
             </div>
-            <div id="labTemporalNote" style="font-size: 0.8rem; color: var(--muted);"></div>
+            <div id="labTemporalNote" style="font-size: 0.81rem; color: var(--text-soft);"></div>
           </div>
         </div>
       </div>
@@ -175,14 +181,16 @@
     <!-- 03: Gated-Abundance Transfer Lab -->
     <section class="maths-section" id="gating">
       <div class="section-header">
-        <h2 class="section-title"><span class="section-num">03</span>The Gated-Abundance Trap (Conditionality Transfer)</h2>
+        <h2 class="section-title"><span class="section-num">03</span> The Gated-Abundance Trap (Conditionality Transfer)</h2>
         <span class="badge">Social-Credit &amp; Registration Penalty</span>
       </div>
+      <div class="intuition-callout">
+        <strong>In plain English</strong>Free compute, stipends, or services behind mandatory digital ID and behavioral compliance aren&rsquo;t sovereign abundance—they&rsquo;re leverage. Past the crossover point <code>g*</code>, the promise actually moves the world toward Orwell.
+      </div>
       <p class="section-prose">
-        Subsidized compute, UBI, or free services that require incremental digital ID, registry enrollment,
-        or behavioral compliance above baseline (<code>g &isin; [0, 1]</code>) are not sovereign abundance—they are
-        leverage. As conditionality <code>g</code> rises, effective Abundance shrinks by <code>(1 &minus; g)</code> and
-        the gated fraction transfers directly into <strong>p(Orwell)</strong> scaled by <code>&beta;</code>.
+        Conditionality <code>g &isin; [0, 1]</code> measures incremental registration, identity checks, or compliance
+        required <em>above current baseline</em> to access a promised benefit. Slide <code>g</code> past the vertical
+        flip line below to watch net Abundance invert into Orwellian control.
       </p>
 
       <div class="card">
@@ -191,9 +199,9 @@
           &nbsp;&nbsp;&nbsp;
           <span class="pole-o">w<sub>O</sub><sup>eff</sup> = clamp<sub>[&minus;1, 1]</sub>( w<sub>O</sub><sup>timed</sup> + &beta; &middot; max(0, w<sub>A</sub><sup>timed</sup>) &middot; g )</span>
           <span class="eq-note">
-            For a pure surplus promise (<code>w<sub>O</sub><sup>timed</sup> &approx; 0</code>), the exact flip point where
-            Orwell overtakes Abundance occurs at <code>g* = 1 / (1 + &beta;)</code>. At default <code>&beta; = 0.85</code>,
-            once conditionality exceeds <code>g* = 0.54</code>, the "abundance" program pushes the world net-Orwell.
+            For a pure surplus promise (<code>w<sub>O</sub><sup>timed</sup> &approx; 0</code>), Orwell overtakes Abundance at
+            <code>g* = 1 / (1 + &beta;)</code>. At default <code>&beta; = 0.85</code>, any program with conditionality above
+            <code>g* = 0.54</code> is net-Orwell.
           </span>
         </div>
 
@@ -204,22 +212,25 @@
           <div class="lab-controls">
             <div>
               <div class="slider-box" style="margin-bottom: 14px;">
-                <label><span>Conditionality / Gating (g)</span><span id="labGVal">0.70</span></label>
+                <label><span>ID / Compliance Gating (g)</span><span id="labGVal">0.70</span></label>
                 <input type="range" id="labGSlider" min="0" max="1" step="0.02" value="0.7" />
+                <div class="slider-hint"><span>0.00 (permissionless)</span><span>1.00 (social-credit gate)</span></div>
               </div>
               <div class="slider-box" style="margin-bottom: 14px;">
                 <label><span>Transfer Intensity (&beta;)</span><span id="labBetaVal">0.85</span></label>
                 <input type="range" id="labBetaSlider" min="0" max="1.5" step="0.05" value="0.85" />
+                <div class="slider-hint"><span>0.00 (no transfer)</span><span>1.50 (strict sovereignty)</span></div>
               </div>
               <div class="slider-box">
-                <label><span>Promised Abundance Strength (w<sub>A</sub><sup>timed</sup>)</span><span id="labWaVal">0.50</span></label>
+                <label><span>Promised Surplus Size (w<sub>A</sub><sup>timed</sup>)</span><span id="labWaVal">0.50</span></label>
                 <input type="range" id="labWaSlider" min="0.1" max="0.9" step="0.05" value="0.5" />
+                <div class="slider-hint"><span>0.10 (modest)</span><span>0.90 (massive)</span></div>
               </div>
             </div>
 
             <div class="lab-readout-grid">
               <div class="readout-tile">
-                <div class="r-label">Effective w<sub>A</sub></div>
+                <div class="r-label">Remaining w<sub>A</sub></div>
                 <div class="r-val pole-a" id="labEffA">--</div>
               </div>
               <div class="readout-tile">
@@ -236,21 +247,23 @@
     <!-- 04: Coupling Matrix & Worldview Lenses -->
     <section class="maths-section" id="coupling">
       <div class="section-header">
-        <h2 class="section-title"><span class="section-num">04</span>Second-Order Coupling Matrix (C) &amp; Worldview Lenses</h2>
+        <h2 class="section-title"><span class="section-num">04</span> Cross-Pole Coupling Matrix (C) &amp; Worldview Lenses</h2>
         <span class="badge">Same Facts &middot; Explicit Priors</span>
       </div>
+      <div class="intuition-callout">
+        <strong>In plain English</strong>Instead of burying one ideology inside secret weights, TRIAD exposes three explicit worldviews scoring the exact same factual ledger—and lets you turn cross-effects off completely.
+      </div>
       <p class="section-prose">
-        The three outcome classes interact: fear of Doom fuels centralized Orwellian oversight, and
-        centralized control drags down distributed Abundance. Rather than burying one ideology inside
-        the math, TRIAD exposes the 3&times;3 coupling matrix <code>C</code> explicitly across three
-        worldview lenses—and lets you disable coupling completely.
+        Click any cell in the 3&times;3 matrix below to see how one pole feeds into another (for example, how
+        Doom panic fuels Orwellian licensing, or how centralization drags down Abundance), and compare all
+        three lenses side by side on the live 27-record ledger.
       </p>
 
       <div class="card">
         <div class="lab-grid">
           <div>
             <div class="controls-row" id="matrixLensButtons" style="margin-bottom: 8px;"></div>
-            <p id="matrixLensDesc" style="margin: 0 0 8px; font-size: 0.83rem; color: var(--muted);"></p>
+            <p id="matrixLensDesc" style="margin: 0 0 8px; font-size: 0.83rem; color: var(--text-soft);"></p>
             <div class="eq-card" style="padding: 10px 14px; font-size: 0.84rem;">
               <strong>w<sub>net</sub></strong> = clamp<sub>[&minus;1, 1]</sub>( <strong>w<sub>eff</sub></strong> + <strong>C</strong> &middot; <strong>w<sub>eff</sub></strong> )
             </div>
@@ -267,14 +280,14 @@
                 <span class="badge" id="lensCompareCount">27 records</span>
               </h3>
               <div class="toggle-line" style="margin: 6px 0 14px;">
-                <label><input type="checkbox" id="cmpCoupling" checked /> Coupling Matrix (C) ON</label>
+                <label><input type="checkbox" id="cmpCoupling" checked /> Cross-Pole Coupling (C) ON</label>
                 <label><input type="checkbox" id="cmpStress" /> Include Opt-in Stress Case</label>
               </div>
               <div id="lensComparisonBars"></div>
             </div>
-            <div style="font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px;">
-              <strong>Key invariant:</strong> All three bars above score the <em>exact same verified statutes and signals</em>.
-              Disagreements come strictly from inspectable priors, half-life <code>H</code>, transfer <code>&beta;</code>, and matrix <code>C</code>.
+            <div style="font-size: 0.79rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px;">
+              <strong>Zero hidden bias:</strong> Every bar above scores the <em>identical set of cited laws and releases</em>.
+              Divergence comes purely from visible priors, half-life <code>H</code>, transfer <code>&beta;</code>, and matrix <code>C</code>.
             </div>
           </div>
         </div>
@@ -284,24 +297,26 @@
     <!-- 05: Complete Mechanism Weights & Evidence Tiers -->
     <section class="maths-section" id="weights">
       <div class="section-header">
-        <h2 class="section-title"><span class="section-num">05</span>Complete Mechanism Weight Ledger &amp; Evidence Tiers</h2>
+        <h2 class="section-title"><span class="section-num">05</span> Complete Mechanism Weight Ledger &amp; Evidence Tiers</h2>
         <span class="badge">Zero Hidden Constants</span>
       </div>
+      <div class="intuition-callout">
+        <strong>In plain English</strong>Every single number in the scoring engine is printed right here. Stacking redundant clauses smoothly saturates via <code>tanh</code> so no single omnibus bill can break the scale.
+      </div>
       <p class="section-prose">
-        Every record is decomposed into 1&ndash;4 codes from TRIAD&rsquo;s closed vocabulary below.
-        Clause vectors sum linearly and pass through <code>tanh(&tau; &middot; s<sub>k</sub> &middot; &Sigma; b<sub>k</sub>)</code>
-        so stacking redundant clauses saturates smoothly in <code>(&minus;1, +1)</code> rather than exploding.
+        Each entry in the ledger maps to 1&ndash;4 verifiable mechanisms below, weighted by its Evidence Tier
+        multiplier <code>&tau;</code> (binding statutes carry full <code>1.00</code> weight; public discourse signals carry <code>0.25</code>).
       </p>
 
       <div class="card" style="overflow-x: auto;">
         <table class="mech-table">
           <thead>
             <tr>
-              <th>Mechanism Code</th>
+              <th>Mechanism</th>
               <th>What It Measures</th>
-              <th>w<sub>O</sub> (Orwell)</th>
-              <th>w<sub>D</sub> (Doom)</th>
-              <th>w<sub>A</sub> (Abundance)</th>
+              <th>Orwell (w<sub>O</sub>)</th>
+              <th>Doom (w<sub>D</sub>)</th>
+              <th>Abundance (w<sub>A</sub>)</th>
             </tr>
           </thead>
           <tbody id="mechWeightRows"></tbody>
@@ -309,7 +324,7 @@
 
         <h3 class="card-title" style="margin: 20px 0 6px;">
           <span>Evidence Tier Multipliers (&tau;)</span>
-          <span class="badge">Binding Law vs. Discourse Signal</span>
+          <span class="badge">Binding Law vs. Public Signal</span>
         </h3>
         <div class="tier-strip" id="tierStrip"></div>
       </div>
@@ -318,29 +333,28 @@
     <!-- 06: Live Bill / Action Composer -->
     <section class="maths-section" id="composer">
       <div class="section-header">
-        <h2 class="section-title"><span class="section-num">06</span>Live Bill &amp; Policy Composer</h2>
-        <span class="badge">Test Any Hypothetical Instrument Against the Real Ledger</span>
+        <h2 class="section-title"><span class="section-num">06</span> Live Bill &amp; Policy Composer</h2>
+        <span class="badge">Test Any Hypothetical Against the Real Ledger</span>
       </div>
-      <p class="section-prose">
-        Design your own hypothetical bill, executive order, or technical breakthrough below. Watch how its
-        clauses score across all four stages and how enacting it shifts the real-world global simplex.
-      </p>
+      <div class="intuition-callout">
+        <strong>In plain English</strong>Draft any hypothetical law, executive order, or open-hardware breakthrough and watch how enacting it moves the real-world global probabilities.
+      </div>
 
       <div class="card">
         <div class="composer-grid">
           <div>
             <div style="font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">
-              1. Toggle Statutory / Technical Mechanisms
+              1. Pick Mechanisms Included in Your Policy or Release
             </div>
             <div class="mech-pills" id="composerMechs"></div>
 
             <div class="filter-bar" style="margin-top: 14px;">
               <select id="compTier" class="select-input" aria-label="Evidence tier">
-                <option value="enacted_law">enacted_law (&tau; = 1.00)</option>
-                <option value="technical_release">technical_release (&tau; = 0.85)</option>
-                <option value="executive_action">executive_action (&tau; = 0.75)</option>
-                <option value="proposed_bill">proposed_bill (&tau; = 0.45)</option>
-                <option value="actor_signal">actor_signal (&tau; = 0.25)</option>
+                <option value="enacted_law">Enacted Law (&tau; = 1.00)</option>
+                <option value="technical_release">Tech Release (&tau; = 0.85)</option>
+                <option value="executive_action">Executive Action (&tau; = 0.75)</option>
+                <option value="proposed_bill">Proposed Bill (&tau; = 0.45)</option>
+                <option value="actor_signal">Public Signal (&tau; = 0.25)</option>
               </select>
               <select id="compLens" class="select-input" aria-label="Worldview lens"></select>
             </div>
@@ -349,14 +363,17 @@
               <div class="slider-box">
                 <label><span>Horizon (T)</span><span id="compTVal">1.0 yr</span></label>
                 <input type="range" id="compTSlider" min="0" max="15" step="0.5" value="1" />
+                <div class="slider-hint"><span>Day 1</span><span>15 yr</span></div>
               </div>
               <div class="slider-box">
-                <label><span>Gating (g)</span><span id="compGVal">0.20</span></label>
+                <label><span>ID Gating (g)</span><span id="compGVal">0.20</span></label>
                 <input type="range" id="compGSlider" min="0" max="1" step="0.05" value="0.2" />
+                <div class="slider-hint"><span>Open</span><span>ID Gate</span></div>
               </div>
               <div class="slider-box">
                 <label><span>Reliability (r)</span><span id="compRVal">0.85</span></label>
                 <input type="range" id="compRSlider" min="0.1" max="1" step="0.05" value="0.85" />
+                <div class="slider-hint"><span>Low</span><span>Proven</span></div>
               </div>
             </div>
           </div>
@@ -368,7 +385,7 @@
             </div>
             <table class="math-table" style="margin-top: 4px;">
               <thead>
-                <tr><th>Stage</th><th>w<sub>O</sub></th><th>w<sub>D</sub></th><th>w<sub>A</sub></th></tr>
+                <tr><th>Stage</th><th>Orwell</th><th>Doom</th><th>Abundance</th></tr>
               </thead>
               <tbody id="compTableBody"></tbody>
             </table>
@@ -395,7 +412,7 @@
     </footer>
   </div>
 
-  <script src="./engine.js"></script>
-  <script src="./maths.js"></script>
+  <script src="./engine.js?v=4"></script>
+  <script src="./maths.js?v=4"></script>
 </body>
 </html>
