@@ -71,10 +71,14 @@
     return Number.isNaN(t) ? 0 : t;
   }
 
+  const Landscape = window.TriadLandscape;
+  let landscape3d = null;
+
   const state = {
     bundle: null,
     lenses: [],
     activeView: "explorer",
+    visualMode: "3d",
     assumptionsOpen: false,
     inspectorDrawerOpen: false,
     activeLensId: "balanced",
@@ -142,6 +146,13 @@
     lensLabel: document.getElementById("lensLabel"),
     lensDesc: document.getElementById("lensDesc"),
     lensButtons: document.getElementById("lensButtons"),
+    wellCanvasWrap: document.getElementById("wellCanvasWrap"),
+    wellCanvas: document.getElementById("wellCanvas"),
+    resetCamBtn: document.getElementById("resetCamBtn"),
+    ftRegime: document.getElementById("ftRegime"),
+    ftLeverage: document.getElementById("ftLeverage"),
+    ftDoomPull: document.getElementById("ftDoomPull"),
+    branchLegendItem: document.getElementById("branchLegendItem"),
     simplexSvg: document.getElementById("simplexSvg"),
     timelineSvg: document.getElementById("timelineSvg"),
     timelineReadout: document.getElementById("timelineReadout"),
@@ -317,6 +328,7 @@
   function syncUrlParams() {
     const params = new URLSearchParams();
     if (state.activeView === "players") params.set("view", "players");
+    if (state.visualMode === "2d") params.set("viz", "2d");
     if (state.activeLensId !== "balanced") params.set("lens", state.activeLensId);
     if (state.jurisdictionSlice !== "ALL") params.set("jur", state.jurisdictionSlice);
     if (state.sortMode !== "newest") params.set("sort", state.sortMode);
@@ -347,6 +359,10 @@
       window.location.hash === "#players"
     ) {
       state.activeView = "players";
+    }
+
+    if (params.get("viz") === "2d") {
+      state.visualMode = "2d";
     }
 
     const lens = params.get("lens");
@@ -539,77 +555,109 @@
     if (els.assumptionsToggleBtn) els.assumptionsToggleBtn.classList.toggle("modified", assumptionsModified);
   }
 
-  function renderSimplex(portfolio) {
-    if (!els.simplexSvg) return;
-    const vA = { x: 230, y: 38 };
-    const vO = { x: 58, y: 334 };
-    const vD = { x: 402, y: 334 };
+  function computeBaselinePortfolio() {
+    const baseLens = state.lenses.find((l) => l.id === state.activeLensId) || state.lenses[0];
+    const baseRecs = (state.bundle ? state.bundle.records : state.records)
+      .filter(isDefaultActiveRecord)
+      .filter(matchesJurisdictionSlice);
+    return Engine.projectPortfolio(baseRecs, baseLens, {
+      assumeEnacted: false,
+      enableCoupling: true,
+    });
+  }
 
-    function toXY(s) {
-      return {
-        x: s.ternary_a * vA.x + s.ternary_o * vO.x + s.ternary_d * vD.x,
-        y: s.ternary_a * vA.y + s.ternary_o * vO.y + s.ternary_d * vD.y,
-      };
+  function hasAnyCounterfactualDelta() {
+    if (
+      state.overrides.size > 0 ||
+      !state.includeSignals ||
+      !state.enableCoupling ||
+      state.assumeEnacted ||
+      state.halfLifeOverride !== null ||
+      state.betaOverride !== null ||
+      state.customParamRaw !== null
+    ) {
+      return true;
     }
+    const baseList = state.bundle ? state.bundle.records : state.records;
+    if (state.records.length !== baseList.length) return true;
+    for (const r of baseList) {
+      if (state.enabledIds.has(r.id) !== isDefaultActiveRecord(r)) return true;
+    }
+    return false;
+  }
 
+  function renderFieldTelemetry(portfolio, lens) {
+    if (!Engine.localFieldMetrics) return;
+    const fm = Engine.localFieldMetrics(portfolio.final, lens, {
+      enableCoupling: state.enableCoupling,
+    });
+    if (els.ftRegime) {
+      const zSign = fm.elevation >= 0 ? "+" : "";
+      els.ftRegime.textContent = `${fm.regime_label.split(" — ")[0]} (${zSign}${fm.elevation.toFixed(2)})`;
+      els.ftRegime.className = `ft-val ${
+        fm.elevation > 0.12 ? "pole-a" : fm.doom_well_pull > 0.25 ? "pole-d" : fm.elevation < -0.18 ? "pole-o" : ""
+      }`;
+      els.ftRegime.title = `${fm.regime_label} · Potential elevation Z = ${zSign}${fm.elevation.toFixed(3)}`;
+    }
+    if (els.ftLeverage) {
+      els.ftLeverage.textContent = `\u00b1${fm.leverage_pts.toFixed(1)} pts / 0.25`;
+      els.ftLeverage.title = `Exact marginal shift for +0.25 push: O +${fm.marginal_o_pts.toFixed(1)} pts · D +${fm.marginal_d_pts.toFixed(1)} pts · A +${fm.marginal_a_pts.toFixed(1)} pts`;
+    }
+    if (els.ftDoomPull) {
+      const pullPct = (fm.doom_well_pull * 100).toFixed(0);
+      const shearTxt = state.enableCoupling
+        ? `O-shear +${(fm.coupling_shear_to_orwell * 100).toFixed(1)}%`
+        : "C off";
+      els.ftDoomPull.textContent = `${pullPct}% · ${shearTxt}`;
+      els.ftDoomPull.className = `ft-val ${fm.doom_well_pull >= 0.3 ? "pole-d" : ""}`;
+    }
+  }
+
+  let latestLandscapeContext = null;
+
+  function renderSimplex(portfolio, lensArg) {
+    const lens = lensArg || currentLens();
+    const baselinePortfolio = hasAnyCounterfactualDelta() ? computeBaselinePortfolio() : null;
     const titleById = new Map(state.records.map((r) => [r.id, r.title]));
+    const show3d = state.visualMode !== "2d" && Boolean(Landscape && els.wellCanvas);
 
-    const parts = [];
-    for (const frac of [0.25, 0.5, 0.75]) {
-      const p1 = { x: vO.x + frac * (vA.x - vO.x), y: vO.y + frac * (vA.y - vO.y) };
-      const p2 = { x: vD.x + frac * (vA.x - vD.x), y: vD.y + frac * (vA.y - vD.y) };
-      parts.push(`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#1c2538" stroke-width="1" />`);
+    document.querySelectorAll("[data-viz-mode]").forEach((btn) => {
+      const active = btn.getAttribute("data-viz-mode") === (show3d ? "3d" : "2d");
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    setHidden(els.wellCanvasWrap, !show3d);
+    setHidden(els.simplexSvg, show3d);
+    setHidden(els.resetCamBtn, !show3d);
+
+    const diverges = Boolean(Landscape && baselinePortfolio && Landscape.portfoliosDiverge(portfolio, baselinePortfolio));
+    setHidden(els.branchLegendItem, !diverges);
+
+    renderFieldTelemetry(portfolio, lens);
+
+    const ctxOpts = {
+      portfolio,
+      baselinePortfolio,
+      lens,
+      enableCoupling: state.enableCoupling,
+      selectedId: state.selectedId,
+      hoveredTimelineId: state.hoveredTimelineId,
+      titleById,
+      onSelect: (id) => selectInstrument(id, { openDrawer: true, scrollRow: true }),
+    };
+    latestLandscapeContext = ctxOpts;
+
+    if (show3d) {
+      if (!landscape3d) {
+        landscape3d = Landscape.create3DController(els.wellCanvas, {
+          onSelect: (id) => selectInstrument(id, { openDrawer: true, scrollRow: true }),
+        });
+      }
+      landscape3d.render(ctxOpts);
+    } else if (Landscape && els.simplexSvg) {
+      Landscape.render2DFlow(els.simplexSvg, ctxOpts);
     }
-
-    parts.push(
-      `<polygon points="${vA.x},${vA.y} ${vO.x},${vO.y} ${vD.x},${vD.y}" fill="rgba(16,22,35,0.72)" stroke="#334155" stroke-width="1.6" />`
-    );
-
-    parts.push(`<text x="${vA.x}" y="22" text-anchor="middle" fill="#10b981" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">p(ABUNDANCE)</text>`);
-    parts.push(`<text x="${vO.x - 4}" y="358" text-anchor="start" fill="#f43f5e" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">p(ORWELL)</text>`);
-    parts.push(`<text x="${vD.x + 4}" y="358" text-anchor="end" fill="#f59e0b" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">p(DOOM)</text>`);
-
-    const pts = [toXY(portfolio.prior), ...portfolio.trajectory.map((t) => toXY(t.state))];
-    const polyStr = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-    parts.push(`<polyline points="${polyStr}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.78" />`);
-
-    parts.push(
-      `<circle cx="${pts[0].x.toFixed(1)}" cy="${pts[0].y.toFixed(1)}" r="5" fill="#090c12" stroke="#94a3b8" stroke-width="2"><title>Starting prior state</title></circle>`
-    );
-    parts.push(
-      `<text x="${(pts[0].x + 9).toFixed(1)}" y="${(pts[0].y + 4).toFixed(1)}" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">Start</text>`
-    );
-
-    const highlightId = state.hoveredTimelineId || state.selectedId;
-    portfolio.trajectory.forEach((step, idx) => {
-      const p = pts[idx + 1];
-      const isHighlighted = step.instrument_id === highlightId;
-      const isFinal = idx === portfolio.trajectory.length - 1;
-      if (isFinal) return;
-      const tipTitle = titleById.get(step.instrument_id) || step.instrument_id;
-      parts.push(
-        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isHighlighted ? 6.5 : 3.6}" fill="${isHighlighted ? "#38bdf8" : "#cbd5e1"}" stroke="${isHighlighted ? "#ffffff" : "none"}" stroke-width="1.4" opacity="0.92" style="cursor:pointer" data-inst="${escapeHtml(step.instrument_id)}"><title>${escapeHtml(step.date)}: ${escapeHtml(tipTitle)}</title></circle>`
-      );
-    });
-
-    const last = pts[pts.length - 1];
-    const lastStep = portfolio.trajectory.length ? portfolio.trajectory[portfolio.trajectory.length - 1] : null;
-    const lastAttr = lastStep ? ` style="cursor:pointer" data-inst="${escapeHtml(lastStep.instrument_id)}"` : "";
-    const lastTip = lastStep
-      ? `${escapeHtml(lastStep.date)}: ${escapeHtml(titleById.get(lastStep.instrument_id) || lastStep.instrument_id)} (Current)`
-      : "Current portfolio state";
-    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="12" fill="rgba(56,189,248,0.2)" />`);
-    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.8"${lastAttr}><title>${lastTip}</title></circle>`);
-    parts.push(
-      `<text x="${(last.x + 12).toFixed(1)}" y="${(last.y + 4).toFixed(1)}" fill="#e0f2fe" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">Now</text>`
-    );
-
-    els.simplexSvg.innerHTML = parts.join("");
-    els.simplexSvg.querySelectorAll("[data-inst]").forEach((node) => {
-      node.addEventListener("click", () => {
-        selectInstrument(node.getAttribute("data-inst"), { openDrawer: true, scrollRow: true });
-      });
-    });
   }
 
   function renderTimeline(portfolio) {
@@ -1480,7 +1528,7 @@
     syncWorkspaceDom();
     syncInspectorDrawerDom();
     syncUrlParams();
-    renderSimplex(portfolio);
+    renderSimplex(portfolio, lens);
     renderTimeline(portfolio);
     renderLedger(lens, options, attrById);
     renderInspector(lens, options, attrById);
@@ -1501,7 +1549,23 @@
   }
 
   function wireControls() {
-    window.addEventListener("resize", () => { syncInspectorDrawerDom(); });
+    window.addEventListener("resize", () => {
+      syncInspectorDrawerDom();
+      if (landscape3d && latestLandscapeContext && state.visualMode !== "2d") {
+        landscape3d.render(latestLandscapeContext);
+      }
+    });
+    document.querySelectorAll("[data-viz-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.visualMode = btn.getAttribute("data-viz-mode") === "2d" ? "2d" : "3d";
+        render();
+      });
+    });
+    if (els.resetCamBtn) {
+      els.resetCamBtn.addEventListener("click", () => {
+        if (landscape3d) landscape3d.resetCamera();
+      });
+    }
     document.querySelectorAll("[data-view-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         setView(btn.getAttribute("data-view-tab"));

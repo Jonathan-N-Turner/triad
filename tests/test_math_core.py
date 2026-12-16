@@ -254,4 +254,43 @@ def test_positive_doom_mechanisms_make_p_doom_genuinely_two_sided() -> None:
     assert out.dominant_lean == "Doom"
 
 
+def test_potential_surface_asymmetry_and_analytic_jacobian_match_finite_differences() -> None:
+    """Abundance rises, Orwell forms a trough, Doom is the deepest gravity well, and Jacobian is exact."""
+    from engine.math_core import local_field_metrics, potential_elevation, potential_gradient_uv
+
+    z_a = potential_elevation(0.0, 0.0, 1.0)
+    z_o = potential_elevation(1.0, 0.0, 0.0)
+    z_d = potential_elevation(0.0, 1.0, 0.0)
+    z_mid = potential_elevation(1 / 3, 1 / 3, 1 / 3)
+
+    assert z_a > z_mid > z_o > z_d
+    assert z_a > 0.5
+    assert z_d < -1.4
+
+    # Verify analytic Jacobian marginal shifts match central finite differences to <1e-6.
+    eps = 1e-6
+    w0 = (1.1, 0.4, 1.7)
+    st = compute_simplex(*w0, DEFAULT_LENS)
+    fm = local_field_metrics(st, DEFAULT_LENS, enable_coupling=True)
+
+    dp_o = (compute_simplex(w0[0] + eps, w0[1], w0[2], DEFAULT_LENS).p_orwell - compute_simplex(w0[0] - eps, w0[1], w0[2], DEFAULT_LENS).p_orwell) / (2 * eps)
+    dp_d = (compute_simplex(w0[0], w0[1] + eps, w0[2], DEFAULT_LENS).p_doom - compute_simplex(w0[0], w0[1] - eps, w0[2], DEFAULT_LENS).p_doom) / (2 * eps)
+    dp_a = (compute_simplex(w0[0], w0[1], w0[2] + eps, DEFAULT_LENS).p_abundance - compute_simplex(w0[0], w0[1], w0[2] - eps, DEFAULT_LENS).p_abundance) / (2 * eps)
+
+    assert math.isclose(fm.marginal_o_pts, 25.0 * dp_o, abs_tol=1e-5)
+    assert math.isclose(fm.marginal_d_pts, 25.0 * dp_d, abs_tol=1e-5)
+    assert math.isclose(fm.marginal_a_pts, 25.0 * dp_a, abs_tol=1e-5)
+
+    # Verify gradient points away from Doom well (uphill from pit toward Abundance).
+    gu, gv = potential_gradient_uv(0.2, 0.55, 0.25)
+    assert gu < 0.0  # uphill is away from +u (Doom)
+    assert gv > 0.0  # uphill is toward +v (Abundance)
+
+    # Turning coupling off zeroes Orwell coupling shear.
+    fm_no_c = local_field_metrics(st, DEFAULT_LENS, enable_coupling=False)
+    assert fm.coupling_shear_to_orwell > 0.0
+    assert fm_no_c.coupling_shear_to_orwell == 0.0
+
+
+
 

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
   <style id="maths-monograph-v04">
     .monograph-shell {
       max-width: 1280px;
@@ -1145,6 +1145,10 @@
             <span class="chapter-link-num">06</span>
             <span>Scenario Composer</span>
           </a>
+          <a class="chapter-link" href="#potential" data-chapter="potential">
+            <span class="chapter-link-num">07</span>
+            <span>Doom Well &amp; Gradients</span>
+          </a>
         </nav>
         <div class="rail-colophon">
           <div>100% Python stdlib core</div>
@@ -1566,6 +1570,75 @@
           </div>
         </section>
 
+        <!-- CHAPTER 07: Potential Surface, Doom Gravity Well & Analytic Jacobian -->
+        <section class="chapter-section" id="potential">
+          <div class="chapter-eyebrow">
+            <span>Chapter 07</span>
+            <span class="chapter-eyebrow-tag">&middot; Asymmetric Topography &amp; Closed-Form Leverage</span>
+          </div>
+          <h2 class="chapter-title">The Doom Gravity Well &amp; Local Gradient Leverage</h2>
+
+          <p class="editorial-thesis">
+            Our engines supply exact, order-invariant probability points&mdash;never distorted by artificial feedback.
+            Yet the three futures are structurally asymmetric: <strong>Abundance</strong> is an elevated plateau within grasp that requires continuous building,
+            <strong>Orwell</strong> is a wide, sticky technocratic trough, and <strong>Doom</strong> is an absorbing gravity well with no repeal button.
+          </p>
+          <p class="editorial-prose">
+            Mapping ternary coordinates <code>(t<sub>O</sub>, t<sub>D</sub>, t<sub>A</sub>)</code> onto canonical equilateral triangle coordinates
+            <code>(u, v)</code> yields an auditable potential surface <code>V(u, v)</code>, while differentiating the damped softmax produces the
+            exact 3&times;3 Jacobian <code>J = S &middot; D</code> measuring how strongly a marginal <code>+0.25</code> shift moves probabilities at your current position.
+          </p>
+
+          <div class="eq-specimen">
+            <span class="pole-a">V(u, v) = +0.78 e<sup>&minus;d<sub>A</sub><sup>2</sup>/0.72</sup></span>
+            <span class="pole-o"> &minus; 0.58 e<sup>&minus;d<sub>O</sub><sup>2</sup>/0.88</sup></span>
+            <span class="pole-d"> &minus; 1.65 / (1 + (d<sub>D</sub> / 0.44)<sup>2.2</sup>)</span>
+            <br />
+            <span class="pole-acc">J<sub>ij</sub> = &part;p<sub>i</sub> / &part;W<sub>j</sub> = &sum;<sub>k</sub> p<sub>i</sub>(&delta;<sub>ik</sub> &minus; p<sub>k</sub>) &middot; g[&alpha;(r)&delta;<sub>kj</sub> + ((sech<sup>2</sup>(r/K) &minus; &alpha;(r)) / r<sup>2</sup>) W<sub>k</sub>W<sub>j</sub>]</span>
+            <span class="eq-caption">
+              Verified in Python (<code>engine/math_core.py</code>) against central finite differences to <code>&lt; 10<sup>&minus;5</sup></code> and against browser JS (<code>web/engine.js</code>) to <code>&lt; 10<sup>&minus;9</sup></code>.
+            </span>
+          </div>
+
+          <div class="figure-plate">
+            <div class="figure-toolbar">
+              <div class="pill-strip" id="potLensButtons" role="group" aria-label="Select lens for 3D potential landscape"></div>
+              <button class="chip-btn" id="potResetCamBtn" type="button">Reset 3D Angle</button>
+            </div>
+            <div class="lab-split">
+              <div class="lab-canvas-pane">
+                <div class="well-canvas-wrap" style="max-width: 520px;">
+                  <canvas id="mathsWellCanvas" class="well-canvas" aria-label="Interactive 3D potential landscape in Chapter 07"></canvas>
+                  <span class="well-drag-hint">Drag to orbit 3D surface</span>
+                </div>
+              </div>
+              <div class="lab-control-pane">
+                <div>
+                  <div class="step-kicker">Exact Jacobian Leverage Across Lenses (+0.25 Policy Shock)</div>
+                  <p class="editorial-prose" style="font-size: 0.84rem; margin-bottom: 12px;">
+                    Near the center saddle, marginal statutes carry high leverage. Deep inside a basin, radial dampening plus softmax curvature flattens marginal response&mdash;quantifying institutional lock-in.
+                  </p>
+                  <div class="table-scroll-wrap" style="border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+                    <table class="math-table" style="margin: 0;">
+                      <thead>
+                        <tr>
+                          <th>Lens</th>
+                          <th>Z Elev</th>
+                          <th>Leverage</th>
+                          <th>Doom Pull</th>
+                          <th>O-Shear</th>
+                        </tr>
+                      </thead>
+                      <tbody id="jacobianLensBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div id="potMetricsDetail" style="font-family: var(--mono); font-size: 0.74rem; color: var(--text-soft); line-height: 1.55;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <footer class="inspector-footer" style="border-top: none; padding-top: 0; margin-top: 0;">
           <span>
             Open-source MIT &middot; Pure-stdlib Python (<code>engine/math_core.py</code>) verified to <code>&lt; 10<sup>&minus;9</sup></code> parity with browser JS (<code>web/engine.js</code>).
@@ -1579,7 +1652,8 @@
     </div>
   </div>
 
-  <script src="./engine.js?v=7"></script>
-  <script src="./maths.js?v=7"></script>
+  <script src="./engine.js?v=9"></script>
+  <script src="./landscape.js?v=9"></script>
+  <script src="./maths.js?v=9"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <div class="app-frame" id="appShell" data-view="explorer">
@@ -194,19 +194,47 @@
       <!-- 3-Pane Desktop Workbench (>= 1340px) / 2-Pane + Slide Drawer (< 1340px) -->
       <div class="workbench">
         <!-- Pane 1: Sticky Left Visual Plane -->
-        <section class="visual-plane" aria-label="Simplex and calendar trajectory">
+        <section class="visual-plane" aria-label="Potential landscape, simplex, and calendar trajectory">
           <div class="visual-block">
-            <h2 class="pane-header">
-              <span>Direction of Travel (O / D / A Simplex)</span>
-              <span class="badge">Click Milestone</span>
-            </h2>
-            <div class="simplex-wrap">
-              <svg id="simplexSvg" class="simplex-svg" viewBox="0 0 460 390" role="img" aria-label="Ternary simplex plot"></svg>
+            <div class="pane-header">
+              <span>Potential Terrain &amp; Direction</span>
+              <div class="viz-controls">
+                <div class="viz-tabs" role="tablist" aria-label="Visualization mode">
+                  <button class="viz-tab active" type="button" role="tab" aria-selected="true" data-viz-mode="3d">3D Well</button>
+                  <button class="viz-tab" type="button" role="tab" aria-selected="false" data-viz-mode="2d">2D Flow</button>
+                </div>
+                <button class="viz-reset-btn" id="resetCamBtn" type="button" title="Reset 3D camera angle">&#x21bb;</button>
+              </div>
             </div>
+
+            <div class="simplex-wrap">
+              <div class="well-canvas-wrap" id="wellCanvasWrap">
+                <canvas id="wellCanvas" class="well-canvas" aria-label="Interactive 3D potential landscape showing Abundance ridge, Orwell trough, and Doom gravity well"></canvas>
+                <span class="well-drag-hint">Drag to orbit &middot; Click node</span>
+              </div>
+              <svg id="simplexSvg" class="simplex-svg" viewBox="0 0 460 390" role="img" aria-label="2D flow field and contour simplex plot" hidden></svg>
+            </div>
+
+            <div class="field-telemetry" id="fieldTelemetry" aria-label="Local Jacobian leverage and potential field telemetry">
+              <div class="ft-cell">
+                <span class="ft-label">Terrain Regime</span>
+                <strong class="ft-val" id="ftRegime">--</strong>
+              </div>
+              <div class="ft-cell" title="Exact softmax + radial-dampening Jacobian sensitivity to a +0.25 shift">
+                <span class="ft-label">Local Leverage</span>
+                <strong class="ft-val" id="ftLeverage">--</strong>
+              </div>
+              <div class="ft-cell" title="Gravity pull into the Doom well and tangential coupling shear into Orwell">
+                <span class="ft-label">Doom Pull / Shear</span>
+                <strong class="ft-val" id="ftDoomPull">--</strong>
+              </div>
+            </div>
+
             <div class="chart-legend">
-              <span class="legend-item"><span class="legend-dot" style="background:#07090e; border:2px solid #94a3b8;"></span>Prior</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#cbd5e1;"></span>Event</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Current</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#07090e; border:2px solid #94a3b8;"></span>R&#x2080; Prior</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#cbd5e1;"></span>Milestone</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Now</span>
+              <span class="legend-item" id="branchLegendItem" hidden><span class="legend-dot" style="background:transparent; border:1.5px dashed #cbd5e1;"></span>Baseline vs Branch</span>
             </div>
           </div>
 
@@ -339,7 +367,8 @@
     </div>
   </div>
 
-  <script src="./engine.js?v=7"></script>
-  <script src="./app.js?v=7"></script>
+  <script src="./engine.js?v=9"></script>
+  <script src="./landscape.js?v=9"></script>
+  <script src="./app.js?v=9"></script>
 </body>
 </html>

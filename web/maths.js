@@ -1262,12 +1262,99 @@
       });
     }
 
+    // Chapter 07: Potential Surface, Doom Gravity Well & Analytic Jacobian
+    let potLensId = "balanced";
+    let mathsWellCtrl = null;
+    const potBtns = document.getElementById("potLensButtons");
+    const potCanvas = document.getElementById("mathsWellCanvas");
+    const potReset = document.getElementById("potResetCamBtn");
+    const jacBody = document.getElementById("jacobianLensBody");
+    const potDetail = document.getElementById("potMetricsDetail");
+    const titleById = new Map(state.records.map((r) => [r.id, r.title]));
+
+    function renderPotentialChapter() {
+      if (potBtns) {
+        potBtns.querySelectorAll("[data-plens]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-plens") === potLensId);
+        });
+      }
+      const activeLens = state.lenses.find((l) => l.id === potLensId) || state.lenses[0];
+      const port = Engine.projectPortfolio(state.realRecords, activeLens, { enableCoupling: true });
+
+      if (window.TriadLandscape && potCanvas) {
+        if (!mathsWellCtrl) {
+          mathsWellCtrl = window.TriadLandscape.create3DController(potCanvas, {});
+        }
+        mathsWellCtrl.render({
+          portfolio: port,
+          baselinePortfolio: null,
+          lens: activeLens,
+          enableCoupling: true,
+          selectedId: null,
+          hoveredTimelineId: null,
+          titleById,
+        });
+      }
+
+      if (jacBody && Engine.localFieldMetrics) {
+        jacBody.innerHTML = state.lenses
+          .map((l) => {
+            const p = Engine.projectPortfolio(state.realRecords, l, { enableCoupling: true });
+            const fm = Engine.localFieldMetrics(p.final, l, { enableCoupling: true });
+            const zSign = fm.elevation >= 0 ? "+" : "";
+            const rowHighlight = l.id === potLensId ? ' style="background: rgba(56, 189, 248, 0.08);"' : "";
+            return `
+              <tr${rowHighlight}>
+                <td style="font-weight: 600; color: var(--text);">${escapeHtml(l.name.split(" ")[0])}</td>
+                <td class="${fm.elevation >= 0 ? "pole-a" : "pole-o"}">${zSign}${fm.elevation.toFixed(2)}</td>
+                <td>\u00b1${fm.leverage_pts.toFixed(1)} pts</td>
+                <td class="${fm.doom_well_pull >= 0.25 ? "pole-d" : ""}">${(fm.doom_well_pull * 100).toFixed(0)}%</td>
+                <td class="pole-o">+${(fm.coupling_shear_to_orwell * 100).toFixed(1)}%</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      if (potDetail && Engine.localFieldMetrics) {
+        const fm = Engine.localFieldMetrics(port.final, activeLens, { enableCoupling: true });
+        potDetail.innerHTML = `
+          <strong style="color: var(--text);">${escapeHtml(activeLens.name)}:</strong> ${escapeHtml(fm.regime_label)}<br />
+          Marginal shift per +0.25 push:
+          <span class="pole-o">O +${fm.marginal_o_pts.toFixed(1)} pts</span> &middot;
+          <span class="pole-d">D +${fm.marginal_d_pts.toFixed(1)} pts</span> &middot;
+          <span class="pole-a">A +${fm.marginal_a_pts.toFixed(1)} pts</span>
+        `;
+      }
+    }
+
+    if (potBtns) {
+      potBtns.innerHTML = state.lenses
+        .map((l) => `<button type="button" class="chip-btn" data-plens="${escapeHtml(l.id)}">${escapeHtml(l.name)}</button>`)
+        .join("");
+      potBtns.querySelectorAll("[data-plens]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          potLensId = btn.getAttribute("data-plens");
+          renderPotentialChapter();
+        });
+      });
+    }
+    if (potReset) {
+      potReset.addEventListener("click", () => {
+        if (mathsWellCtrl) mathsWellCtrl.resetCamera();
+      });
+    }
+    window.addEventListener("resize", () => {
+      if (mathsWellCtrl) renderPotentialChapter();
+    });
+
     renderPipeline();
     renderTemporalLab();
     renderGatingLab();
     renderCouplingSection();
     renderWeightsTable();
     renderComposer();
+    renderPotentialChapter();
   }
 
   init().catch((err) => {

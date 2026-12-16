@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from engine.ledger import lens_to_config, load_all_records, load_lenses, record_to_input
-from engine.math_core import project_portfolio
+from engine.math_core import local_field_metrics, project_portfolio
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
@@ -37,7 +37,9 @@ def test_js_and_python_engines_match_to_1e_9_across_all_lenses() -> None:
         "  const d = JSON.parse(raw);"
         "  const out = {};"
         "  for (const lens of d.lenses) {"
-        "    out[lens.id] = E.projectPortfolio(d.records, lens, {assumeEnacted: false, enableCoupling: true});"
+        "    const port = E.projectPortfolio(d.records, lens, {assumeEnacted: false, enableCoupling: true});"
+        "    port.field = E.localFieldMetrics(port.final, lens, {enableCoupling: true});"
+        "    out[lens.id] = port;"
         "  }"
         "  process.stdout.write(JSON.stringify(out));"
         "});"
@@ -52,7 +54,8 @@ def test_js_and_python_engines_match_to_1e_9_across_all_lenses() -> None:
     js_results = json.loads(proc.stdout)
 
     for lens_model in lenses:
-        py_port = project_portfolio(inputs, lens_to_config(lens_model))
+        lens_cfg = lens_to_config(lens_model)
+        py_port = project_portfolio(inputs, lens_cfg)
         js_port = js_results[lens_model.id]
 
         for field in (
@@ -73,6 +76,23 @@ def test_js_and_python_engines_match_to_1e_9_across_all_lenses() -> None:
                 f"Parity mismatch for lens={lens_model.id} field={field}: py={py_val} js={js_val}"
             )
         assert py_port.final.dominant_pole == js_port["final"]["dominant_pole"]
+
+        py_field = local_field_metrics(py_port.final, lens_cfg, enable_coupling=True)
+        js_field = js_port["field"]
+        for k in (
+            "elevation",
+            "doom_well_pull",
+            "doom_rim_slope",
+            "leverage_pts",
+            "marginal_o_pts",
+            "marginal_d_pts",
+            "marginal_a_pts",
+            "coupling_shear_to_orwell",
+        ):
+            assert math.isclose(getattr(py_field, k), float(js_field[k]), abs_tol=1e-9), (
+                f"Field parity mismatch for lens={lens_model.id} key={k}"
+            )
+        assert py_field.regime_label == js_field["regime_label"]
 
         assert len(py_port.attributions) == len(js_port["attributions"])
         for py_a, js_a in zip(py_port.attributions, js_port["attributions"]):
