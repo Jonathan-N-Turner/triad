@@ -9,7 +9,7 @@
 
   const SQRT3_HALF = Math.sqrt(3.0) * 0.5;
   const Z_SCALE = 0.56;
-  const DEFAULT_CAMERA = { yaw: -0.36, pitch: 0.64 };
+  const DEFAULT_CAMERA = { yaw: -0.16, pitch: 0.72 };
 
   const { escapeHtml, fmtPct, ternaryToUV, potentialElevation, potentialGradientUV } = Engine;
 
@@ -285,17 +285,17 @@
       // Rotate around vertical Z axis (yaw), then tilt toward viewer (pitch)
       const x1 = u * cy - v * sy;
       const y1 = u * sy + v * cy;
-      const z1 = z + 0.14; // slight vertical framing lift
+      const z1 = z + 0.20; // center elevation cleanly in viewport
 
       const y2 = y1 * cp - z1 * sp;
       const z2 = y1 * sp + z1 * cp;
 
       const dist = 3.85;
       const persp = dist / (dist - y2);
-      const scale = Math.min(width, height * 1.14) * 0.37;
+      const scale = Math.min(width, height * 1.18) * 0.40;
       return {
         sx: width * 0.5 + x1 * scale * persp,
-        sy: height * 0.49 - z2 * scale * persp,
+        sy: height * 0.47 - z2 * scale * persp,
         depth: y2,
         persp,
       };

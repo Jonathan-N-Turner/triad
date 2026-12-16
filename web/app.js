@@ -31,8 +31,13 @@
 
   function setHidden(el, shouldHide) {
     if (!el) return;
-    el.hidden = Boolean(shouldHide);
-    el.style.display = shouldHide ? "none" : "";
+    if (shouldHide) {
+      el.setAttribute("hidden", "");
+      el.style.display = "none";
+    } else {
+      el.removeAttribute("hidden");
+      el.style.display = "";
+    }
   }
 
   function isCompactViewport() {
@@ -593,23 +598,36 @@
     });
     if (els.ftRegime) {
       const zSign = fm.elevation >= 0 ? "+" : "";
-      els.ftRegime.textContent = `${fm.regime_label.split(" — ")[0]} (${zSign}${fm.elevation.toFixed(2)})`;
+      const shortRegime =
+        fm.regime_label.startsWith("Doom")
+          ? "Doom Rim"
+          : fm.regime_label.startsWith("Elevated")
+            ? "Doom Tension"
+            : fm.regime_label.startsWith("Technocratic")
+              ? "Orwell Trough"
+              : fm.regime_label.startsWith("Abundance")
+                ? "Abundance"
+                : fm.regime_label.startsWith("Climbing")
+                  ? "Climbing A"
+                  : "Saddle";
+      els.ftRegime.textContent = `${shortRegime} (${zSign}${fm.elevation.toFixed(2)})`;
       els.ftRegime.className = `ft-val ${
         fm.elevation > 0.12 ? "pole-a" : fm.doom_well_pull > 0.25 ? "pole-d" : fm.elevation < -0.18 ? "pole-o" : ""
       }`;
       els.ftRegime.title = `${fm.regime_label} · Potential elevation Z = ${zSign}${fm.elevation.toFixed(3)}`;
     }
     if (els.ftLeverage) {
-      els.ftLeverage.textContent = `\u00b1${fm.leverage_pts.toFixed(1)} pts / 0.25`;
+      els.ftLeverage.textContent = `\u00b1${fm.leverage_pts.toFixed(1)} pts`;
       els.ftLeverage.title = `Exact marginal shift for +0.25 push: O +${fm.marginal_o_pts.toFixed(1)} pts · D +${fm.marginal_d_pts.toFixed(1)} pts · A +${fm.marginal_a_pts.toFixed(1)} pts`;
     }
     if (els.ftDoomPull) {
       const pullPct = (fm.doom_well_pull * 100).toFixed(0);
       const shearTxt = state.enableCoupling
-        ? `O-shear +${(fm.coupling_shear_to_orwell * 100).toFixed(1)}%`
+        ? `+${(fm.coupling_shear_to_orwell * 100).toFixed(1)}% O`
         : "C off";
       els.ftDoomPull.textContent = `${pullPct}% · ${shearTxt}`;
       els.ftDoomPull.className = `ft-val ${fm.doom_well_pull >= 0.3 ? "pole-d" : ""}`;
+      els.ftDoomPull.title = `Doom gravity well pull ${pullPct}% · Tangential coupling shear into Orwell: ${shearTxt}`;
     }
   }
 
