@@ -3,6 +3,13 @@
 
   const Engine = window.TriadEngine;
 
+  // Same code-unit order as engine/math_core.py and web/engine.js.
+  function cmpOrdinal(left, right) {
+    if (left < right) return -1;
+    if (left > right) return 1;
+    return 0;
+  }
+
   const state = {
     bundle: null,
     lenses: [],
@@ -514,7 +521,9 @@
           added++;
         }
       }
-      state.records.sort((a, b) => (a.date !== b.date ? a.date.localeCompare(b.date) : a.id.localeCompare(b.id)));
+      state.records.sort((a, b) =>
+        a.date !== b.date ? cmpOrdinal(a.date, b.date) : cmpOrdinal(a.id, b.id)
+      );
       els.scoutStatus.className = "ok-msg";
       els.scoutStatus.textContent = `Injected ${added} new record(s) into live simplex.`;
       render();
