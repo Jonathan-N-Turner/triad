@@ -555,6 +555,18 @@
     leanEl.className = `lean-pill lean-${attr.dominant_lean}`;
     leanEl.textContent = attr.dominant_lean;
 
+    const noteEl = document.getElementById("compSliderNote");
+    if (noteEl) {
+      noteEl.textContent =
+        attr.raw_a_pos <= 0
+          ? "No promised Abundance mechanism selected — Horizon (T) and ID Gating (g) apply once a positive Abundance clause is toggled ON."
+          : `Promised Abundance share (${fmtSigned(attr.raw_a_pos, 2)}) decays with T and transfers ${(g * 100).toFixed(0)}% into Orwell.`;
+    }
+    const impHeading = document.getElementById("compImpactHeading");
+    if (impHeading) {
+      impHeading.textContent = `Global Impact on Real-World Simplex (${state.realRecords.length} → ${state.realRecords.length + 1} records)`;
+    }
+
     tbody.innerHTML = `
       <tr><td>1. Raw (&tau;=${attr.tier_multiplier.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.raw_o)}</td><td class="pole-d">${fmtSigned(attr.raw_d)}</td><td class="pole-a">${fmtSigned(attr.raw_a)}</td></tr>
       <tr><td>2. Timed (d=${attr.temporal_discount_factor.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.timed_o)}</td><td class="pole-d">${fmtSigned(attr.timed_d)}</td><td class="pole-a">${fmtSigned(attr.timed_a)}</td></tr>

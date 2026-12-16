@@ -21,17 +21,19 @@
     state_patchwork_preemption: [0.08, 0.02, 0.16],
     energy_permitting_expansion: [-0.04, 0.0, 0.34],
     conditional_benefit_gating: [0.4, 0.0, -0.25],
-    safety_eval_transparency: [-0.04, -0.07, 0.06],
+    safety_eval_transparency: [0.04, -0.08, 0.0],
     local_hardware_capability: [-0.3, 0.04, 0.38],
     export_compute_control: [0.22, -0.06, -0.16],
     liability_safe_harbor: [-0.18, 0.04, 0.26],
     anti_surveillance_sovereignty: [-0.32, 0.02, 0.18],
   });
 
+  const SIMPLEX_DAMPENING_CAP = 3.2;
+
   const TIER_MULTIPLIERS = Object.freeze({
     enacted_law: 1.0,
-    technical_release: 0.85,
     executive_action: 0.75,
+    technical_release: 0.65,
     proposed_bill: 0.45,
     actor_signal: 0.25,
   });
@@ -75,6 +77,15 @@
     if (!(instrument.tier in TIER_MULTIPLIERS)) {
       throw new Error(`Unknown evidence tier '${instrument.tier}'`);
     }
+    const g = Number(instrument.gating_index);
+    if (Number.isNaN(g) || g < 0.0 || g > 1.0) {
+      throw new Error("gating_index must be in [0.0, 1.0]");
+    }
+    const reliability = Number(instrument.delivery_reliability);
+    if (Number.isNaN(reliability) || reliability <= 0.0 || reliability > 1.0) {
+      throw new Error("delivery_reliability must be in (0.0, 1.0]");
+    }
+
     const tierMult =
       assumeEnacted && instrument.tier === "proposed_bill"
         ? 1.0
@@ -82,39 +93,50 @@
 
     let sumO = 0.0;
     let sumD = 0.0;
-    let sumA = 0.0;
+    let sumAPos = 0.0;
+    let sumANeg = 0.0;
     for (const code of instrument.mechanisms) {
       const weights = MECHANISM_BASE_WEIGHTS[code];
       if (!weights) throw new Error(`Unknown mechanism code '${code}'`);
       sumO += weights[0];
       sumD += weights[1];
-      sumA += weights[2];
+      if (weights[2] >= 0.0) {
+        sumAPos += weights[2];
+      } else {
+        sumANeg += weights[2];
+      }
     }
 
+    // Step 1: Raw saturated clause attribution (decompose promised Abundance vs immediate drag).
     const rawO = Math.tanh(tierMult * lens.scale_orwell * sumO);
     const rawD = Math.tanh(tierMult * lens.scale_doom * sumD);
-    const rawA = Math.tanh(tierMult * lens.scale_abundance * sumA);
+    const rawAPos = Math.tanh(tierMult * lens.scale_abundance * sumAPos);
+    const rawANeg = Math.tanh(tierMult * lens.scale_abundance * sumANeg);
+    const rawA = clamp(rawAPos + rawANeg, -1.0, 1.0);
 
+    // Step 2: Asymmetric temporal discounting (promised surplus decays; control/drag hits Day 1).
     const dTime = temporalDiscount(
       instrument.horizon_years,
       lens.half_life_years,
-      instrument.delivery_reliability
+      reliability
     );
     const timedO = rawO;
-    const timedD = rawD < 0.0 ? rawD * instrument.delivery_reliability : rawD;
-    const timedA = rawA > 0.0 ? rawA * dTime : rawA;
+    const timedD = rawD < 0.0 ? rawD * reliability : rawD;
+    const timedAPos = rawAPos * dTime;
+    const timedA = clamp(timedAPos + rawANeg, -1.0, 1.0);
 
-    const g = Number(instrument.gating_index);
+    // Step 3: Gated-Abundance transfer (conditionality / social-credit penalty on promised surplus).
     let gatedTransfer = 0.0;
     let effO = timedO;
     let effA = timedA;
-    if (timedA > 0.0 && g > 0.0) {
-      gatedTransfer = timedA * g;
-      effA = timedA * (1.0 - g);
+    if (timedAPos > 0.0 && g > 0.0) {
+      gatedTransfer = timedAPos * g;
+      effA = clamp(timedAPos * (1.0 - g) + rawANeg, -1.0, 1.0);
       effO = clamp(timedO + lens.gated_transfer_beta * gatedTransfer, -1.0, 1.0);
     }
     const effD = timedD;
 
+    // Step 4: Second-order coupling matrix C (optional toggle).
     let coupO = 0.0;
     let coupD = 0.0;
     let coupA = 0.0;
@@ -136,6 +158,7 @@
       raw_o: rawO,
       raw_d: rawD,
       raw_a: rawA,
+      raw_a_pos: rawAPos,
       temporal_discount_factor: dTime,
       timed_o: timedO,
       timed_d: timedD,
@@ -162,11 +185,15 @@
     const p0A = lens.prior_abundance / pSum;
     const p0S = lens.prior_stasis / pSum;
 
+    // Direction-preserving radial vector dampening keeps probabilities well-calibrated at any ledger size.
+    const r = Math.sqrt(cumO * cumO + cumD * cumD + cumA * cumA);
+    const scale = r > 1e-12 ? (SIMPLEX_DAMPENING_CAP * Math.tanh(r / SIMPLEX_DAMPENING_CAP)) / r : 1.0;
+
     const gain = lens.log_odds_gain;
-    const zO = Math.log(p0O) + gain * cumO;
-    const zD = Math.log(p0D) + gain * cumD;
-    const zA = Math.log(p0A) + gain * cumA;
-    const zS = Math.log(p0S) - 0.15 * gain * (cumO + cumD + cumA);
+    const zO = Math.log(p0O) + gain * cumO * scale;
+    const zD = Math.log(p0D) + gain * cumD * scale;
+    const zA = Math.log(p0A) + gain * cumA * scale;
+    const zS = Math.log(p0S);
 
     const m = Math.max(zO, zD, zA, zS);
     const eO = Math.exp(zO - m);
@@ -240,6 +267,7 @@
 
   return {
     MECHANISM_BASE_WEIGHTS,
+    SIMPLEX_DAMPENING_CAP,
     TIER_MULTIPLIERS,
     temporalDiscount,
     scoreInstrument,

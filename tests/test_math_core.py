@@ -128,3 +128,73 @@ def test_anti_surveillance_sovereignty_reduces_orwell_and_lifts_abundance() -> N
     assert out.raw_a > 0.02
     assert out.net_o < 0.0
 
+
+def test_mixed_bill_does_not_cancel_out_temporal_decay_or_gating_transfer() -> None:
+    """A bill pairing promised Abundance with ID/gating clauses must still respond to T and g."""
+    fast_ungated = InstrumentInput(
+        id="mixed_fast_open",
+        date="2026-06-01",
+        tier="proposed_bill",
+        mechanisms=("energy_permitting_expansion", "conditional_benefit_gating", "mandatory_id_kyc"),
+        horizon_years=0.0,
+        gating_index=0.0,
+        delivery_reliability=0.9,
+    )
+    fast_gated = InstrumentInput(
+        id="mixed_fast_gated",
+        date="2026-06-01",
+        tier="proposed_bill",
+        mechanisms=("energy_permitting_expansion", "conditional_benefit_gating", "mandatory_id_kyc"),
+        horizon_years=0.0,
+        gating_index=0.85,
+        delivery_reliability=0.9,
+    )
+    slow_gated = InstrumentInput(
+        id="mixed_slow_gated",
+        date="2026-06-01",
+        tier="proposed_bill",
+        mechanisms=("energy_permitting_expansion", "conditional_benefit_gating", "mandatory_id_kyc"),
+        horizon_years=8.0,
+        gating_index=0.85,
+        delivery_reliability=0.45,
+    )
+    r0 = score_instrument(fast_ungated, DEFAULT_LENS, enable_coupling=False)
+    r1 = score_instrument(fast_gated, DEFAULT_LENS, enable_coupling=False)
+    r2 = score_instrument(slow_gated, DEFAULT_LENS, enable_coupling=False)
+
+    assert r0.raw_a_pos > 0.10
+    assert r1.gated_transfer_to_o > 0.08
+    assert r1.eff_o > r0.eff_o + 0.08
+    assert r1.eff_a < r0.eff_a - 0.08
+    assert r2.timed_a < r1.timed_a
+    assert r2.gated_transfer_to_o > 0.0
+
+
+def test_safety_eval_transparency_does_not_classify_compliance_law_as_abundance() -> None:
+    audit_law = InstrumentInput(
+        id="state_audit_mandate",
+        date="2026-07-06",
+        tier="enacted_law",
+        mechanisms=("safety_eval_transparency",),
+        horizon_years=0.0,
+        gating_index=0.4,
+        delivery_reliability=0.85,
+    )
+    out = score_instrument(audit_law, DEFAULT_LENS, enable_coupling=True)
+    assert out.dominant_lean != "Abundance"
+    assert out.net_d < -0.04
+
+
+def test_radial_dampening_preserves_monotonicity_and_prevents_collapse_on_large_ledgers() -> None:
+    s1 = compute_simplex(1.5, -0.4, 0.7, DEFAULT_LENS)
+    s3 = compute_simplex(4.5, -1.2, 2.1, DEFAULT_LENS)
+    s10 = compute_simplex(15.0, -4.0, 7.0, DEFAULT_LENS)
+
+    # Monotonic increase in dominant Orwell pole as Orwell-leaning evidence scales up.
+    assert s1.p_orwell < s3.p_orwell <= s10.p_orwell
+    # Residual poles never collapse to exact 0.0 even at 10x ledger scale.
+    assert s10.p_stasis > 0.01
+    assert s10.p_doom > 0.001
+    assert math.isclose(s10.p_orwell + s10.p_doom + s10.p_abundance + s10.p_stasis, 1.0, abs_tol=1e-12)
+
+
