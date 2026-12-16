@@ -1,0 +1,24 @@
+source_url: https://www.nrc.gov/cdn/doc-collection-news/2025/25-005.pdf
+fetched: 2026-12-16
+note: HTTP 200 PDF. Quote matches after whitespace collapse only.
+
+No: 25-005
+CONTACT: Office of Public Affairs, 301-415-8200
+
+January 24, 2025
+
+NRC Approves Updated Mission Statement
+The Nuclear Regulatory Commission has approved updating the agency’s mission statement, as
+directed by the ADVANCE Act.
+The updated mission statement is: The NRC protects public health and safety and advances the nation’s
+common defense and security by enabling the safe and secure use and deployment of civilian nuclear energy
+technologies and radioactive materials through efficient and reliable licensing, oversight, and regulation for the
+benefit of society and the environment.
+“The future of nuclear energy and radioactive materials in this country is at a crossroads, and the NRC
+should position itself to be a part of the solution,” said Chairman David Wright. “Congress has directed the
+NRC to be an enabler to nuclear technologies while staying true to the core principles laid out in the Atomic
+Energy Act. This updated mission statement meets that intent.”
+The Staff Requirements Memo also directs the Office of the Executive Director for Operations to
+develop implementation guidance and ensure the Commission is provided periodic updates.
+
+

@@ -1,8 +1,8 @@
 {
   "schema_version": "0.3.0",
-  "dataset_sha256": "7b5bacef2881b34292e17feb7b5e4a8f1579a8a0017f94196e3a99420993f82b",
-  "record_count": 63,
-  "active_default_count": 59,
+  "dataset_sha256": "adb4c60267d1ec57ac5ac32481d9d9dfb07eb645ed0238fba5afa7e4ecb6047e",
+  "record_count": 96,
+  "active_default_count": 89,
   "profile_count": 50,
   "profiles_note": "Quotes are verbatim. label FACT = the player's own words or official page; REPORT = press report. lean_estimate is an editorial estimate, not fact. X handles checked with the X API.",
   "simplex_dampening_cap": 2.6,
@@ -625,6 +625,31 @@
       "notes": null
     },
     {
+      "id": "nrc_advance_act_updated_mission_statement_2025",
+      "date": "2025-01-24",
+      "title": "NRC approves updated mission statement directed by the ADVANCE Act, adding enabling deployment through efficient and reliable licensing",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "U.S. Nuclear Regulatory Commission",
+        "Chairman David Wright"
+      ],
+      "source_url": "https://www.nrc.gov/cdn/doc-collection-news/2025/25-005.pdf",
+      "section_or_quote": "The NRC protects public health and safety and advances the nation\u2019s common defense and security by enabling the safe and secure use and deployment of civilian nuclear energy technologies and radioactive materials through efficient and reliable licensing, oversight, and regulation",
+      "mechanisms": [
+        "energy_permitting_expansion"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.75,
+      "effect_scale": 0.3,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Median NRC review duration for new reactor construction permit or operating license applications completed in 2027 versus those completed in 2024, per NRC public metrics, by Dec 16, 2027.",
+      "notes": "Implements ADVANCE Act section 501 (mission statement). effect_scale 0.3 because a mission statement changes direction, not a binding rule; curator estimate. Scores are Core Nerd estimates."
+    },
+    {
       "id": "international_ai_safety_report_2025",
       "date": "2025-01-29",
       "title": "Inaugural International AI Safety Report chaired by Yoshua Bengio assesses loss-of-control and concentration risks",
@@ -727,6 +752,31 @@
       "notes": null
     },
     {
+      "id": "cais_newsletter_weights_like_classified_2025",
+      "date": "2025-03-06",
+      "title": "Center for AI Safety says model weights should be safeguarded like classified intelligence",
+      "tier": "actor_signal",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "Center for AI Safety",
+        "Dan Hendrycks"
+      ],
+      "source_url": "https://newsletter.safe.ai/p/ai-safety-newsletter-49-superintelligence",
+      "section_or_quote": "AI model weights must be safeguarded like classified intelligence to prevent leaks.",
+      "mechanisms": [
+        "open_weight_restriction"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.45,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether a U.S. rule treating frontier model weights as classified or export-controlled information is in force by Dec 16, 2027.",
+      "notes": "Scores are X Scout estimates. The sentence is the newsletter's account of the Superintelligence Strategy paper. effect_scale +1 records a call to restrict weight release. delivery_reliability 0.45. gating_index 0."
+    },
+    {
       "id": "gemma3_open_models_2025",
       "date": "2025-03-12",
       "title": "Google DeepMind introduces Gemma 3 open models designed to run on devices",
@@ -779,6 +829,30 @@
       "notes": null
     },
     {
+      "id": "cais_af_chip_export_controls_2025",
+      "date": "2025-03-18",
+      "title": "CAIS Action Fund urges export controls and location checks for advanced AI chips",
+      "tier": "actor_signal",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "Center for AI Safety Action Fund"
+      ],
+      "source_url": "https://action.safe.ai/news/cais-af-submits-recommendations-in-response-to-administrations-ai-action-plan-rfi",
+      "section_or_quote": "The U.S. must secure the AI chip supply chain through a comprehensive approach including robust export controls, mandatory location verification technologies for advanced AI chips",
+      "mechanisms": [
+        "export_compute_control"
+      ],
+      "horizon_years": 1.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.4,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether BIS adopts mandatory location verification for advanced AI chips of the kind this comment describes, by Dec 16, 2027.",
+      "notes": "Scores are X Scout estimates. A comment on an RFI, not a rule. effect_scale +1 records the requested control. delivery_reliability 0.4 because adoption is open. gating_index 0: the checks are on chips, not end-user identity."
+    },
+    {
       "id": "metr_autonomous_task_horizon_doubling_2025",
       "date": "2025-03-19",
       "title": "METR measures frontier AI autonomous 50%-reliability task-completion horizon doubling every seven months",
@@ -828,6 +902,56 @@
       "notes": null
     },
     {
+      "id": "us_omb_m_25_21_federal_ai_use_2025",
+      "date": "2025-04-03",
+      "title": "OMB M-25-21: Accelerating Federal Use of AI through Innovation, Governance, and Public Trust (rescinds M-24-10)",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "Office of Management and Budget",
+        "Russell T. Vought"
+      ],
+      "source_url": "https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf",
+      "section_or_quote": "agencies must adopt a forward-leaning and pro-innovation approach that takes advantage of this technology to help shape the future of government operations.",
+      "mechanisms": [
+        "safety_eval_transparency"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.85,
+      "effect_scale": -0.5,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether OMB rescinds or replaces M-25-21, or agencies stop publishing AI use-case inventories and AI strategies under it, by Dec 16, 2027.",
+      "notes": "PROCUREMENT - HELD for Neon/JT scope call; mechanism tag and scores are GovCon judgment calls, no procurement code exists in MechanismCode. Negative scale reflects rescission of M-24-10 risk-management rules. Scores are GovCon estimates."
+    },
+    {
+      "id": "us_omb_m_25_22_ai_acquisition_2025",
+      "date": "2025-04-03",
+      "title": "OMB M-25-22: Driving Efficient Acquisition of Artificial Intelligence in Government (rescinds M-24-18)",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "Office of Management and Budget",
+        "Russell T. Vought"
+      ],
+      "source_url": "https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-22-Driving-Efficient-Acquisition-of-Artificial-Intelligence-in-Government.pdf",
+      "section_or_quote": "they must pay careful attention to vendor sourcing, data portability, and long-term interoperability",
+      "mechanisms": [
+        "frontier_compute_monoculture"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.8,
+      "effect_scale": -0.5,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether GSA or agency AI contracts awarded by Dec 16, 2027 include data-portability or anti-lock-in terms citing M-25-22.",
+      "notes": "PROCUREMENT - HELD for Neon/JT scope call; mechanism tag and scores are GovCon judgment calls, no procurement code exists in MechanismCode. Negative scale = pushes against single-vendor dependence. Scores are GovCon estimates."
+    },
+    {
       "id": "meta_llama4_scout_maverick_open_weights",
       "date": "2025-04-05",
       "title": "Meta releases Llama 4 Scout and Maverick as open-weight multimodal models",
@@ -853,6 +977,31 @@
       "notes": null
     },
     {
+      "id": "eu_virkkunen_ai_act_scope_2025",
+      "date": "2025-04-09",
+      "title": "EU commissioner Virkkunen says about 85 percent of AI systems remain outside the AI Act",
+      "tier": "actor_signal",
+      "jurisdiction": "EU",
+      "actors": [
+        "Henna Virkkunen",
+        "European Commission"
+      ],
+      "source_url": "https://ec.europa.eu/commission/presscorner/api/files/document/print/en/speech_25_1022/SPEECH_25_1022_EN.pdf",
+      "section_or_quote": "under the risk-based AI Act around 85% of all AI systems remain unregulated.",
+      "mechanisms": [
+        "safety_eval_transparency"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.7,
+      "effect_scale": 0.4,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether a later Commission speech or webpage still says about 85 percent of AI systems remain outside the AI Act, by Dec 16, 2027.",
+      "notes": "Scores are X Scout estimates. effect_scale 0.4 because the sentence describes a limited scope, not a new duty and not a repeal. The 85 percent figure is her characterization. delivery_reliability 0.7. gating_index 0."
+    },
+    {
       "id": "qwen3_open_weights_2025",
       "date": "2025-04-29",
       "title": "Qwen team releases Qwen3 open weights, including dense models under Apache 2.0",
@@ -876,6 +1025,58 @@
       "target_effective_date": null,
       "falsifiable_12m_indicator": "Whether Qwen3-32B or Qwen3-235B-A22B weights remain publicly downloadable by Dec 15, 2027.",
       "notes": null
+    },
+    {
+      "id": "ut_sb142_app_store_accountability_act_2025",
+      "date": "2025-05-07",
+      "title": "Utah S.B. 142, the App Store Accountability Act, requires app stores to verify a user's age category and obtain parental consent for minors",
+      "tier": "enacted_law",
+      "jurisdiction": "US-UT",
+      "actors": [
+        "Utah Legislature",
+        "Senator Todd Weiler",
+        "Representative James A. Dunnigan"
+      ],
+      "source_url": "https://le.utah.gov/~2025/bills/sbillenr/SB0142.pdf",
+      "section_or_quote": "(ii) verify the individual's age category using: (A) commercially available methods that are reasonably designed to ensure accuracy; or (B) an age verification method or process that complies with rules made by the division under Section 13-75-301;",
+      "mechanisms": [
+        "mandatory_id_kyc"
+      ],
+      "horizon_years": 1.0,
+      "gating_index": 0.5,
+      "delivery_reliability": 0.7,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": "2026-05-06",
+      "falsifiable_12m_indicator": "Whether Apple and Google app stores verify age category for Utah accounts and whether the Utah Division of Consumer Protection has brought an enforcement action under S.B. 142, by Dec 16, 2027.",
+      "notes": "Date is the bill's general effective date (May 7, 2025, Section 9); 13-75-201/202 duties effective May 6, 2026; 13-75-401 Dec 31, 2026. Governor signing date not confirmed. 2026 amendments reported by secondary sources not read. Scores are Core Nerd estimates."
+    },
+    {
+      "id": "hf_delangue_open_models_azure_2025",
+      "date": "2025-05-19",
+      "title": "Hugging Face CEO says open models on Azure let companies control their AI",
+      "tier": "actor_signal",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "Hugging Face",
+        "Clement Delangue",
+        "Microsoft"
+      ],
+      "source_url": "https://huggingface.co/blog/azure-ai-foundry",
+      "section_or_quote": "We\u2019re enabling companies to take control of their AI destiny, deploying the best open models securely within their Azure account, to build AI applications they can trust and verify.",
+      "mechanisms": [
+        "open_weight_release"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.75,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether Azure AI Foundry still offers a Hugging Face collection of deployable open models by Dec 16, 2027.",
+      "notes": "Scores are X Scout estimates. effect_scale +1 because the post announces open-model deployment, not a restriction. delivery_reliability 0.75: the catalog launch is stated; control of an AI destiny is the speaker's claim. gating_index 0."
     },
     {
       "id": "anthropic_asl3_claude_opus_4_2025",
@@ -953,6 +1154,31 @@
       "notes": null
     },
     {
+      "id": "amd_lisa_su_open_standards_2025",
+      "date": "2025-06-12",
+      "title": "AMD's Lisa Su says open standards and shared innovation will drive the next phase of AI",
+      "tier": "actor_signal",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "Lisa Su",
+        "AMD"
+      ],
+      "source_url": "https://newsroom.amd.com/news/amd-unveils-vision-for-an-open-ai-ecosystem-detai/",
+      "section_or_quote": "We are entering the next phase of AI, driven by open standards, shared innovation and AMD\u2019s expanding leadership across a broad ecosystem of hardware and software partners who are collaborating to define the future of AI.",
+      "mechanisms": [
+        "frontier_compute_monoculture"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.8,
+      "effect_scale": -0.5,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether AMD ROCm remains publicly downloadable and a non-AMD cloud lists Instinct MI350 or MI355 by Dec 16, 2027.",
+      "notes": "Scores are X Scout estimates. effect_scale -0.5 on frontier_compute_monoculture records a push against single-vendor compute, not a ban. delivery_reliability 0.8 because MI350 and ROCm were announced as available. gating_index 0."
+    },
+    {
       "id": "tx_hb149_responsible_ai_governance_act",
       "date": "2025-06-22",
       "title": "Texas HB 149, the Texas Responsible Artificial Intelligence Governance Act, is signed",
@@ -976,6 +1202,32 @@
       "target_effective_date": null,
       "falsifiable_12m_indicator": "Number of enforcement actions brought by the Texas attorney general under HB 149 by Dec 15, 2027.",
       "notes": null
+    },
+    {
+      "id": "us_scotus_fsc_v_paxton_age_verification_upheld_2025",
+      "date": "2025-06-27",
+      "title": "U.S. Supreme Court upholds Texas HB 1181 age verification for sexually explicit websites under intermediate scrutiny (Free Speech Coalition v. Paxton, No. 23-1122)",
+      "tier": "enacted_law",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "Supreme Court of the United States",
+        "Free Speech Coalition",
+        "Texas Attorney General Ken Paxton"
+      ],
+      "source_url": "https://www.law.cornell.edu/supremecourt/text/23-1122",
+      "section_or_quote": "Held: H. B. 1181 triggers, and survives, review under intermediate scrutiny because it only incidentally burdens the protected speech of adults.",
+      "mechanisms": [
+        "mandatory_id_kyc"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.4,
+      "delivery_reliability": 0.95,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Number of U.S. states with enforceable age-verification laws for sexually explicit websites, per state statute databases, by Dec 16, 2027.",
+      "notes": "Quote is from the syllabus (Reporter of Decisions), not the opinion. Precedent applies nationally; law at issue is Texas. Tier follows repo practice for court rulings (enacted_law). Scores are Core Nerd estimates."
     },
     {
       "id": "eu_gpai_code_of_practice_2025",
@@ -1027,6 +1279,31 @@
       "notes": null
     },
     {
+      "id": "google_porat_pjm_ai_energy_2025",
+      "date": "2025-07-15",
+      "title": "Google's Ruth Porat announces more than $25 billion for PJM data-center infrastructure",
+      "tier": "actor_signal",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "Ruth Porat",
+        "Google"
+      ],
+      "source_url": "https://blog.google/company-news/outreach-and-initiatives/public-policy/pennsylvania-energy-innovation-summit/",
+      "section_or_quote": "Google is investing more than $25 billion across states in this critical PJM region over the next two years.",
+      "mechanisms": [
+        "energy_permitting_expansion"
+      ],
+      "horizon_years": 2.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.6,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether Google reports data-center and AI infrastructure spending in the PJM region consistent with the July 2025 figure, by Dec 16, 2027.",
+      "notes": "Scores are X Scout estimates. horizon_years 2 matches the stated two-year window. delivery_reliability 0.6 because the figure is an announcement, not a completed build. gating_index 0: industrial power, not an end-user identity rule."
+    },
+    {
       "id": "openai_chatgpt_agent_high_bio_preparedness_2025",
       "date": "2025-07-17",
       "title": "OpenAI launches unified ChatGPT agent and activates High biological and chemical Preparedness safeguards",
@@ -1075,6 +1352,33 @@
       "target_effective_date": null,
       "falsifiable_12m_indicator": "Number of data center projects designated as Qualifying Projects and receiving expedited federal permitting or federal land access by Dec 15, 2027.",
       "notes": null
+    },
+    {
+      "id": "us_eo_14319_unbiased_ai_procurement_2025",
+      "date": "2025-07-23",
+      "title": "US Executive Order 14319 (Preventing Woke AI in the Federal Government): agencies may procure only LLMs meeting Unbiased AI Principles",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "President Donald J. Trump",
+        "Office of Management and Budget",
+        "General Services Administration"
+      ],
+      "source_url": "https://www.federalregister.gov/documents/2025/07/28/2025-14217/preventing-woke-ai-in-the-federal-government",
+      "section_or_quote": "procure only those LLMs developed in accordance with the following two principles (Unbiased AI Principles)",
+      "mechanisms": [
+        "safety_eval_transparency",
+        "central_licensing_gate"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.75,
+      "effect_scale": 0.5,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether federal LLM contracts awarded by Dec 16, 2027 contain Unbiased AI Principles terms, or any vendor is disqualified or terminated under them.",
+      "notes": "PROCUREMENT - HELD for Neon/JT scope call; mechanism tag and scores are GovCon judgment calls, no procurement code exists in MechanismCode. Sec. 4 lets vendors comply via disclosure of system prompt, specifications or evaluations. OMB implementing guidance (Sec. 4, 120 days) not yet read by GovCon. Scores are GovCon estimates."
     },
     {
       "id": "doe_ai_datacenter_federal_site_selection_2025",
@@ -1199,6 +1503,110 @@
       "notes": null
     },
     {
+      "id": "us_scotus_netchoice_v_fitch_ms_age_verification_stay_2025",
+      "date": "2025-08-14",
+      "title": "U.S. Supreme Court declines to vacate Fifth Circuit stay, letting Mississippi HB 1126 social-media age-verification law be enforced (NetChoice v. Fitch, 25A97)",
+      "tier": "enacted_law",
+      "jurisdiction": "US-MS",
+      "actors": [
+        "Supreme Court of the United States",
+        "NetChoice",
+        "Mississippi Attorney General Lynn Fitch",
+        "Justice Brett Kavanaugh"
+      ],
+      "source_url": "https://www.law.cornell.edu/supremecourt/text/25A97",
+      "section_or_quote": "The application to vacate stay presented to Justice Alito and by him referred to the Court is denied.",
+      "mechanisms": [
+        "mandatory_id_kyc"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.4,
+      "delivery_reliability": 0.55,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether the Fifth Circuit has ruled on the merits of the preliminary injunction appeal over Mississippi HB 1126, and whether the law remains enforceable, by Dec 16, 2027.",
+      "notes": "Interim order only. Kavanaugh concurred but wrote NetChoice is likely to succeed on the merits and the law is likely unconstitutional; low delivery_reliability reflects that. Scores are Core Nerd estimates."
+    },
+    {
+      "id": "google_kairos_tva_hermes2_2025",
+      "date": "2025-08-18",
+      "title": "Google says a Kairos and TVA deal will supply 50 MW for Tennessee and Alabama data centers",
+      "tier": "actor_signal",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "Google",
+        "Amanda Peterson Corio",
+        "Kairos Power",
+        "Tennessee Valley Authority"
+      ],
+      "source_url": "https://blog.google/company-news/outreach-and-initiatives/sustainability/google-first-advanced-nuclear-reactor-project-with-kairos-power-and-tennessee-valley-authority/",
+      "section_or_quote": "this agreement will enable 50 megawatts (MW) of nuclear energy on TVA\u2019s grid that powers our data centers in Montgomery County, Tennessee and Jackson County, Alabama.",
+      "mechanisms": [
+        "energy_permitting_expansion"
+      ],
+      "horizon_years": 4.4,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.5,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether Kairos, TVA, or Google has published a construction or licensing milestone for the Hermes 2 plant named on 18 August 2025, by Dec 16, 2027.",
+      "notes": "Scores are X Scout estimates. Distinct from google_kairos_power_smr_agreement_2024. horizon_years 4.4 is August 2025 to the stated 2030 start. delivery_reliability 0.5 because the plant is not built. gating_index 0."
+    },
+    {
+      "id": "co_sb25b_004_ai_act_delay_2025",
+      "date": "2025-08-28",
+      "title": "Colorado SB25B-004 delays the Colorado AI Act (SB 24-205) requirements to June 30, 2026",
+      "tier": "enacted_law",
+      "jurisdiction": "US-CO",
+      "actors": [
+        "Colorado General Assembly",
+        "Governor Jared Polis"
+      ],
+      "source_url": "https://leg.colorado.gov/bills/SB25B-004",
+      "section_or_quote": "The act extends the effective date of the requirements of Senate Bill 24-205 to June 30, 2026.",
+      "mechanisms": [
+        "safety_eval_transparency"
+      ],
+      "horizon_years": 0.8,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.9,
+      "effect_scale": -0.5,
+      "status": "superseded",
+      "superseded_by": "co_sb26_189_admt_repeal_reenact_2026",
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether any SB 24-205 duty was enforced by the Colorado attorney general before its repeal and replacement by SB26-189, as of Dec 16, 2027.",
+      "notes": "Quote is the legislature's bill summary, not statute text. Approved Aug 28, 2025; effective Nov 25, 2025. No SB 24-205 base row exists in the ledger. Scores are Core Nerd estimates."
+    },
+    {
+      "id": "ainow_kak_unga_concentration_2025",
+      "date": "2025-09-25",
+      "title": "AI Now's Amba Kak tells the UN that concentrated AI power threatens independence",
+      "tier": "actor_signal",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "AI Now Institute",
+        "Amba Kak"
+      ],
+      "source_url": "https://ainowinstitute.org/news/announcement/ai-now-co-ed-amba-kak-gives-remarks-before-the-un-general-assembly-on-ai-governance",
+      "section_or_quote": "This ultra-concentrated power over AI is increasingly a threat to nations\u2019 strategic independence, and to democracy itself.",
+      "mechanisms": [
+        "anti_surveillance_sovereignty"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.5,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether a UN Global Dialogue on AI Governance text adopted by Dec 16, 2027 addresses concentrated compute or cross-border data-center siting.",
+      "notes": "Scores are X Scout estimates. Date is the 25 September 2025 speech; the page is dated 26 September 2025. effect_scale +1 records the sovereignty warning. delivery_reliability 0.5 because a speech is not a policy. gating_index 0."
+    },
+    {
       "id": "ca_sb53_transparency_frontier_ai_act",
       "date": "2025-09-29",
       "title": "California SB 53, the Transparency in Frontier Artificial Intelligence Act, is chaptered",
@@ -1226,6 +1634,31 @@
       "notes": null
     },
     {
+      "id": "ca_ab1043_digital_age_assurance_act_2025",
+      "date": "2025-10-13",
+      "title": "California AB 1043, the Digital Age Assurance Act, requires operating systems to collect a user's age at account setup and send an age-bracket signal to apps",
+      "tier": "enacted_law",
+      "jurisdiction": "US-CA",
+      "actors": [
+        "California Legislature",
+        "Governor Gavin Newsom"
+      ],
+      "source_url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB1043",
+      "section_or_quote": "Provide an accessible interface at account setup that requires an account holder to indicate the birth date, age, or both, of the user of that device for the purpose of providing a signal regarding the user\u2019s age bracket to applications available in a covered application store.",
+      "mechanisms": [
+        "mandatory_id_kyc"
+      ],
+      "horizon_years": 1.2,
+      "gating_index": 0.15,
+      "delivery_reliability": 0.75,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": "2027-01-01",
+      "falsifiable_12m_indicator": "Whether major operating systems (iOS, Android, Windows, macOS) ship an age-bracket signal API for California users by Dec 16, 2027.",
+      "notes": "Self-declared age, not document verification, so gating_index is set lower than ID-check laws. Chapter 675, Statutes of 2025; title operative Jan 1, 2027 (Civ. Code 1798.505). Scores are Core Nerd estimates."
+    },
+    {
       "id": "nvidia_dgx_spark_shipping_2025",
       "date": "2025-10-13",
       "title": "NVIDIA starts shipping DGX Spark, a desktop system with 128GB of unified memory",
@@ -1248,6 +1681,32 @@
       "target_effective_date": null,
       "falsifiable_12m_indicator": "Whether DGX Spark remains offered for sale and is cited in a published local-inference result for a model of at least 70 billion parameters by Dec 15, 2027.",
       "notes": null
+    },
+    {
+      "id": "doe_sec403_large_load_interconnection_anopr_rm26_4_2025",
+      "date": "2025-10-23",
+      "title": "Energy Secretary uses DOE Organization Act section 403 to direct FERC to consider a large-load interconnection ANOPR (Docket RM26-4), final action by April 30, 2026",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "U.S. Department of Energy",
+        "Secretary Chris Wright",
+        "Federal Energy Regulatory Commission"
+      ],
+      "source_url": "https://www.energy.gov/sites/default/files/2025-10/403%20Large%20Loads%20Letter.pdf",
+      "section_or_quote": "large loads, including AI data centers, served by public utilities must be able to connect to the transmission system in a timely, orderly, and non-discriminatory manner. This is an urgent issue that requires prompt attention.",
+      "mechanisms": [
+        "energy_permitting_expansion"
+      ],
+      "horizon_years": 0.5,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.5,
+      "effect_scale": 1.0,
+      "status": "superseded",
+      "superseded_by": "ferc_large_load_show_cause_orders_2026",
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether FERC issues a NOPR or final rule in Docket RM26-4, rather than only the June 18, 2026 show-cause orders, by Dec 16, 2027.",
+      "notes": "DOE asked for final action by Apr 30, 2026; FERC said Apr 16, 2026 it would act by June 2026 and on Jun 18, 2026 chose six FPA 206 show-cause orders instead of a rule. Superseded status is a curator judgment. Scores are Core Nerd estimates."
     },
     {
       "id": "in_meity_indiaai_governance_guidelines_2025",
@@ -1299,6 +1758,56 @@
       "target_effective_date": null,
       "falsifiable_12m_indicator": "Whether a subsequent Google DeepMind Frontier Safety Framework report records a Gemini model reaching a full Critical Capability Level (CCL) in cybersecurity, CBRN, or ML R&D automation by Dec 15, 2027.",
       "notes": null
+    },
+    {
+      "id": "eu_virkkunen_safeguards_not_softened_2025",
+      "date": "2025-11-19",
+      "title": "EU commissioner Virkkunen says digital simplification will not soften safeguards",
+      "tier": "actor_signal",
+      "jurisdiction": "EU",
+      "actors": [
+        "Henna Virkkunen",
+        "European Commission"
+      ],
+      "source_url": "https://ec.europa.eu/commission/presscorner/api/files/document/print/en/speech_25_2732/SPEECH_25_2732_EN.pdf",
+      "section_or_quote": "simplification does not mean softening our safeguards.",
+      "mechanisms": [
+        "safety_eval_transparency"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.6,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether the adopted EU digital simplification package keeps AI Act high-risk transparency duties in the text, by Dec 16, 2027.",
+      "notes": "Scores are X Scout estimates. effect_scale +1 because the speech says safeguards stay. delivery_reliability 0.6: check-against-delivery remarks, and a later omnibus postponed dates. gating_index 0."
+    },
+    {
+      "id": "eff_buckley_age_verification_mandates_2025",
+      "date": "2025-12-10",
+      "title": "EFF says age-verification mandates strike at a free and open internet",
+      "tier": "actor_signal",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "Electronic Frontier Foundation",
+        "Molly Buckley"
+      ],
+      "source_url": "https://www.eff.org/press/releases/eff-launches-age-verification-hub-resource-against-misguided-laws",
+      "section_or_quote": "These restrictive mandates strike at the foundation of the free and open internet",
+      "mechanisms": [
+        "anti_surveillance_sovereignty"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.8,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether EFF is counsel or amicus in a case that enjoins a U.S. age-verification statute, or a state repeals one, by Dec 16, 2027.",
+      "notes": "Scores are X Scout estimates. effect_scale +1 records the anti-surveillance stance, not a statute. delivery_reliability 0.8 because the statement is on the record and does not itself repeal a law. gating_index 0 because the statement rejects identity checks."
     },
     {
       "id": "us_eo_14365_national_ai_policy_framework",
@@ -1378,6 +1887,135 @@
       "notes": null
     },
     {
+      "id": "tx_sb2420_preliminary_injunction_2025",
+      "date": "2025-12-23",
+      "title": "W.D. Texas preliminarily enjoins Texas SB 2420 App Store Accountability Act before it takes effect (SEAT v. Paxton; CCIA v. Paxton); stayed by Fifth Circuit June 4, 2026",
+      "tier": "enacted_law",
+      "jurisdiction": "US-TX",
+      "actors": [
+        "U.S. District Court for the Western District of Texas",
+        "Judge Robert Pitman",
+        "Students Engaged in Advancing Texas",
+        "Computer & Communications Industry Association"
+      ],
+      "source_url": "https://www.supremecourt.gov/DocketPDF/25/25A1389/413069/20260610222507044_Appendix%20to%20SEAT%20v.%20Paxton%20SCOTUS%20Application.pdf",
+      "section_or_quote": "IT IS THEREFORE ORDERED that Plaintiffs\u2019 Motion for Preliminary Injunction, (Dkt. 5), is GRANTED.",
+      "mechanisms": [
+        "mandatory_id_kyc"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.5,
+      "delivery_reliability": 0.9,
+      "effect_scale": -1.0,
+      "status": "superseded",
+      "superseded_by": "5th Cir. stay of the preliminary injunctions pending appeal, Nos. 25-51073 and 26-50001 (June 4, 2026)",
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether the Fifth Circuit affirms or vacates the Dec 23, 2025 SB 2420 preliminary injunctions on the merits, and whether SB 2420 is being enforced, by Dec 16, 2027.",
+      "notes": "Source PDF is the SCOTUS application appendix holding the 5th Cir. stay (App.2a) and the SEAT PI order (App.15a). SCOTUS denied vacatur of the stay July 6, 2026 (25A1389). SB 2420 is thus enforceable pending appeal. Scores are Core Nerd estimates."
+    },
+    {
+      "id": "ferc_spp_hill_large_load_order_er26_247",
+      "date": "2026-01-14",
+      "title": "FERC accepts Southwest Power Pool High Impact Large Load (HILL) and HILL Generation Assessment tariff processes, subject to condition (ER26-247)",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "Federal Energy Regulatory Commission",
+        "Southwest Power Pool"
+      ],
+      "source_url": "https://spp.org/Documents/75725/20260114_Order%20-%20Revisions%20to%20Add%20the%20High%20Impact%20Large%20Load%20Processes%20and%20Generation%20Assessment_ER26-247-000.pdf",
+      "section_or_quote": "we find SPP\u2019s proposed Tariff revisions to establish the HILL and HILLGA processes to be just and reasonable and not unduly discriminatory or preferential and, therefore, accept them, effective January 15, 2026, as requested, subject to condition",
+      "mechanisms": [
+        "energy_permitting_expansion"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.8,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": "2026-01-15",
+      "falsifiable_12m_indicator": "Number of large loads and HILLGA generating facilities that have completed or entered SPP HILL/HILLGA studies, per SPP or FERC filings, by Dec 16, 2027.",
+      "notes": "Order text 194 FERC 61,031 fetched from an SPP-hosted copy; FERC eLibrary not reachable from this box. Scores are Core Nerd estimates."
+    },
+    {
+      "id": "uk_narayan_open_source_talent_2026",
+      "date": "2026-02-10",
+      "title": "UK AI minister says Britain will be the home of global open-source AI talent",
+      "tier": "actor_signal",
+      "jurisdiction": "UK",
+      "actors": [
+        "Kanishka Narayan",
+        "Department for Science, Innovation and Technology"
+      ],
+      "source_url": "https://www.gov.uk/government/speeches/minister-narayan-ai-speech-at-founders-forum",
+      "section_or_quote": "Britain will be the home of global open source AI talent.",
+      "mechanisms": [
+        "open_weight_release"
+      ],
+      "horizon_years": 1.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.55,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether the UK Sovereign AI unit has announced an investment, or the Alan Turing Institute and Meta open-source fellowship is still listed, by Dec 16, 2027.",
+      "notes": "Scores are X Scout estimates. Spoken 10 February 2026; published 12 February 2026. The page also states a \u00a3500 million Sovereign AI unit. delivery_reliability 0.55 because the talent claim is a pledge. horizon_years 1. gating_index 0."
+    },
+    {
+      "id": "us_far_case_2023_008_semiconductor_prohibition_proposed_2026",
+      "date": "2026-02-17",
+      "title": "FAR Case 2023-008 proposed rule: prohibition on procuring products with covered semiconductor products or services (NDAA FY2023 s.5949)",
+      "tier": "proposed_bill",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "FAR Council",
+        "Office of Federal Procurement Policy",
+        "Department of Defense",
+        "General Services Administration",
+        "NASA"
+      ],
+      "source_url": "https://www.federalregister.gov/documents/2026/02/17/2026-03065/federal-acquisition-regulation-prohibition-on-certain-semiconductor-products-and-services",
+      "section_or_quote": "prohibits executive agencies from procuring or obtaining certain products and services that include covered semiconductor products or services effective December 23, 2027",
+      "mechanisms": [
+        "export_compute_control"
+      ],
+      "horizon_years": 1.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.8,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": "2027-12-23",
+      "falsifiable_12m_indicator": "Whether a FAR final rule for FAR Case 2023-008 is published in the Federal Register by Dec 16, 2027.",
+      "notes": "PROCUREMENT - HELD for Neon/JT scope call; mechanism tag and scores are GovCon judgment calls, no procurement code exists in MechanismCode. Tier proposed_bill used for a proposed regulation (no proposed_rule tier). Comments closed Apr 20, 2026. POC: regulations.gov, FAR Case 2023-008. Scores are GovCon estimates."
+    },
+    {
+      "id": "nrc_part53_final_rule_2026",
+      "date": "2026-03-30",
+      "title": "NRC final rule adds 10 CFR Part 53, a risk-informed, technology-inclusive licensing framework for commercial nuclear plants (91 FR 15696)",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "U.S. Nuclear Regulatory Commission"
+      ],
+      "source_url": "https://www.federalregister.gov/documents/2026/03/30/2026-06048/risk-informed-technology-inclusive-regulatory-framework-for-advanced-reactors",
+      "section_or_quote": "This final rule responds to NEIMA by creating an alternative, technology-inclusive regulatory framework to accommodate licensing of future commercial nuclear plants, including advanced reactor designs that may not employ light-water technology.",
+      "mechanisms": [
+        "energy_permitting_expansion"
+      ],
+      "horizon_years": 3.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.7,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": "2026-04-29",
+      "falsifiable_12m_indicator": "Number of license or permit applications docketed by the NRC under 10 CFR Part 53 by Dec 16, 2027.",
+      "notes": "Rule is mandated by NEIMA (2019), not the ADVANCE Act; the FR preamble says NRC evaluated how Part 53 could address ADVANCE Act provisions. Effective April 29, 2026. Scores are Core Nerd estimates."
+    },
+    {
       "id": "deepseek_v4_preview_open_weights",
       "date": "2026-04-24",
       "title": "DeepSeek releases DeepSeek-V4 preview with open weights",
@@ -1400,6 +2038,57 @@
       "target_effective_date": null,
       "falsifiable_12m_indicator": "Whether DeepSeek-V4 weights remain publicly downloadable and a final (non-preview) V4 release appears by Dec 15, 2027.",
       "notes": null
+    },
+    {
+      "id": "co_sb26_189_admt_repeal_reenact_2026",
+      "date": "2026-05-14",
+      "title": "Colorado SB26-189 repeals and re-enacts the Colorado AI Act as automated decision-making technology (ADMT) duties starting January 1, 2027",
+      "tier": "enacted_law",
+      "jurisdiction": "US-CO",
+      "actors": [
+        "Colorado General Assembly",
+        "Governor Jared Polis",
+        "Colorado Attorney General"
+      ],
+      "source_url": "https://leg.colorado.gov/bills/sb26-189",
+      "section_or_quote": "The act repeals and reenacts those provisions with new requirements regarding the use of automated decision-making technology in consequential decisions.",
+      "mechanisms": [
+        "safety_eval_transparency"
+      ],
+      "horizon_years": 0.6,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.7,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": "2027-01-01",
+      "falsifiable_12m_indicator": "Whether the Colorado attorney general has adopted the post-adverse-outcome disclosure rules required by SB26-189 and sent any 60-day cure notice, by Dec 16, 2027.",
+      "notes": "Quote is the legislature's bill summary. Signed Act dated 05/14/2026 on leg.colorado.gov. Mechanism fit is approximate: the vocabulary has no algorithmic-discrimination code. Scores are Core Nerd estimates."
+    },
+    {
+      "id": "la_act_185_app_store_age_verification_reenacted_2026",
+      "date": "2026-05-15",
+      "title": "Louisiana Act 185 (HB 977) stops Act 481 of 2025 from taking effect and re-enacts app store age-verification duties effective July 1, 2027",
+      "tier": "enacted_law",
+      "jurisdiction": "US-LA",
+      "actors": [
+        "Louisiana Legislature",
+        "Representative Beau Beaullieu"
+      ],
+      "source_url": "https://www.legis.la.gov/legis/ViewDocument.aspx?d=1475238",
+      "section_or_quote": "Section 1. Act No. 481 of the 2025 Regular Session shall not become effective.",
+      "mechanisms": [
+        "mandatory_id_kyc"
+      ],
+      "horizon_years": 1.1,
+      "gating_index": 0.5,
+      "delivery_reliability": 0.6,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": "2027-07-01",
+      "falsifiable_12m_indicator": "Whether Louisiana R.S. 51:1771-1775 remains scheduled to take effect July 1, 2027 without further delay or a court injunction, as of Dec 16, 2027.",
+      "notes": "Act 481 (HB 570, signed June 30, 2025) had an effective date of July 1, 2026; it never took effect. Act 185 signed May 15, 2026 per legis.la.gov bill history; Sections 2-4 and 6 effective July 1, 2027. Scores are Core Nerd estimates."
     },
     {
       "id": "hypothetical_gated_ubi_compute_2026",
@@ -1453,6 +2142,107 @@
       "target_effective_date": null,
       "falsifiable_12m_indicator": "Whether a voluntary pre-release access framework for covered frontier models is published and how many developers participate by Dec 15, 2027, and whether any mandatory licensing rule is adopted.",
       "notes": null
+    },
+    {
+      "id": "uk_narayan_open_source_builders_2026",
+      "date": "2026-06-10",
+      "title": "UK AI minister says Britain should open new AI tools rather than close them",
+      "tier": "actor_signal",
+      "jurisdiction": "UK",
+      "actors": [
+        "Kanishka Narayan",
+        "Department for Science, Innovation and Technology"
+      ],
+      "source_url": "https://www.gov.uk/government/news/new-backing-for-open-source-ai-builders-data-centre-design-challenge-and-robotics-partnership",
+      "section_or_quote": "From the World Wide Web to AlphaFold, Britain has always chosen to open up new technologies, not close them down.",
+      "mechanisms": [
+        "open_weight_release"
+      ],
+      "horizon_years": 0.5,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.65,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether DSIT has published awards from the Open-Source AI Builder Fund announced on 10 June 2026, by Dec 16, 2027.",
+      "notes": "Scores are X Scout estimates. The same release announces compute, mentoring, and a developer board. delivery_reliability 0.65 because the fund is announced, not shown as paid. horizon_years 0.5. gating_index 0."
+    },
+    {
+      "id": "us_gsa_gsar_llm_data_safeguarding_clause_draft_2026",
+      "date": "2026-06-17",
+      "title": "GSA draft GSAR clause on basic safeguarding of data within LLM AI systems; request for comments",
+      "tier": "proposed_bill",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "General Services Administration"
+      ],
+      "source_url": "https://www.federalregister.gov/documents/2026/06/17/2026-12205/general-services-acquisition-regulation-acquisition-of-information-and-communication-technology",
+      "section_or_quote": "seeking public comment on the draft of a new General Services Administration Acquisition Regulation (GSAR) clause regarding basic safeguarding of data within Large Language Model Artificial Intelligence Systems (LLMs)",
+      "mechanisms": [
+        "anti_surveillance_sovereignty"
+      ],
+      "horizon_years": 1.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.6,
+      "effect_scale": 0.5,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether GSA issues a class deviation or formal GSAR rule adopting an LLM data-safeguarding clause by Dec 16, 2027.",
+      "notes": "PROCUREMENT - HELD for Neon/JT scope call; mechanism tag and scores are GovCon judgment calls, no procurement code exists in MechanismCode. Draft only; comments were due Aug 3, 2026 (Notice-MVAC-2026-01). Mechanism fit is weak. Scores are GovCon estimates."
+    },
+    {
+      "id": "ferc_large_load_show_cause_orders_2026",
+      "date": "2026-06-18",
+      "title": "FERC issues six FPA section 206 show-cause orders to the RTO/ISO markets on large-load interconnection instead of a RM26-4 rulemaking",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "Federal Energy Regulatory Commission",
+        "Chairman Laura V. Swett",
+        "PJM Interconnection",
+        "Southwest Power Pool"
+      ],
+      "source_url": "https://www.ferc.gov/news-events/news/chairman-swetts-remarks-large-load-show-cause-orders-e-7-e-12-june-18-2026-open",
+      "section_or_quote": "the show cause orders the Commission issues today to each of the six electric markets subject to its jurisdiction find that the status quo across much of the country is not good enough.",
+      "mechanisms": [
+        "energy_permitting_expansion"
+      ],
+      "horizon_years": 1.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.65,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether FERC has issued orders on the merits of at least four of the six RTO/ISO responses to the June 18, 2026 large-load show-cause orders by Dec 16, 2027.",
+      "notes": "Source is the Chairman's concurrence page, not the six orders themselves (E-7 to E-12). Orders' docket numbers not confirmed from primary text. Scores are Core Nerd estimates."
+    },
+    {
+      "id": "ferc_pjm_colocation_rehearing_compliance_el25_49_002",
+      "date": "2026-06-18",
+      "title": "FERC order on rehearing, clarification, compliance and paper hearing in PJM co-located load proceeding (EL25-49-002) directs a further PJM compliance filing",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "Federal Energy Regulatory Commission",
+        "PJM Interconnection"
+      ],
+      "source_url": "https://www.ferc.gov/sites/default/files/2026-06/EL25-49-002_0.pdf",
+      "section_or_quote": "we find that PJM\u2019s compliance filing partially complies with the directives of the December Order. As such, we accept in part and reject in part PJM\u2019s proposed Tariff revisions, and we direct PJM to file, within 60 days of the date of issuance of this order, a further compliance filing.",
+      "mechanisms": [
+        "energy_permitting_expansion"
+      ],
+      "horizon_years": 0.2,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.7,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether FERC has accepted PJM's further co-located-load compliance filing in EL25-49 and PJM has a filed rate for the new Firm and Non-Firm Contract Demand transmission services by Dec 16, 2027.",
+      "notes": "Follow-on to ledger row ferc_pjm_colocation_order_el25_49 (Dec 18, 2025 order, 193 FERC 61,217). This order is 195 FERC 61,209, issued June 18, 2026. Scores are Core Nerd estimates."
     },
     {
       "id": "il_sb315_ai_safety_measures_act",
@@ -1555,6 +2345,55 @@
       "target_effective_date": null,
       "falsifiable_12m_indicator": "Whether Anthropic publicly supports or opposes any open-weights restriction proposal, and whether mandatory pre-release safety testing of capable models is adopted federally, by Dec 15, 2027.",
       "notes": null
+    },
+    {
+      "id": "osi_open_weights_partial_freedom_2026",
+      "date": "2026-09-16",
+      "title": "Open Source Initiative says open weights give only partial software freedom",
+      "tier": "actor_signal",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "Open Source Initiative",
+        "Katie Steen-James"
+      ],
+      "source_url": "https://opensource.org/blog/open-weights-are-good-open-source-is-better",
+      "section_or_quote": "Open-weights allow you to exercise some freedoms, but not all, and only to a certain degree. True Open Source AI allows you to exercise all four without restriction.",
+      "mechanisms": [
+        "open_weight_release"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.9,
+      "effect_scale": 0.5,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": null,
+      "falsifiable_12m_indicator": "Whether OSI's Open Source AI Definition still requires training code and data information, not weights alone, on opensource.org by Dec 16, 2027.",
+      "notes": "Scores are X Scout estimates. effect_scale 0.5, not 1, because the post treats open weights as incomplete freedom. delivery_reliability 0.9 because this is OSI's published position. gating_index 0. curl got HTTP 403; the page fetch returned the post."
+    },
+    {
+      "id": "nrc_streamlining_contested_adjudications_rule_2026",
+      "date": "2026-11-03",
+      "title": "NRC final rule streamlines contested adjudications in licensing proceedings in response to the ADVANCE Act and Executive Order 14300",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "U.S. Nuclear Regulatory Commission"
+      ],
+      "source_url": "https://www.federalregister.gov/documents/2026/11/03/2026-22443/streamlining-contested-adjudications-in-licensing-proceedings",
+      "section_or_quote": "is revising the agency's rules of practice and procedure to streamline contested adjudications in NRC licensing proceedings in response to the Accelerating Deployment of Versatile, Advanced Nuclear for Clean Energy Act of 2024 (ADVANCE Act) and Executive Order 14300",
+      "mechanisms": [
+        "energy_permitting_expansion"
+      ],
+      "horizon_years": 0.1,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.75,
+      "effect_scale": 1.0,
+      "status": "active",
+      "superseded_by": null,
+      "target_effective_date": "2026-12-03",
+      "falsifiable_12m_indicator": "Whether any contested NRC licensing hearing noticed on or after Dec 3, 2026 reaches an initial decision within the rule's schedule, per NRC Atomic Safety and Licensing Board records, by Dec 16, 2027.",
+      "notes": "FR doc 2026-22443, docket NRC-2025-1501, RIN 3150-AL58; proposed rules 2026-04187 (Mar 3, 2026) and 2026-04763 (Mar 11, 2026). Applies to proceedings noticed on or after Dec 3, 2026. Scores are Core Nerd estimates."
     },
     {
       "id": "bis_ifr_remote_access_advanced_semiconductors",
@@ -1765,16 +2604,16 @@
     }
   ],
   "reference_balanced_final": {
-    "p_orwell": 0.24427075623089892,
-    "p_doom": 0.06640593886487353,
-    "p_abundance": 0.6140457936257906,
-    "p_stasis": 0.07527751127843697,
-    "ternary_o": 0.2641557431663692,
-    "ternary_d": 0.071811748578409,
-    "ternary_a": 0.6640325082552219,
-    "cumulative_w_o": 1.7702123533670662,
-    "cumulative_w_d": 0.7393182071915443,
-    "cumulative_w_a": 2.7331396716740133,
-    "dominant_pole": "Abundance"
+    "p_orwell": 0.5600770351720438,
+    "p_doom": 0.050819456334119904,
+    "p_abundance": 0.32102237244330034,
+    "p_stasis": 0.06808113605053603,
+    "ternary_o": 0.600993344848115,
+    "ternary_d": 0.054532060998043856,
+    "ternary_a": 0.3444745941538412,
+    "cumulative_w_o": 3.6073953227913056,
+    "cumulative_w_d": 0.6313407182218629,
+    "cumulative_w_a": 2.4432884309163057,
+    "dominant_pole": "Orwell"
   }
 }

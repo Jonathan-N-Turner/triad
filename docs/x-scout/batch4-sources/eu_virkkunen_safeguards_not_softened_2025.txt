@@ -1,0 +1,227 @@
+source_url: https://ec.europa.eu/commission/presscorner/api/files/document/print/en/speech_25_2732/SPEECH_25_2732_EN.pdf
+fetched: 2026-12-16
+note: HTTP 200 PDF.
+
+European Commission Speech
+[Check Against Delivery]
+
+Remarks by Executive Vice-President Virkkunen, Commissioner
+Dombrovskis and Commissioner McGrath on the digital simplification
+package
+Brussels, 19 November 2025
+
+Executive Vice-President Henna Virkkunen
+The Commission is putting forward today a package of measures with a clear and determined goal: to
+give a boost to EU competitiveness.
+From factories to start-ups, the digital package is the EU's answer to calls to reduce burdens on our
+businesses.
+We are doing so through three areas of action.
+Firstly, I am presenting the Data Union Strategy, to fuel the digital economy with its essential
+resource: high quality data for the development of AI.
+Secondly, the European Business Wallets, which offer a digital solution for businesses to interact
+effortlessly with authorities and other businesses across the EU.
+And finally, digital omnibus simplifies digital rules in the areas of artificial intelligence, cybersecurity
+and data.
+Commissioner Dombrovskis will shortly continue by telling you more about the joint simplification
+agenda of this Commission, and Commissioner McGrath will elaborate the GDPR perspective.
+We are putting forward these measures, because Europe needs to act now, and to remain faithful to
+its core values.
+We have identified these measures as the most urgent, following discussions with European
+businesses, including SMEs, civil society, and beyond.
+But we are also clear that simplification does not mean softening our safeguards. We stand firmly
+behind our high standards for privacy, fairness and security.
+Because EU regulation is a trustmark for businesses. We are the one place on the planet that has
+framed the rules of the game in this way, to protect our values and fundamental rights.
+However, regulation alone is not enough. We must move from rulemaking to innovation-building. Our
+rules should not be a burden, but an added value.
+For this, we need immediate steps to get rid of regulatory ‘clutter', where there is any, and focus
+instead on clear and predictable rules, and solid enforcement.
+And that is what we are doing today.
+First, cutting all unnecessary administrative costs for compliance by at least €5 billion by 2029
+through the digital omnibus and saving companies at least €150 billion per year with our European
+Business Wallets.
+Second, we are stimulating innovation. With the Data Union Strategy, we are proposing measures for
+fundamentally scaling up the availability of high-quality data for AI development in the EU, and
+strengthening the EU's approach to international data flows.
+Today's measures are unlocking the data for AI across Europe.
+The Data Union Strategy builds on the AI Continent Action Plan and the Apply AI strategy, scaling up
+
+the availability of high-quality data for AI through data labs, synthetic data and boosting common
+European data spaces.
+We are also strengthening the EU's approach to international data flows to ensure better global
+access to data, while safeguarding EU sensitive non-personal data.
+For businesses, this means easier compliance, better access to more data, more opportunities for
+innovation and greater EU data sovereignty.
+Simplification is not just about rules but about giving people digital tools to make processes easier.
+That is what we are doing with the European Business Wallets: offering companies a powerful new
+key to the single market.
+The Wallets will make it simpler, faster and cheaper to do business in the EU. They will provide a
+unique digital identity valid across the entire Union so companies and public sector bodies will be able
+to identify, authenticate and exchange data in a secure and user-friendly way.
+This means businesses will have 26 times less hassle when operating everywhere in the EU.
+Let me continue now with the omnibus.
+Here, we focus on simplifying the rules for the areas that are vital to the EU's digital competitiveness:
+AI, cyber and data.
+For the AI Act, we need to make adjustments to ensure the optimal application of the rules. This is
+not about backing down from the rules. It is about ensuring support tools like standards,
+specifications and guidelines are in place before high-risk rules apply.
+Secondly, on cybersecurity, we are introducing a single-entry point for incident reporting, so
+companies no longer have to replicate reporting.
+They will only need to report once, in one single place, and the information will reach all authorities
+that need to receive it.
+Finally, we are making the data rulebook much leaner, cutting four legal acts down to one – the Data
+Act.
+We are cutting administrative costs, for example with targeted exemptions for SMEs and small midcaps in the Data Act and the AI Act.
+We are ensuring that access to data and building value from data is a priority.
+We are giving a face-lift with targeted amendments to the GDPR that reflect how technologies have
+evolved. In particular, we are adopting measures to ensure that AI development is encouraged in
+Europe and clearly framed by our rules.
+With the AI Act amendments, we are also stimulating real up-take of AI: with EU-level sandboxes and
+real-life testing of AI.
+This is not about backing down from the rules but ensuring support tools like standards, specifications
+and guidelines are in place before high-risk rules apply.
+Simplification should not only be for businesses, but also for consumers. We are finally addressing
+cookie banner fatigue. I think we can all agree we have spent too much of our time accepting or
+rejecting cookies every time we visit a website.
+Consumers need to make informed choices, not just click-through blindly so they can reach the
+content they want.
+With today's measures, consumers will stay in control, and can accept or refuse cookies with one click
+and with central controls.
+This is a first set of measures, but not the last step.
+We are also opening today a consultation for a full Digital Fitness Check, assessing the cumulative
+impact of the entire digital rulebook on EU's competitiveness.
+Together, we are building a simpler, clearer and faster Europe.
+
+***
+
+Commissioner Valdis Dombrovskis
+I would like to begin by providing some broader context for today's proposals on the digital omnibus.
+Earlier this week, I presented the European Commission's Autumn Economic Forecast.
+It makes clear that the challenging external environment means that Europe's future growth will be
+fuelled in large part by domestic drivers.
+No one else is going to do it for us.
+This means taking the initiative.
+To unlock Europe's full growth potential, and secure our long-term prosperity, we must redouble our
+efforts to implement the Competitiveness Compass.
+The Draghi Report, which underpins the Compass, emphasises the importance of simplification when
+it comes to digital regulation.
+Indeed, the Compass has cutting red tape at its core.
+That's why we have set a target to reduce administrative costs by 25% for all companies, and 35%
+for SMEs.
+We have made a strong start to delivering our simplification agenda. And we will continue to present
+simplification proposals throughout the Commission's current mandate.
+However, for business to feel the end results, the proposals have to be approved by the colegislators.
+We will continue to work with the European Parliament and Council to make swift progress on the
+passage of this legislation.
+The Draghi Report also emphasised the fundamental importance of closing the innovation gap in the
+emerging technologies that will drive future growth.
+And this proposal responds to what we have learned through our engagement with stakeholders.
+As Executive Vice-President Virkkunen has already explained, it will update and combine several
+existing digital laws that have grown complex over time.
+It focuses on three main areas:
+Making data rules easier to understand and use.
+Simplifying how companies report cybersecurity incidents.
+Helping with the smooth rollout of the new Artificial Intelligence (AI) Act.
+Moreover, we continue extending benefits enjoyed by SMEs to Small Mid Cap companies, this time
+under the AI Act.
+In doing so, we are delivering on our commitment in the Single Market Strategy and actions under the
+fourth omnibus package further to enable also Small Mid Cap companies to benefit from proportionate
+requirements.
+Overall, we estimate that the digital omnibus could result in at least €1 billion in annual savings for
+our businesses, public administrations and citizens, from the moment of their entry into force.
+That brings the total annual administrative savings stemming from the omnibus proposals and other
+simplification initiatives already presented, to €9.6 billion.
+This already represents a very significant portion of the overall target of €37.5 billion in annual
+administrative cost savings by the end of this Commission's mandate.
+Our approach to simplification will not change or undermine the main objectives of the EU's digital
+rules, such as protecting personal data or ensuring safe AI.
+But it makes them more practical and consistent.
+
+I would also like to emphasise that the digital omnibus is only the first step in the Commission's
+simplification efforts in the digital domain.
+It seeks to provide our businesses with immediate relief by targeting low-hanging fruit.
+In parallel, the Digital Fitness Check launched today will stress test the entire EU digital acquis to
+identify further areas for potential simplification.
+To conclude, Europe has not so far reaped the full benefits of the digital revolution.
+We cannot afford to pay the price of failing to keep up with the demands of a changing world.
+So, today's package of measures sends a clear message.
+Europe is willing and able to adapt to fully embrace the digital age and the AI technology that will
+drive productivity for future European growth.
+***
+
+Commissioner Michael McGrath
+As part of today's digital omnibus, I am pleased to present a series of targeted amendments to the
+General Data Protection Regulation.
+Let me emphasise here the word ‘targeted' - concrete changes to simplify things in the interest of
+citizens and businesses.
+Let me also emphasise the word ‘amendments' - these are clarifications of existing concepts and
+principles, not a reopening of the GDPR.
+Its very core remains intact.
+And this is precisely the balance this package strikes today.
+These amendments aim:
+To harmonise, clarify, and simplify the application of the GDPR – while continuing to ensure a
+high-level of data protection across the EU;
+And to facilitate operators' compliance with the GDPR and support technological innovation in
+the EU – including through the development of European AI.
+They benefit citizens and consumers:
+By ensuring a more uniform application of the GDPR; and
+By bringing clarity to key GDPR concepts.
+And they form part of the Commission's broader agenda of simplifying EU rules to deliver a more
+competitive and prosperous European economy – as my colleagues Henna and Valdis have already
+explained.
+Today's proposed changes are based on continuous dialogue with stakeholders during this last year,
+including in the context of the Implementation Dialogue on the application of the GDPR which I held in
+July. This Implementation Dialogue brought together a wide range of stakeholders, businesses, and
+civil society organisations alike.
+Member States have also expressed their views on how they see the GDPR going forward in the
+context of several Council discussions.
+The core message from them was that they consider the GDPR to be an effective and balanced legal
+framework which has met its objectives. Overall, there was no call for a general reopening of the
+GDPR. In simple terms, the GDPR works.
+However, it became clear that targeted measures to further harmonise the application of the GDPR
+and to simplify certain obligations are required. This is to ensure that the GDPR continues:
+To protect fundamental rights and freedoms of citizens; and
+To ensure the free flow of data between Member States.
+The targeted amendments presented today also reflect recent significant judgments from the Court of
+
+Justice of the European Union as well as opinions from the European Data Protection Board.
+Regarding the amendments themselves, let me highlight a few which concretely:
+Clarify the notion of personal data to reflect the case law of the European Court of Justice;
+Specify when data protection impact assessments should be conducted;
+Simplify and facilitate data breach notifications from organisations to supervisory authorities;
+Simplify the information that needs to be provided by companies to citizens in low-risk cases.
+This aims to address a long-standing request from smaller operators when managing their
+customer data, for example, local sports clubs when managing memberships; and
+Clarify that personal data can be used in the development of AI subject to the strong GDPR
+safeguard we have in place.
+We are also introducing changes to the current rules on cookie banners to make sure users can
+express real choices and keep their devices safe:
+Users will stay in control and will be able to accept or refuse cookies with one click.
+Organisations will need to respect users' choices for 6 months.
+We also propose to define further low-risk situations for which consent should not require to
+collect personal data from connected devices.
+This would be the case for instance to maintain or restore the security of a device.
+As is clear, these proposed amendments are very practical and concrete, and they fully respect the
+high level of protection of personal data that we are committed to.
+But through clearer rules and simplified obligations, these changes will reduce administrative burdens
+and deliver cost savings to operators, companies, and organisations alike.
+And they will also result in more efficient and harmonised data protection policies, and in focussing
+resources in areas where data protection is critical.
+SPEECH/25/2732
+Press contacts:
+Thomas REGNIER (+32 2 29 91099)
+Nika BLAZEVIC (+32 2 29 92717)
+General public inquiries: Europe Direct by phone 00 800 67 89 10 11 or by email
+
+Related media
+
+EC press conference by Executive Vice-President Henna VIRKKUNEN, Commissioner Valdis DOMBROVSKIS and Commissioner
+Michael McGRATH on the Digital Simplification Package
+
+EC press conference by Executive Vice-President Henna VIRKKUNEN, Commissioner Valdis DOMBROVSKIS and Commissioner
+Michael McGRATH on the Digital Simplification Package
+
+EC press conference by Executive Vice-President Henna VIRKKUNEN, Commissioner Valdis DOMBROVSKIS and Commissioner
+Michael McGRATH on the Digital Simplification Package
+
+

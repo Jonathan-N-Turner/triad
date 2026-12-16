@@ -1,0 +1,15 @@
+source_url: https://ainowinstitute.org/news/announcement/ai-now-co-ed-amba-kak-gives-remarks-before-the-un-general-assembly-on-ai-governance
+fetched: 2026-12-16
+note: curl HTTP 403. Page fetch returned the remarks.
+
+AI Now Co-ED Amba Kak Gives Remarks Before the UN General Assembly on AI Governance - AI Now Institute
+
+Sep 26, 2025
+
+On September 25, 2025 AI Now’s Co-Executive Director Amba Kak spoke to the UN General Assembly at a high-level multistakeholder informal meeting to launch the Global Dialogue on AI Governance. Read her full remarks below.
+
+Excellencies, distinguished colleagues. It is an honour to join you today. My name is Amba Kak and I co-direct the AI Now Institute, an independent think tank focused on AI, headquartered in NYC.
+
+Second, we’re in support of the efforts around capacity-building and broadening access to AI’s core enablers: make no mistake, the current scale-at-all-costs trajectory of AI is functioning to further concentrate power within a handful of technology giants. The AI supply chain may be globally distributed – whether it’s the rare earth minerals for advanced computing chips, the thirsty data centers being built in resource constrained areas around the world, or the millions of data workers whose invisibilized labor makes datasets “AI-ready” – but value and wealth generation in this market is highly concentrated. This ultra-concentrated power over AI is increasingly a threat to nations’ strategic independence, and to democracy itself. But this path is not inevitable, at least not yet.
+
+For these reasons, we welcome an inclusive global dialogue that centers the developmental implications of AI. One note of caution, however, is that the pursuit of sovereignty must not be defined narrowly in terms of geopolitical security imperatives, nor collapse into patronage for domestic business actors– a truly transformative national strategy would be directed at solving the urgent social and economic priorities of everyday people, not lazy tech solutionism. In this global race to win on AI, countries must be focused on delivering victories, first and foremost, to their publics. Thank you.
