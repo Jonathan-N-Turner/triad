@@ -3,427 +3,1583 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Maths — TRIAD p(Orwell) / p(doom) / p(Abundance) Attribution Engine</title>
-  <meta name="description" content="Interactive mathematical specification for TRIAD: asymmetric temporal discounting, Gated-Abundance transfer, 3x3 worldview coupling matrix, and 4-pole log-odds simplex projection." />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=6" />
+  <title>The Maths — TRIAD p(Orwell) / p(doom) / p(Abundance) Explorable Monograph</title>
+  <meta name="description" content="Explorable mathematical monograph for TRIAD: 4-stage clause attribution, asymmetric temporal discounting, Gated-Abundance conditionality transfer, 3x3 worldview coupling matrix, 15 mechanism weights, and live scenario composer." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=7" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
+  <style id="maths-monograph-v04">
+    .monograph-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 88px;
+    }
+
+    /* ── Monograph Editorial Hero ───────────────────────────────────── */
+
+    .monograph-hero {
+      padding: 16px 0 34px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+    }
+
+    .monograph-kicker {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: var(--accent);
+      margin: 0 0 12px;
+    }
+
+    .monograph-hero h1 {
+      margin: 0 0 16px;
+      font-family: var(--display);
+      font-size: clamp(1.85rem, 3.3vw, 2.7rem);
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      line-height: 1.13;
+      max-width: 880px;
+      color: var(--text);
+    }
+
+    .monograph-lead {
+      margin: 0;
+      font-size: 1.03rem;
+      color: var(--text-soft);
+      max-width: 70ch;
+      line-height: 1.72;
+    }
+
+    .spec-ledger {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 68px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      gap: 0;
+    }
+
+    .spec-item {
+      padding: 2px 18px 2px 0;
+      min-width: 0;
+    }
+
+    .spec-item + .spec-item {
+      padding-left: 18px;
+      border-left: 1px solid var(--border);
+    }
+
+    .spec-label {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+    }
+
+    .spec-val {
+      font-family: var(--mono);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Sticky Left Chapter Rail (>=1180px) & Top Pill Bar (<1180px) ─ */
+
+    .monograph-grid {
+      display: grid;
+      grid-template-columns: 228px minmax(0, 1fr);
+      gap: 52px;
+      align-items: start;
+    }
+
+    .chapter-rail {
+      position: sticky;
+      top: 68px;
+      min-width: 0;
+    }
+
+    .chapter-rail-heading {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .chapter-nav {
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+    }
+
+    .chapter-link {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 8px 10px 8px 15px;
+      margin-left: -1px;
+      border-left: 2px solid transparent;
+      font-family: var(--sans);
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .chapter-link:hover {
+      color: var(--text);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .chapter-link.active {
+      color: var(--text);
+      font-weight: 600;
+      border-left-color: var(--accent);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.09) 0%, transparent 90%);
+    }
+
+    .chapter-link-num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .chapter-link.active .chapter-link-num {
+      color: var(--accent);
+    }
+
+    .rail-colophon {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .rail-colophon a {
+      display: inline-block;
+      margin-top: 4px;
+      color: var(--text-soft);
+    }
+
+    .rail-colophon a:hover {
+      color: var(--accent);
+    }
+
+    /* ── Monograph Main Column & Chapter Typography ─────────────────── */
+
+    .monograph-main {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .chapter-section {
+      padding-bottom: 56px;
+      margin-bottom: 56px;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 68px;
+      min-width: 0;
+    }
+
+    .chapter-section:last-of-type {
+      margin-bottom: 40px;
+    }
+
+    .chapter-eyebrow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .chapter-eyebrow-tag {
+      color: var(--muted);
+    }
+
+    .chapter-title {
+      margin: 0 0 18px;
+      font-family: var(--display);
+      font-size: clamp(1.38rem, 2.2vw, 1.78rem);
+      font-weight: 700;
+      letter-spacing: -0.022em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .editorial-thesis {
+      margin: 0 0 16px;
+      padding: 2px 0 2px 16px;
+      border-left: 2px solid var(--accent);
+      font-size: 0.98rem;
+      line-height: 1.66;
+      color: var(--text);
+      max-width: 70ch;
+    }
+
+    .editorial-thesis-kicker {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      margin-right: 8px;
+    }
+
+    .editorial-prose {
+      margin: 0 0 22px;
+      font-size: 0.96rem;
+      line-height: 1.72;
+      color: var(--text-soft);
+      max-width: 70ch;
+    }
+
+    /* ── Mathematical Equation Specimens (Zero Card-in-Card) ────────── */
+
+    .eq-specimen {
+      margin: 20px 0 24px;
+      padding: 15px 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(13, 18, 29, 0.55);
+      overflow-x: auto;
+    }
+
+    .eq-formula {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      line-height: 1.85;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eq-annotation {
+      margin-top: 7px;
+      font-family: var(--sans);
+      font-size: 0.81rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    /* ── Flush Interactive Figure Plates ────────────────────────────── */
+
+    .figure-plate {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(13, 18, 29, 0.58);
+      overflow: hidden;
+    }
+
+    .figure-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(16, 22, 35, 0.65);
+    }
+
+    .figure-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip-btn {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-soft);
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+
+    .chip-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+      color: #f0f9ff;
+      font-weight: 600;
+    }
+
+    /* ── Chapter 01: Flush 4-Stage Pipeline Workbench ───────────────── */
+
+    .pipe-record-bar {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pipe-preset-strip {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      background: rgba(8, 11, 18, 0.35);
+    }
+
+    .strip-label {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .pipe-flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .pipe-stage-col {
+      padding: 16px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .pipe-stage-col + .pipe-stage-col {
+      border-left: 1px solid var(--border);
+    }
+
+    .pipe-stage-idx {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pipe-stage-title {
+      font-family: var(--display);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 4px 0 6px;
+    }
+
+    .pipe-stage-eq {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--muted);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .pipe-pole-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pipe-pole-row {
+      display: grid;
+      grid-template-columns: 28px 1fr 56px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pipe-pole-key {
+      color: var(--muted);
+      font-size: 0.71rem;
+    }
+
+    .pipe-mini-track {
+      position: relative;
+      height: 5px;
+      background: rgba(148, 163, 184, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .pipe-mini-mid {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(148, 163, 184, 0.35);
+    }
+
+    .pipe-mini-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 99px;
+    }
+
+    .pipe-pole-val {
+      text-align: right;
+      font-weight: 700;
+    }
+
+    /* ── Chapters 02 & 03: Two-Column Split Figure Labs ─────────────── */
+
+    .lab-split {
+      display: grid;
+      grid-template-columns: 1.24fr 0.86fr;
+      align-items: stretch;
+    }
+
+    .lab-canvas-pane {
+      padding: 18px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .lab-svg-interactive {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: ew-resize;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .lab-canvas-caption {
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lab-control-pane {
+      padding: 18px 20px;
+      border-left: 1px solid var(--border);
+      background: rgba(16, 22, 35, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .param-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .param-control label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      color: var(--text-soft);
+      margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .param-val {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .param-control input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 2px 0;
+    }
+
+    .param-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .readout-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      gap: 14px;
+    }
+
+    .readout-metric {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout-metric + .readout-metric {
+      padding-left: 14px;
+      border-left: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .readout-label {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+
+    .readout-number {
+      font-size: 1.32rem;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .lab-verdict-line {
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--text-soft);
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    /* ── Chapter 04: Coupling Matrix & 3-Lens Workbench ─────────────── */
+
+    .coupling-split {
+      display: grid;
+      grid-template-columns: 1.02fr 1fr;
+      align-items: stretch;
+    }
+
+    .coupling-left {
+      padding: 18px 20px;
+      min-width: 0;
+    }
+
+    .coupling-right {
+      padding: 18px 20px;
+      border-left: 1px solid var(--border);
+      background: rgba(16, 22, 35, 0.42);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .lens-param-line {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 7px 0 9px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .matrix-explain-line {
+      margin-top: 12px;
+      padding-left: 12px;
+      border-left: 2px solid var(--accent);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: var(--text-soft);
+    }
+
+    /* ── Chapter 05: Responsive 15-Mechanism Table & Ruled Tiers ────── */
+
+    .table-scroll-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-scroll-wrap .mech-table {
+      min-width: 640px;
+    }
+
+    .mech-table tbody tr {
+      transition: background 0.12s ease;
+    }
+
+    .mech-table tbody tr:hover {
+      background: rgba(56, 189, 248, 0.04);
+    }
+
+    .mobile-scroll-hint {
+      display: none;
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .tier-ledger {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      gap: 16px;
+    }
+
+    .tier-col {
+      min-width: 0;
+    }
+
+    .tier-col + .tier-col {
+      padding-left: 16px;
+      border-left: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .tier-mult {
+      font-family: var(--mono);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tier-title {
+      font-family: var(--sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 4px 0 3px;
+    }
+
+    .tier-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 5px;
+    }
+
+    /* ── Chapter 06: Scenario Composer & Sensitivity Gating ─────────── */
+
+    .archetype-band {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(16, 22, 35, 0.6);
+    }
+
+    .archetype-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .archetype-btn {
+      cursor: pointer;
+      text-align: left;
+      padding: 10px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(8, 11, 18, 0.55);
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .archetype-btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(27, 37, 58, 0.55);
+    }
+
+    .archetype-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .archetype-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .archetype-name {
+      font-family: var(--sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .archetype-spec {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .composer-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      align-items: stretch;
+    }
+
+    .composer-left {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .composer-right {
+      padding: 18px 20px;
+      border-left: 1px solid var(--border);
+      background: rgba(16, 22, 35, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .step-kicker {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .polarity-block {
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .polarity-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 10px;
+    }
+
+    .conditional-params-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .conditional-params-grid[hidden],
+    .comp-param-item[hidden],
+    .sensitivity-badge[hidden] {
+      display: none !important;
+    }
+
+    .sensitivity-badge {
+      padding: 10px 13px;
+      border-left: 2px solid var(--accent);
+      background: rgba(56, 189, 248, 0.06);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--text-soft);
+    }
+
+    .sensitivity-badge strong {
+      color: #e0f2fe;
+      font-weight: 600;
+    }
+
+    .comp-simplex-row {
+      display: grid;
+      grid-template-columns: 186px minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .comp-mini-svg {
+      width: 100%;
+      max-width: 186px;
+      height: auto;
+      display: block;
+    }
+
+    .comp-delta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    .comp-delta-cell {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .comp-delta-label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .comp-delta-vals {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .comp-delta-now {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .comp-delta-diff {
+      font-size: 0.74rem;
+      color: var(--text-soft);
+    }
+
+    /* ── Responsive Breakpoints (<1180px, <920px, <640px) ───────────── */
+
+    @media (max-width: 1179px) {
+      .monograph-grid {
+        display: block;
+      }
+
+      .chapter-rail {
+        position: sticky;
+        top: 0;
+        z-index: 35;
+        margin: 0 0 32px;
+        padding: 10px 0;
+        background: rgba(8, 11, 18, 0.93);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .chapter-rail-heading,
+      .rail-colophon {
+        display: none;
+      }
+
+      .chapter-nav {
+        flex-direction: row;
+        align-items: center;
+        gap: 7px;
+        border-left: none;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+
+      .chapter-nav::-webkit-scrollbar {
+        display: none;
+      }
+
+      .chapter-link {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        margin-left: 0;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--bg-subtle);
+        font-size: 0.77rem;
+      }
+
+      .chapter-link.active {
+        border-color: var(--accent);
+        background: rgba(56, 189, 248, 0.16);
+        color: #f0f9ff;
+      }
+
+      .chapter-section {
+        scroll-margin-top: 68px;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .spec-ledger {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 18px;
+      }
+
+      .spec-item {
+        padding: 0;
+      }
+
+      .spec-item + .spec-item {
+        padding-left: 0;
+        border-left: none;
+      }
+
+      .pipe-flow-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pipe-stage-col:nth-child(3) {
+        border-left: none;
+      }
+
+      .pipe-stage-col:nth-child(3),
+      .pipe-stage-col:nth-child(4) {
+        border-top: 1px solid var(--border);
+      }
+
+      .lab-split,
+      .coupling-split,
+      .composer-split {
+        grid-template-columns: 1fr;
+      }
+
+      .lab-control-pane,
+      .coupling-right,
+      .composer-right {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .tier-ledger {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 18px;
+      }
+
+      .tier-col + .tier-col {
+        padding-left: 0;
+        border-left: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .mobile-scroll-hint {
+        display: block;
+      }
+
+      .archetype-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .comp-simplex-row {
+        grid-template-columns: 1fr;
+      }
+
+      .comp-mini-svg {
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .monograph-shell {
+        padding: 14px 14px 64px;
+      }
+
+      .pipe-flow-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pipe-stage-col + .pipe-stage-col {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .tier-ledger {
+        grid-template-columns: 1fr;
+      }
+
+      .figure-toolbar,
+      .pipe-record-bar,
+      .pipe-preset-strip,
+      .lab-canvas-pane,
+      .lab-control-pane,
+      .coupling-left,
+      .coupling-right,
+      .archetype-band,
+      .composer-left,
+      .composer-right {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="shell editorial">
-    <header class="topbar">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
         <a class="brand-mark" href="./">
-          <img class="brand-logo" src="./favicon.svg?v=6" alt="" width="30" height="30" />
+          <img class="brand-logo" src="./favicon.svg?v=7" alt="" width="24" height="24" />
           <span class="brand-title">TRIAD</span>
         </a>
-        <nav class="nav-tabs" aria-label="Primary navigation">
-          <a class="nav-tab" href="./">Explorer</a>
-          <a class="nav-tab active" href="./maths.html" aria-current="page">The Maths</a>
-          <a class="nav-tab" href="./#playersSection">Players (<span id="navProfileCount">--</span>)</a>
+        <nav class="view-tabs" aria-label="Primary workspace">
+          <a class="view-tab" href="./">Explorer</a>
+          <a class="view-tab" href="./?view=players">Players <span class="tab-count" id="navProfileCount">50</span></a>
+          <a class="view-tab active" href="./maths.html" aria-current="page">The Maths</a>
         </nav>
+        <span class="badge hide-mobile" id="mathsDigest" title="Deterministic dataset SHA-256 digest">sha256: loading&hellip;</span>
       </div>
-      <div class="topbar-links">
-        <span class="badge" id="mathsDigest">ledger: loading...</span>
-        <a class="btn" href="https://github.com/Jonathan-N-Turner/triad/blob/main/engine/math_core.py" target="_blank" rel="noopener">engine/math_core.py &nearr;</a>
+      <div class="topbar-actions">
+        <a class="btn primary" href="./">&larr; Live Explorer</a>
+        <a class="btn hide-mobile" href="https://github.com/Jonathan-N-Turner/triad" target="_blank" rel="noopener">GitHub &nearr;</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="monograph-shell">
+
+    <header class="monograph-hero">
+      <p class="monograph-kicker">Deterministic Attribution Monograph &middot; Zero LLM-as-Judge</p>
+      <h1>How Real-World Actions Move Probability Mass Across Orwell, Doom, and Abundance</h1>
+      <p class="monograph-lead">
+        Every statute, executive order, open-weight release, and verified public stance in TRIAD passes through
+        the exact same four-stage calculation before projecting onto the four-pole simplex. Nothing is hidden inside
+        an opaque prompt: every interactive figure below executes live in your browser at
+        <code>&lt; 10<sup>&minus;9</sup></code> floating-point parity with <code>engine/math_core.py</code>.
+      </p>
+
+      <div class="spec-ledger" aria-label="Engine verification invariants">
+        <div class="spec-item">
+          <div class="spec-label">Verified Ledger Fuel</div>
+          <div class="spec-val" id="statRecords">-- records</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Closed Vocabulary</div>
+          <div class="spec-val" id="statMechanisms">15 mechanisms</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Python &harr; JS Parity</div>
+          <div class="spec-val">&lt; 10<sup>&minus;9</sup> float tol</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Simplex Projection</div>
+          <div class="spec-val">4-Pole Log-Odds</div>
+        </div>
       </div>
     </header>
 
-    <section class="maths-hero">
-      <p class="maths-kicker">Deterministic Attribution Specification &middot; Zero LLM-as-Judge</p>
-      <h1>How Real-World Actions Move Probability Mass Across Orwell, Doom, and Abundance</h1>
-      <p class="maths-lead">
-        Every law, executive order, open-weight release, and verified public stance in TRIAD passes through
-        the exact same four-stage calculation. Nothing is hidden in an opaque prompt or secret heuristic:
-        every equation below runs live in your browser using the exact math verified to
-        <code>&lt; 1e-9</code> parity against Python in CI.
-      </p>
-
-      <div class="anchor-strip" aria-label="Jump to section">
-        <a class="anchor-link" href="#pipeline">01 &middot; 4-Stage Pipeline</a>
-        <a class="anchor-link" href="#temporal">02 &middot; Temporal Asymmetry</a>
-        <a class="anchor-link" href="#gating">03 &middot; Gated-Abundance Trap</a>
-        <a class="anchor-link" href="#coupling">04 &middot; Coupling &amp; Lenses</a>
-        <a class="anchor-link" href="#weights">05 &middot; Mechanism Weights</a>
-        <a class="anchor-link" href="#composer">06 &middot; Bill Composer</a>
-      </div>
-
-      <div class="parity-strip">
-        <div class="parity-cell">
-          <div class="parity-cell-label">Verified Ledger Fuel</div>
-          <div class="parity-cell-val" id="statRecords">-- records</div>
+    <div class="monograph-grid">
+      <aside class="chapter-rail" aria-label="Monograph chapters">
+        <div class="chapter-rail-heading">Chapters</div>
+        <nav class="chapter-nav" id="chapterRail">
+          <a class="chapter-link active" href="#pipeline" data-chapter="pipeline">
+            <span class="chapter-link-num">01</span>
+            <span>4-Stage Pipeline</span>
+          </a>
+          <a class="chapter-link" href="#temporal" data-chapter="temporal">
+            <span class="chapter-link-num">02</span>
+            <span>Time Asymmetry</span>
+          </a>
+          <a class="chapter-link" href="#gating" data-chapter="gating">
+            <span class="chapter-link-num">03</span>
+            <span>Gated-Abundance Trap</span>
+          </a>
+          <a class="chapter-link" href="#coupling" data-chapter="coupling">
+            <span class="chapter-link-num">04</span>
+            <span>Coupling &amp; Lenses</span>
+          </a>
+          <a class="chapter-link" href="#weights" data-chapter="weights">
+            <span class="chapter-link-num">05</span>
+            <span>15 Mechanism Weights</span>
+          </a>
+          <a class="chapter-link" href="#composer" data-chapter="composer">
+            <span class="chapter-link-num">06</span>
+            <span>Scenario Composer</span>
+          </a>
+        </nav>
+        <div class="rail-colophon">
+          <div>100% Python stdlib core</div>
+          <div>Order-invariant simplex</div>
+          <a href="https://github.com/Jonathan-N-Turner/triad/blob/main/engine/math_core.py" target="_blank" rel="noopener">Audit math_core.py &nearr;</a>
         </div>
-        <div class="parity-cell">
-          <div class="parity-cell-label">Closed Vocabulary</div>
-          <div class="parity-cell-val" id="statMechanisms">-- mechanisms</div>
-        </div>
-        <div class="parity-cell">
-          <div class="parity-cell-label">Python &harr; JS Parity</div>
-          <div class="parity-cell-val">&lt; 10<sup>&minus;9</sup> float tol</div>
-        </div>
-        <div class="parity-cell">
-          <div class="parity-cell-label">Simplex Projection</div>
-          <div class="parity-cell-val">4-Pole Log-Odds</div>
-        </div>
-      </div>
-    </section>
+      </aside>
 
-    <!-- 01: 4-Stage Pipeline -->
-    <section class="maths-section" id="pipeline">
-      <div class="section-header">
-        <h2 class="section-title"><span class="section-num">01</span> The 4-Stage Attribution Pipeline</h2>
-        <span class="badge">Live Walkthrough on Real Records</span>
-      </div>
-      <div class="intuition-callout">
-        <strong>In plain English</strong>Every action starts as cited clauses, loses credit if promised benefits arrive years late, converts into Orwellian leverage if those benefits require ID or compliance gating, and then ripples across the other poles.
-      </div>
-      <p class="section-prose">
-        Pick any verified event from the live ledger (or click one of the 4 presets below) to watch its
-        numbers flow step-by-step from raw clause weights to its final net shift.
-      </p>
-
-      <div class="card">
-        <div class="filter-bar" style="margin-bottom: 10px;">
-          <select id="pipeSelect" class="select-input" aria-label="Select an instrument to trace"></select>
-          <select id="pipeLensSelect" class="select-input" style="max-width: 260px;" aria-label="Select worldview lens"></select>
-        </div>
-        <div class="controls-row" id="pipePresets" style="margin-bottom: 10px;"></div>
-        <div id="pipeMeta" class="quote-box" style="margin-top: 4px;"></div>
-
-        <div class="pipeline-grid" id="pipelineCards"></div>
-
-        <div class="eq-card" style="margin-top: 14px;">
-          <div>
-            <strong>Stage 5 &mdash; Global 4-Pole Damped Log-Odds Softmax:</strong><br />
-            r = &Vert;&Sigma;<strong>w</strong>&Vert;<sub>2</sub>, &nbsp;
-            &alpha;(r) = (C<sub>max</sub> / r) &middot; tanh(r / C<sub>max</sub>) &nbsp;(C<sub>max</sub> = 2.6)<br />
-            z<sub>k</sub> = ln(p<sub>0,k</sub>) + &gamma; &middot; &alpha;(r) &middot; &Sigma;<sub>i</sub> &Delta;w<sub>k,i</sub>
-            &nbsp;&nbsp;for k &isin; {<span class="pole-o">Orwell</span>, <span class="pole-d">Doom</span>, <span class="pole-a">Abundance</span>},
-            &nbsp;&nbsp;z<sub>S</sub> = ln(p<sub>0,S</sub>),
-            &nbsp;&nbsp;p<sub>k</sub> = exp(z<sub>k</sub>) / &Sigma;<sub>j</sub> exp(z<sub>j</sub>)
+      <main class="monograph-main">
+        <!-- CHAPTER 01: 4-Stage Pipeline -->
+        <section class="chapter-section" id="pipeline">
+          <div class="chapter-eyebrow">
+            <span>Chapter 01</span>
+            <span class="chapter-eyebrow-tag">&middot; Live Walkthrough on Real Records</span>
           </div>
-          <span class="eq-note">
-            Radial vector dampening <code>&alpha;(r)</code> preserves exact pole ratios and strict
-            <strong>order-invariance</strong> while preventing probability collapse to 0% or 100% as the ledger grows from dozens to hundreds of laws.
-          </span>
-        </div>
-      </div>
-    </section>
+          <h2 class="chapter-title">The 4-Stage Attribution Pipeline</h2>
 
-    <!-- 02: Temporal Asymmetry Lab -->
-    <section class="maths-section" id="temporal">
-      <div class="section-header">
-        <h2 class="section-title"><span class="section-num">02</span> Asymmetric Temporal Horizon Discounting</h2>
-        <span class="badge">Days vs. Decades</span>
-      </div>
-      <div class="intuition-callout">
-        <strong>In plain English</strong>Control takes effect the day a law is signed. Promised abundance arriving a decade later—maybe—cannot be weighed equally against surveillance that starts today.
-      </div>
-      <p class="section-prose">
-        Drag the sliders below to compare how promised future Abundance decays exponentially with delivery
-        horizon <code>T</code> and execution reliability <code>r</code>, while immediate Orwellian control stays locked at 100%.
-      </p>
+          <p class="editorial-thesis">
+            <span class="editorial-thesis-kicker">Core Thesis</span>Every action begins as cited clauses, loses credit when promised benefits arrive years late, converts into Orwellian leverage if access requires identity or compliance gating, and ripples across poles via explicit worldview coupling.
+          </p>
+          <p class="editorial-prose">
+            Select any instrument from the verified ledger—or choose one of the canonical presets below—to trace its exact vector transformation from raw clause weights <code>(w<sub>O</sub>, w<sub>D</sub>, w<sub>A</sub>)</code> to its coupled net shift.
+          </p>
 
-      <div class="card">
-        <div class="eq-card">
-          d(T, H, r) = r &middot; 2<sup>&minus;T / H</sup>
-          &nbsp;&nbsp;&rArr;&nbsp;&nbsp;
-          <span class="pole-a">w<sub>A</sub><sup>timed</sup> = w<sub>A</sub><sup>raw</sup> &middot; d(T, H, r)</span>
-          &nbsp;&nbsp;vs.&nbsp;&nbsp;
-          <span class="pole-o">w<sub>O</sub><sup>timed</sup> = w<sub>O</sub><sup>raw</sup></span> (undiscounted)
-          <span class="eq-note">
-            Only positive Abundance promises decay over time; immediate controls apply at <code>t = 0</code>.
-            Claimed Doom risk-reduction scales by execution reliability <code>r</code> without rewarding unbuilt paper promises.
-          </span>
-        </div>
-
-        <div class="lab-grid">
-          <div class="lab-chart-wrap">
-            <svg id="temporalSvg" class="lab-svg" viewBox="0 0 560 265" role="img" aria-label="Exponential temporal decay curve"></svg>
-          </div>
-          <div class="lab-controls">
-            <div>
-              <div class="slider-box" style="margin-bottom: 14px;">
-                <label><span>Delivery Horizon (T)</span><span id="labTVal">8.0 yr</span></label>
-                <input type="range" id="labTSlider" min="0" max="15" step="0.5" value="8" />
-                <div class="slider-hint"><span>Ships today</span><span>15 years out</span></div>
-              </div>
-              <div class="slider-box" style="margin-bottom: 14px;">
-                <label><span>Lens Half-Life (H)</span><span id="labHVal">5.0 yr</span></label>
-                <input type="range" id="labHSlider" min="1" max="12" step="0.5" value="5" />
-                <div class="slider-hint"><span>1 yr (skeptical)</span><span>12 yr (patient)</span></div>
-              </div>
-              <div class="slider-box">
-                <label><span>Delivery Reliability (r)</span><span id="labRVal">0.60</span></label>
-                <input type="range" id="labRSlider" min="0.1" max="1.0" step="0.05" value="0.6" />
-                <div class="slider-hint"><span>0.10 (vaporware)</span><span>1.00 (already live)</span></div>
+          <div class="figure-plate">
+            <div class="figure-toolbar">
+              <div class="figure-toolbar-group">
+                <select id="pipeSelect" class="select-input" aria-label="Select a verified instrument to trace"></select>
+                <select id="pipeLensSelect" class="select-input" style="max-width: 270px;" aria-label="Select worldview lens"></select>
               </div>
             </div>
-
-            <div class="lab-readout-grid">
-              <div class="readout-tile">
-                <div class="r-label">Abundance Retained</div>
-                <div class="r-val pole-a" id="labRetained">--%</div>
-              </div>
-              <div class="readout-tile">
-                <div class="r-label">Orwell Control Felt</div>
-                <div class="r-val pole-o">100.0%</div>
-              </div>
+            <div class="pipe-preset-strip">
+              <span class="strip-label">Canonical Traces:</span>
+              <div class="chip-row" id="pipePresets"></div>
             </div>
-            <div id="labTemporalNote" style="font-size: 0.81rem; color: var(--text-soft);"></div>
+            <div id="pipeMeta" class="pipe-record-bar"></div>
+            <div class="pipe-flow-grid" id="pipelineCards"></div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- 03: Gated-Abundance Transfer Lab -->
-    <section class="maths-section" id="gating">
-      <div class="section-header">
-        <h2 class="section-title"><span class="section-num">03</span> The Gated-Abundance Trap (Conditionality Transfer)</h2>
-        <span class="badge">Social-Credit &amp; Registration Penalty</span>
-      </div>
-      <div class="intuition-callout">
-        <strong>In plain English</strong>Free compute, stipends, or services behind mandatory digital ID and behavioral compliance aren&rsquo;t sovereign abundance—they&rsquo;re leverage. Past the crossover point <code>g*</code>, the promise actually moves the world toward Orwell.
-      </div>
-      <p class="section-prose">
-        Conditionality <code>g &isin; [0, 1]</code> measures incremental registration, identity checks, or compliance
-        required <em>above current baseline</em> to access a promised benefit. Slide <code>g</code> past the vertical
-        flip line below to watch net Abundance invert into Orwellian control.
-      </p>
-
-      <div class="card">
-        <div class="eq-card">
-          <span class="pole-a">w<sub>A</sub><sup>eff</sup> = w<sub>A</sub><sup>timed</sup> &middot; (1 &minus; g)</span>,
-          &nbsp;&nbsp;&nbsp;
-          <span class="pole-o">w<sub>O</sub><sup>eff</sup> = clamp<sub>[&minus;1, 1]</sub>( w<sub>O</sub><sup>timed</sup> + &beta; &middot; max(0, w<sub>A</sub><sup>timed</sup>) &middot; g )</span>
-          <span class="eq-note">
-            For a pure surplus promise (<code>w<sub>O</sub><sup>timed</sup> &approx; 0</code>), Orwell overtakes Abundance at
-            <code>g* = 1 / (1 + &beta;)</code>. At default <code>&beta; = 0.85</code>, any program with conditionality above
-            <code>g* = 0.54</code> is net-Orwell.
-          </span>
-        </div>
-
-        <div class="lab-grid">
-          <div class="lab-chart-wrap">
-            <svg id="gatingSvg" class="lab-svg" viewBox="0 0 560 265" role="img" aria-label="Gated abundance crossover chart"></svg>
+          <div class="eq-specimen">
+            <div class="eq-formula">
+              <strong>Stage 5 &mdash; Global 4-Pole Radially Damped Log-Odds Softmax</strong><br />
+              r = &Vert;&Sigma;<sub>i</sub> <strong>w</strong><sub>net,i</sub>&Vert;<sub>2</sub>, &nbsp;&nbsp;
+              &alpha;(r) = (C<sub>max</sub> / r) &middot; tanh(r / C<sub>max</sub>) &nbsp;&nbsp;[C<sub>max</sub> = 2.6]<br />
+              z<sub>k</sub> = ln(p<sub>0,k</sub>) + &gamma; &middot; &alpha;(r) &middot; &Sigma;<sub>i</sub> w<sub>net,k,i</sub>
+              &nbsp;for k &isin; {<span class="pole-o">O</span>, <span class="pole-d">D</span>, <span class="pole-a">A</span>},
+              &nbsp;&nbsp;z<sub>S</sub> = ln(p<sub>0,S</sub>),
+              &nbsp;&nbsp;p<sub>k</sub> = exp(z<sub>k</sub>) / &Sigma;<sub>j</sub> exp(z<sub>j</sub>)
+            </div>
+            <div class="eq-annotation">
+              Radial vector dampening <code>&alpha;(r)</code> preserves exact directional ratios among Orwell, Doom, and Abundance and guarantees strict <strong>chronological order-invariance</strong> while preventing probability collapse to 0% or 100% as the ledger scales.
+            </div>
           </div>
-          <div class="lab-controls">
-            <div>
-              <div class="slider-box" style="margin-bottom: 14px;">
-                <label><span>ID / Compliance Gating (g)</span><span id="labGVal">0.70</span></label>
-                <input type="range" id="labGSlider" min="0" max="1" step="0.02" value="0.7" />
-                <div class="slider-hint"><span>0.00 (permissionless)</span><span>1.00 (social-credit gate)</span></div>
-              </div>
-              <div class="slider-box" style="margin-bottom: 14px;">
-                <label><span>Transfer Intensity (&beta;)</span><span id="labBetaVal">0.85</span></label>
-                <input type="range" id="labBetaSlider" min="0" max="1.5" step="0.05" value="0.85" />
-                <div class="slider-hint"><span>0.00 (no transfer)</span><span>1.50 (strict sovereignty)</span></div>
-              </div>
-              <div class="slider-box">
-                <label><span>Promised Surplus Size (w<sub>A</sub><sup>timed</sup>)</span><span id="labWaVal">0.50</span></label>
-                <input type="range" id="labWaSlider" min="0.1" max="0.9" step="0.05" value="0.5" />
-                <div class="slider-hint"><span>0.10 (modest)</span><span>0.90 (massive)</span></div>
-              </div>
-            </div>
+        </section>
 
-            <div class="lab-readout-grid">
-              <div class="readout-tile">
-                <div class="r-label">Remaining w<sub>A</sub></div>
-                <div class="r-val pole-a" id="labEffA">--</div>
-              </div>
-              <div class="readout-tile">
-                <div class="r-label">Transferred to w<sub>O</sub></div>
-                <div class="r-val pole-o" id="labEffO">--</div>
-              </div>
-            </div>
-            <div id="labGatingVerdict" style="font-size: 0.81rem; color: var(--text-soft);"></div>
+        <!-- CHAPTER 02: Time Asymmetry -->
+        <section class="chapter-section" id="temporal">
+          <div class="chapter-eyebrow">
+            <span>Chapter 02</span>
+            <span class="chapter-eyebrow-tag">&middot; Days vs. Decades</span>
           </div>
-        </div>
-      </div>
-    </section>
+          <h2 class="chapter-title">Asymmetric Temporal Horizon Discounting</h2>
 
-    <!-- 04: Coupling Matrix & Worldview Lenses -->
-    <section class="maths-section" id="coupling">
-      <div class="section-header">
-        <h2 class="section-title"><span class="section-num">04</span> Cross-Pole Coupling Matrix (C) &amp; Worldview Lenses</h2>
-        <span class="badge">Same Facts &middot; Explicit Priors</span>
-      </div>
-      <div class="intuition-callout">
-        <strong>In plain English</strong>Instead of burying one ideology inside secret weights, TRIAD exposes three explicit worldviews scoring the exact same factual ledger—and lets you turn cross-effects off completely.
-      </div>
-      <p class="section-prose">
-        Click any cell in the 3&times;3 matrix below to see how one pole feeds into another (for example, how
-        Doom panic fuels Orwellian licensing, or how centralization drags down Abundance), and compare all
-        three lenses side by side on the live 27-record ledger.
-      </p>
+          <p class="editorial-thesis">
+            <span class="editorial-thesis-kicker">Core Thesis</span>Statutory restrictions and identity gates take effect the day a law enters force. Promised material surplus arriving a decade later—contingent on execution—cannot be scored at face value against control felt today.
+          </p>
+          <p class="editorial-prose">
+            TRIAD separates positive Abundance promises (<code>w<sub>A,+</sub><sup>raw</sup></code>) from immediate Abundance drag (<code>w<sub>A,&minus;</sub><sup>raw</sup></code>). Drag directly across the chart canvas or adjust the sliders to inspect how horizon <code>T</code>, worldview half-life <code>H</code>, and execution reliability <code>r</code> discount future promises while leaving Day-1 control untouched.
+          </p>
 
-      <div class="card">
-        <div class="lab-grid">
-          <div>
-            <div class="controls-row" id="matrixLensButtons" style="margin-bottom: 8px;"></div>
-            <p id="matrixLensDesc" style="margin: 0 0 8px; font-size: 0.83rem; color: var(--text-soft);"></p>
-            <div class="eq-card" style="padding: 10px 14px; font-size: 0.84rem;">
-              <strong>w<sub>net</sub></strong> = clamp<sub>[&minus;1, 1]</sub>( <strong>w<sub>eff</sub></strong> + <strong>C</strong> &middot; <strong>w<sub>eff</sub></strong> )
+          <div class="eq-specimen">
+            <div class="eq-formula">
+              d(T, H, r) = r &middot; 2<sup>&minus;T / H</sup>
+              &nbsp;&nbsp;&rArr;&nbsp;&nbsp;
+              <span class="pole-a">w<sub>A</sub><sup>timed</sup> = clamp<sub>[&minus;1,1]</sub>( w<sub>A,+</sub><sup>raw</sup> &middot; d(T, H, r) + w<sub>A,&minus;</sub><sup>raw</sup> )</span>
+              &nbsp;&nbsp;vs.&nbsp;&nbsp;
+              <span class="pole-o">w<sub>O</sub><sup>timed</sup> = w<sub>O</sub><sup>raw</sup></span>
             </div>
-            <div class="matrix-grid" id="couplingMatrixGrid"></div>
-            <div id="matrixCellExplain" class="quote-box" style="margin-top: 8px;">
-              Click any cell in matrix <code>C</code> to inspect its causal meaning.
+            <div class="eq-annotation">
+              Claimed Doom risk-reduction (<code>w<sub>D</sub><sup>raw</sup> &lt; 0</code>) scales by execution reliability <code>r</code> without rewarding unverified paper promises, whereas upward capability tail-risk jumps apply immediately at <code>100%</code>.
             </div>
           </div>
 
-          <div class="lab-controls" style="justify-content: flex-start;">
-            <div>
-              <h3 class="card-title" style="margin-bottom: 8px;">
-                <span>Live Ledger Across All 3 Lenses</span>
-                <span class="badge" id="lensCompareCount">27 records</span>
-              </h3>
-              <div class="toggle-line" style="margin: 6px 0 14px;">
-                <label><input type="checkbox" id="cmpCoupling" checked /> Cross-Pole Coupling (C) ON</label>
-                <label><input type="checkbox" id="cmpStress" /> Include Counterfactuals &amp; Stress Case</label>
+          <div class="figure-plate">
+            <div class="lab-split">
+              <div class="lab-canvas-pane">
+                <svg id="temporalSvg" class="lab-svg-interactive" viewBox="0 0 520 275" role="img" aria-label="Interactive exponential temporal decay chart"></svg>
+                <div class="lab-canvas-caption">
+                  <span>Drag anywhere on chart to scrub Horizon (T)</span>
+                  <span>Dashed crimson = 100% Day-1 Control</span>
+                </div>
               </div>
-              <div id="lensComparisonBars"></div>
-            </div>
-            <div style="font-size: 0.79rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px;">
-              <strong>Zero hidden bias:</strong> Every bar above scores the <em>identical set of cited laws and releases</em>.
-              Divergence comes purely from visible priors, half-life <code>H</code>, transfer <code>&beta;</code>, and matrix <code>C</code>.
+              <div class="lab-control-pane">
+                <div class="param-stack">
+                  <div class="param-control">
+                    <label for="labTSlider"><span>Delivery Horizon (T)</span><span class="param-val" id="labTVal">8.0 yr</span></label>
+                    <input type="range" id="labTSlider" min="0" max="15" step="0.5" value="8" />
+                    <div class="param-bounds"><span>0 yr (Day 1)</span><span>15 yr</span></div>
+                  </div>
+                  <div class="param-control">
+                    <label for="labHSlider"><span>Lens Half-Life (H)</span><span class="param-val" id="labHVal">5.0 yr</span></label>
+                    <input type="range" id="labHSlider" min="1" max="12" step="0.5" value="5" />
+                    <div class="param-bounds"><span>1 yr (skeptical)</span><span>12 yr (patient)</span></div>
+                  </div>
+                  <div class="param-control">
+                    <label for="labRSlider"><span>Delivery Reliability (r)</span><span class="param-val" id="labRVal">0.60</span></label>
+                    <input type="range" id="labRSlider" min="0.1" max="1.0" step="0.05" value="0.6" />
+                    <div class="param-bounds"><span>0.10 (vaporware)</span><span>1.00 (proven)</span></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="readout-strip">
+                    <div class="readout-metric">
+                      <div class="readout-label">Abundance Retained</div>
+                      <div class="readout-number pole-a" id="labRetained">--%</div>
+                    </div>
+                    <div class="readout-metric">
+                      <div class="readout-label">Orwell Control Felt</div>
+                      <div class="readout-number pole-o">100.0%</div>
+                    </div>
+                  </div>
+                  <div id="labTemporalNote" class="lab-verdict-line"></div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- 05: Complete Mechanism Weights & Evidence Tiers -->
-    <section class="maths-section" id="weights">
-      <div class="section-header">
-        <h2 class="section-title"><span class="section-num">05</span> Complete Mechanism Weight Ledger &amp; Evidence Tiers</h2>
-        <span class="badge">Zero Hidden Constants</span>
-      </div>
-      <div class="intuition-callout">
-        <strong>In plain English</strong>Every single number in the scoring engine is printed right here. Stacking redundant clauses smoothly saturates via <code>tanh</code>, and repeals or formal postponements flip direction via signed polarity <code>s &isin; [&minus;1, +1]</code>.
-      </div>
-      <p class="section-prose">
-        Each entry in the ledger maps to 1&ndash;4 verifiable mechanisms below, weighted by its Evidence Tier
-        multiplier <code>&tau;</code> (binding statutes carry full <code>1.00</code> weight; public discourse signals carry <code>0.25</code>).
-      </p>
+        <!-- CHAPTER 03: Gated-Abundance Trap -->
+        <section class="chapter-section" id="gating">
+          <div class="chapter-eyebrow">
+            <span>Chapter 03</span>
+            <span class="chapter-eyebrow-tag">&middot; Conditionality &amp; Registration Penalty</span>
+          </div>
+          <h2 class="chapter-title">The Gated-Abundance Trap</h2>
 
-      <div class="card" style="overflow-x: auto;">
-        <table class="mech-table">
-          <thead>
-            <tr>
-              <th>Mechanism</th>
-              <th>What It Measures</th>
-              <th>Orwell (w<sub>O</sub>)</th>
-              <th>Doom (w<sub>D</sub>)</th>
-              <th>Abundance (w<sub>A</sub>)</th>
-            </tr>
-          </thead>
-          <tbody id="mechWeightRows"></tbody>
-        </table>
+          <p class="editorial-thesis">
+            <span class="editorial-thesis-kicker">Core Thesis</span>Compute credits, stipends, or frontier access conditioned on mandatory digital ID, KYC, or behavioral compliance are not sovereign abundance—they are centralized leverage. Beyond the crossover threshold <code>g*</code>, a surplus program shifts the world net-Orwell.
+          </p>
+          <p class="editorial-prose">
+            Conditionality <code>g &isin; [0, 1]</code> measures incremental identity verification or policy compliance required above baseline to access a promised benefit. Scrub across the chart or move <code>g</code> past <code>g* = 1 / (1 + &beta;)</code> to observe the exact inversion point.
+          </p>
 
-        <h3 class="card-title" style="margin: 20px 0 6px;">
-          <span>Evidence Tier Multipliers (&tau;)</span>
-          <span class="badge">Binding Law vs. Public Signal</span>
-        </h3>
-        <div class="tier-strip" id="tierStrip"></div>
-      </div>
-    </section>
-
-    <!-- 06: Live Bill / Action Composer -->
-    <section class="maths-section" id="composer">
-      <div class="section-header">
-        <h2 class="section-title"><span class="section-num">06</span> Live Bill &amp; Policy Composer</h2>
-        <span class="badge">Test Any Hypothetical Against the Real Ledger</span>
-      </div>
-      <div class="intuition-callout">
-        <strong>In plain English</strong>Draft any hypothetical law, repeal, executive order, or frontier breakthrough—then send it straight onto the live Explorer Simplex in one click.
-      </div>
-
-      <div class="card">
-        <div class="composer-grid">
-          <div>
-            <div style="font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">
-              1. Pick Mechanisms Included in Your Policy or Release
+          <div class="eq-specimen">
+            <div class="eq-formula">
+              <span class="pole-a">w<sub>A</sub><sup>eff</sup> = clamp<sub>[&minus;1,1]</sub>( w<sub>A,+</sub><sup>timed</sup> &middot; (1 &minus; g) + w<sub>A,&minus;</sub><sup>raw</sup> )</span>,
+              &nbsp;&nbsp;
+              <span class="pole-o">w<sub>O</sub><sup>eff</sup> = clamp<sub>[&minus;1,1]</sub>( w<sub>O</sub><sup>timed</sup> + &beta; &middot; w<sub>A,+</sub><sup>timed</sup> &middot; g )</span>
             </div>
-            <div class="mech-pills" id="composerMechs"></div>
-
-            <div class="filter-bar" style="margin-top: 14px;">
-              <select id="compTier" class="select-input" aria-label="Evidence tier">
-                <option value="enacted_law">Enacted Law (&tau; = 1.00)</option>
-                <option value="executive_action">Executive Action (&tau; = 0.75)</option>
-                <option value="technical_release">Tech Release (&tau; = 0.55)</option>
-                <option value="proposed_bill">Proposed Bill (&tau; = 0.45)</option>
-                <option value="actor_signal">Public Signal (&tau; = 0.25)</option>
-              </select>
-              <select id="compLens" class="select-input" aria-label="Worldview lens"></select>
-            </div>
-
-            <div class="sliders" style="border-top: none; padding-top: 4px; grid-template-columns: repeat(2, 1fr);">
-              <div class="slider-box">
-                <label><span>Horizon (T)</span><span id="compTVal">1.0 yr</span></label>
-                <input type="range" id="compTSlider" min="0" max="15" step="0.5" value="1" />
-                <div class="slider-hint"><span>Day 1</span><span>15 yr</span></div>
-              </div>
-              <div class="slider-box">
-                <label><span>ID Gating (g)</span><span id="compGVal">0.20</span></label>
-                <input type="range" id="compGSlider" min="0" max="1" step="0.05" value="0.2" />
-                <div class="slider-hint"><span>Open</span><span>ID Gate</span></div>
-              </div>
-              <div class="slider-box">
-                <label><span>Reliability (r)</span><span id="compRVal">0.85</span></label>
-                <input type="range" id="compRSlider" min="0.1" max="1" step="0.05" value="0.85" />
-                <div class="slider-hint"><span>Low</span><span>Proven</span></div>
-              </div>
-              <div class="slider-box">
-                <label><span>Polarity (s)</span><span id="compSVal">+1.00&times;</span></label>
-                <input type="range" id="compSSlider" min="-1" max="1" step="0.05" value="1" />
-                <div class="slider-hint"><span>-1 Repeal</span><span>+1 Impose</span></div>
-              </div>
-            </div>
-
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;">
-              <a class="btn primary" id="openInExplorerBtn" href="./">Test in Live Explorer &rarr;</a>
-              <button class="btn" id="copyComposerJsonlBtn" type="button">Copy JSONL</button>
+            <div class="eq-annotation">
+              For a pure surplus promise (<code>w<sub>O</sub><sup>timed</sup> = 0</code>), transferred Orwellian leverage overtakes remaining Abundance at <code>g* = 1 / (1 + &beta;)</code>. Under the Balanced lens (<code>&beta; = 0.85</code>), any program gated above <code>g* = 0.54</code> flips net-Orwell.
             </div>
           </div>
 
-          <div class="lab-controls">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <strong style="font-family: var(--display); font-size: 0.96rem;">Computed Attribution</strong>
-              <span class="lean-pill lean-Balanced" id="compLean">Balanced</span>
+          <div class="figure-plate">
+            <div class="lab-split">
+              <div class="lab-canvas-pane">
+                <svg id="gatingSvg" class="lab-svg-interactive" viewBox="0 0 520 275" role="img" aria-label="Interactive gated abundance crossover chart"></svg>
+                <div class="lab-canvas-caption">
+                  <span>Drag anywhere on chart to scrub ID Gating (g)</span>
+                  <span>Shaded crimson zone = Net-Orwell Inversion (g &gt; g*)</span>
+                </div>
+              </div>
+              <div class="lab-control-pane">
+                <div class="param-stack">
+                  <div class="param-control">
+                    <label for="labGSlider"><span>ID / Compliance Gating (g)</span><span class="param-val" id="labGVal">0.70</span></label>
+                    <input type="range" id="labGSlider" min="0" max="1" step="0.02" value="0.7" />
+                    <div class="param-bounds"><span>0.00 (permissionless)</span><span>1.00 (full KYC gate)</span></div>
+                  </div>
+                  <div class="param-control">
+                    <label for="labBetaSlider"><span>Transfer Intensity (&beta;)</span><span class="param-val" id="labBetaVal">0.85</span></label>
+                    <input type="range" id="labBetaSlider" min="0" max="1.5" step="0.05" value="0.85" />
+                    <div class="param-bounds"><span>0.00 (no penalty)</span><span>1.50 (strict sovereignty)</span></div>
+                  </div>
+                  <div class="param-control">
+                    <label for="labWaSlider"><span>Timed Surplus Share (w<sub>A,+</sub><sup>timed</sup>)</span><span class="param-val" id="labWaVal">0.50</span></label>
+                    <input type="range" id="labWaSlider" min="0.1" max="0.9" step="0.05" value="0.5" />
+                    <div class="param-bounds"><span>0.10 (modest)</span><span>0.90 (transformative)</span></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="readout-strip">
+                    <div class="readout-metric">
+                      <div class="readout-label">Remaining w<sub>A</sub><sup>eff</sup></div>
+                      <div class="readout-number pole-a" id="labEffA">--</div>
+                    </div>
+                    <div class="readout-metric">
+                      <div class="readout-label">Transferred to w<sub>O</sub></div>
+                      <div class="readout-number pole-o" id="labEffO">--</div>
+                    </div>
+                  </div>
+                  <div id="labGatingVerdict" class="lab-verdict-line"></div>
+                </div>
+              </div>
             </div>
-            <table class="math-table" style="margin-top: 4px;">
+          </div>
+        </section>
+
+        <!-- CHAPTER 04: Coupling & Lenses -->
+        <section class="chapter-section" id="coupling">
+          <div class="chapter-eyebrow">
+            <span>Chapter 04</span>
+            <span class="chapter-eyebrow-tag">&middot; Same Facts &middot; Explicit Priors</span>
+          </div>
+          <h2 class="chapter-title">Cross-Pole Coupling Matrix (C) &amp; Worldview Lenses</h2>
+
+          <p class="editorial-thesis">
+            <span class="editorial-thesis-kicker">Core Thesis</span>Rather than smuggling one philosophical stance inside opaque weights, TRIAD scores the identical factual ledger through three explicit worldview lenses—and lets you disable second-order coupling completely.
+          </p>
+          <p class="editorial-prose">
+            Select any cell in the 3&times;3 coupling matrix <code>C</code> below to inspect how pressure on one pole spills into another (such as catastrophic fear fueling centralized licensing, or surveillance choking broad surplus), and compare all three lenses side by side across the full verified ledger (<span id="proseRecordCount">active records</span>).
+          </p>
+
+          <div class="figure-plate">
+            <div class="coupling-split">
+              <div class="coupling-left">
+                <div class="chip-row" id="matrixLensButtons" style="margin-bottom: 10px;"></div>
+                <p id="matrixLensDesc" style="margin: 0 0 6px; font-size: 0.83rem; color: var(--text-soft); line-height: 1.5;"></p>
+                <div id="matrixPriorsStrip" class="lens-param-line"></div>
+
+                <div style="font-family: var(--mono); font-size: 0.82rem; color: var(--text); margin-bottom: 8px;">
+                  <strong>w<sub>net</sub></strong> = clamp<sub>[&minus;1, 1]</sub>( <strong>w<sub>eff</sub></strong> + <strong>C</strong> &middot; <strong>w<sub>eff</sub></strong> )
+                </div>
+
+                <div class="matrix-grid" id="couplingMatrixGrid"></div>
+                <div id="matrixCellExplain" class="matrix-explain-line">
+                  Select any cell in matrix <code>C</code> to inspect its causal mechanism.
+                </div>
+              </div>
+
+              <div class="coupling-right">
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                    <strong style="font-family: var(--display); font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted);">Full Verified Ledger Across All 3 Lenses</strong>
+                    <span class="badge" id="lensCompareCount">-- records</span>
+                  </div>
+                  <div class="toggle-line" style="margin: 6px 0 16px;">
+                    <label><input type="checkbox" id="cmpCoupling" checked /> Cross-Pole Coupling (C) ON</label>
+                    <label><input type="checkbox" id="cmpStress" /> Include Counterfactuals &amp; Stress Case</label>
+                  </div>
+                  <div id="lensComparisonBars"></div>
+                </div>
+
+                <div style="font-size: 0.79rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; line-height: 1.55;">
+                  <strong>Zero hidden bias:</strong> Every bar above evaluates the <em>exact same cited laws, releases, and signals</em>. Divergence arises strictly from visible priors <code>p<sub>0</sub></code>, half-life <code>H</code>, conditionality penalty <code>&beta;</code>, and coupling matrix <code>C</code>.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHAPTER 05: 15 Mechanism Weights -->
+        <section class="chapter-section" id="weights">
+          <div class="chapter-eyebrow">
+            <span>Chapter 05</span>
+            <span class="chapter-eyebrow-tag">&middot; Zero Hidden Constants</span>
+          </div>
+          <h2 class="chapter-title">The 15 Mechanism Weights &amp; Evidence Tiers</h2>
+
+          <p class="editorial-thesis">
+            <span class="editorial-thesis-kicker">Core Thesis</span>Every base constant in TRIAD&rsquo;s scoring vocabulary is published below. Redundant clause stacking saturates smoothly via <code>tanh</code>, while repeals, court injunctions, and formal delays invert direction via signed polarity <code>s &isin; [&minus;1, +1]</code>.
+          </p>
+          <p class="editorial-prose">
+            Each ledger record maps to 1&ndash;4 verifiable mechanisms from this closed 15-code vocabulary, scaled by its Evidence Tier multiplier <code>&tau;</code> (binding statutes carry full <code>1.00</code> force; public discourse signals carry <code>0.25</code>).
+          </p>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+            <div class="chip-row" id="mechFilterBar" role="group" aria-label="Filter mechanism table by primary pole">
+              <button type="button" class="chip-btn active" data-mfilter="all">All 15 Mechanisms</button>
+              <button type="button" class="chip-btn" data-mfilter="orwell">Orwell Drivers (+w_O)</button>
+              <button type="button" class="chip-btn" data-mfilter="doom">Doom Shifters (&plusmn;w_D)</button>
+              <button type="button" class="chip-btn" data-mfilter="abundance">Abundance Drivers (+w_A)</button>
+            </div>
+          </div>
+
+          <div class="mobile-scroll-hint">&larr; Swipe horizontally to compare diverging O / D / A weight bars &rarr;</div>
+          <div class="table-scroll-wrap" role="region" aria-label="15 mechanism base weights table" tabindex="0">
+            <table class="mech-table">
               <thead>
-                <tr><th>Stage</th><th>Orwell</th><th>Doom</th><th>Abundance</th></tr>
+                <tr>
+                  <th>Mechanism</th>
+                  <th>Verifiable Legal or Technical Criterion</th>
+                  <th>Orwell (w<sub>O</sub>)</th>
+                  <th>Doom (w<sub>D</sub>)</th>
+                  <th>Abundance (w<sub>A</sub>)</th>
+                </tr>
               </thead>
-              <tbody id="compTableBody"></tbody>
+              <tbody id="mechTableBody"></tbody>
             </table>
+          </div>
 
-            <div id="compSliderNote" style="font-size: 0.74rem; color: var(--muted); margin-top: 2px;"></div>
-            <div>
-              <div id="compImpactHeading" style="font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px;">
-                Global Impact on Real-World Simplex
+          <div style="margin-top: 26px;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap;">
+              <strong style="font-family: var(--display); font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);">Evidence Tier Multipliers (&tau;)</strong>
+              <span style="font-family: var(--mono); font-size: 0.73rem; color: var(--muted);">Binding Statute vs. Public Discourse Signal</span>
+            </div>
+            <div class="tier-ledger" id="tierStrip"></div>
+          </div>
+        </section>
+
+        <!-- CHAPTER 06: Scenario Composer -->
+        <section class="chapter-section" id="composer">
+          <div class="chapter-eyebrow">
+            <span>Chapter 06</span>
+            <span class="chapter-eyebrow-tag">&middot; Interactive Sandbox &amp; Live Simplex Bridge</span>
+          </div>
+          <h2 class="chapter-title">Live Policy &amp; Scenario Composer</h2>
+
+          <p class="editorial-thesis">
+            <span class="editorial-thesis-kicker">Core Thesis</span>Compose any hypothetical bill, court injunction, open-weight release, or regulatory repeal—only mathematically active parameters appear, and one click projects your scenario onto the live Explorer Simplex.
+          </p>
+          <p class="editorial-prose">
+            Start from one of the four policy archetypes below or toggle individual mechanisms directly. Parameters whose partial derivative is identically zero for your chosen clauses automatically collapse rather than masquerading as active controls.
+          </p>
+
+          <div class="figure-plate">
+            <div class="archetype-band">
+              <div class="step-kicker" style="margin-bottom: 2px;">One-Click Scenario Archetypes</div>
+              <div class="archetype-grid" id="composerArchetypes"></div>
+            </div>
+
+            <div class="composer-split">
+              <div class="composer-left">
+                <div>
+                  <div class="step-kicker">1. Clause Mechanisms Included in Scenario</div>
+                  <div class="mech-pills" id="composerMechs" style="margin: 6px 0 0;"></div>
+                </div>
+
+                <div>
+                  <div class="step-kicker">2. Evidence Tier (&tau;) &amp; Worldview Lens</div>
+                  <div class="filter-bar" style="margin-bottom: 0;">
+                    <select id="compTier" class="select-input" aria-label="Evidence tier">
+                      <option value="enacted_law">Enacted Law (&tau; = 1.00)</option>
+                      <option value="executive_action">Executive Action (&tau; = 0.75)</option>
+                      <option value="technical_release">Tech Release (&tau; = 0.55)</option>
+                      <option value="proposed_bill">Proposed Bill (&tau; = 0.45)</option>
+                      <option value="actor_signal">Public Signal (&tau; = 0.25)</option>
+                    </select>
+                    <select id="compLens" class="select-input" aria-label="Worldview lens"></select>
+                  </div>
+                </div>
+
+                <div class="polarity-block" id="compSBox">
+                  <div class="param-control">
+                    <label for="compSSlider">
+                      <span>3. Polarity / Enforcement Scale (s)</span>
+                      <span class="param-val" id="compSVal">+1.00&times;</span>
+                    </label>
+                    <div class="polarity-presets" id="compSPresets" role="group" aria-label="Polarity quick presets">
+                      <button type="button" class="chip-btn" data-spreset="-1">&minus;1.0&times; Full Repeal / Block</button>
+                      <button type="button" class="chip-btn" data-spreset="-0.5">&minus;0.5&times; Partial Delay</button>
+                      <button type="button" class="chip-btn" data-spreset="0.5">+0.5&times; Watered Down</button>
+                      <button type="button" class="chip-btn active" data-spreset="1">+1.0&times; Full Enactment</button>
+                    </div>
+                    <input type="range" id="compSSlider" min="-1" max="1" step="0.05" value="1" />
+                    <div class="param-bounds"><span>&minus;1.00 (Repeal / Injunction)</span><span>0.00</span><span>+1.00 (Full Imposition)</span></div>
+                  </div>
+                </div>
+
+                <div id="compSensitivityNotice" class="sensitivity-badge" hidden></div>
+
+                <div class="conditional-params-grid" id="compConditionalGrid">
+                  <div class="param-control comp-param-item" id="compTBox">
+                    <label for="compTSlider"><span>Delivery Horizon (T)</span><span class="param-val" id="compTVal">6.0 yr</span></label>
+                    <input type="range" id="compTSlider" min="0" max="15" step="0.5" value="6" />
+                    <div class="param-bounds"><span>0 yr (Day 1)</span><span>15 yr</span></div>
+                  </div>
+                  <div class="param-control comp-param-item" id="compGBox">
+                    <label for="compGSlider"><span>ID / Compliance Gate (g)</span><span class="param-val" id="compGVal">0.80</span></label>
+                    <input type="range" id="compGSlider" min="0" max="1" step="0.05" value="0.8" />
+                    <div class="param-bounds"><span>0.00 (Open)</span><span>1.00 (ID Gate)</span></div>
+                  </div>
+                  <div class="param-control comp-param-item" id="compRBox">
+                    <label for="compRSlider"><span>Reliability (r)</span><span class="param-val" id="compRVal">0.55</span></label>
+                    <input type="range" id="compRSlider" min="0.05" max="1" step="0.05" value="0.55" />
+                    <div class="param-bounds"><span id="compRHintLeft">0.05 (Low)</span><span id="compRHintRight">1.00 (Proven)</span></div>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 9px; flex-wrap: wrap; padding-top: 4px;">
+                  <a class="btn primary" id="openInExplorerBtn" href="./">Test in Live Explorer &rarr;</a>
+                  <button class="btn" id="copyComposerJsonlBtn" type="button">Copy JSONL</button>
+                </div>
               </div>
-              <div class="delta-compare" id="compSimplexDelta"></div>
+
+              <div class="composer-right">
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+                    <div>
+                      <div class="step-kicker" style="margin-bottom: 2px;">4-Stage Attribution Readout</div>
+                      <strong id="compScenarioTitle" style="font-family: var(--display); font-size: 1rem; color: var(--text);">Digital-ID Gated Compute Dividend</strong>
+                    </div>
+                    <span class="lean-pill lean-Balanced" id="compLean">Balanced</span>
+                  </div>
+
+                  <table class="math-table" style="margin-top: 10px;">
+                    <thead>
+                      <tr><th>Stage</th><th>Orwell</th><th>Doom</th><th>Abundance</th></tr>
+                    </thead>
+                    <tbody id="compTableBody"></tbody>
+                  </table>
+                  <div id="compActiveDynamicsNote" style="font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-top: 9px; line-height: 1.5;"></div>
+                </div>
+
+                <div>
+                  <div id="compImpactHeading" class="step-kicker" style="margin-bottom: 4px;">
+                    Global Impact on Active Simplex
+                  </div>
+                  <div class="comp-simplex-row">
+                    <svg id="compSimplexSvg" class="comp-mini-svg" viewBox="0 0 186 158" role="img" aria-label="Mini ternary simplex shift vector"></svg>
+                    <div class="comp-delta-grid" id="compSimplexDelta"></div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <footer class="inspector-footer" style="border-top: 1px solid var(--border); padding-top: 18px;">
-      <span>
-        Open-source MIT &middot; Pure-stdlib Python (<code>engine/math_core.py</code>) verified to <code>&lt; 1e-9</code> parity with browser JS (<code>web/engine.js</code>).
-      </span>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <a class="btn primary" href="./">&larr; Back to Live Explorer</a>
-        <a class="btn" href="https://github.com/Jonathan-N-Turner/triad" target="_blank" rel="noopener">Audit Source on GitHub &nearr;</a>
-      </div>
-    </footer>
+        <footer class="inspector-footer" style="border-top: none; padding-top: 0; margin-top: 0;">
+          <span>
+            Open-source MIT &middot; Pure-stdlib Python (<code>engine/math_core.py</code>) verified to <code>&lt; 10<sup>&minus;9</sup></code> parity with browser JS (<code>web/engine.js</code>).
+          </span>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a class="btn primary" href="./">&larr; Open Live Explorer</a>
+            <a class="btn" href="https://github.com/Jonathan-N-Turner/triad" target="_blank" rel="noopener">Audit Source on GitHub &nearr;</a>
+          </div>
+        </footer>
+      </main>
+    </div>
   </div>
 
-  <script src="./engine.js?v=6"></script>
-  <script src="./maths.js?v=6"></script>
+  <script src="./engine.js?v=7"></script>
+  <script src="./maths.js?v=7"></script>
 </body>
 </html>

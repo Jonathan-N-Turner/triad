@@ -1,6 +1,6 @@
 {
   "schema_version": "0.3.0",
-  "dataset_sha256": "54693a2d2729365a1f5782bf631628d5fdb771bcc819a3d7e50dfd6cee868f8c",
+  "dataset_sha256": "7b5bacef2881b34292e17feb7b5e4a8f1579a8a0017f94196e3a99420993f82b",
   "record_count": 63,
   "active_default_count": 59,
   "profile_count": 50,
@@ -183,8 +183,8 @@
         "safety_eval_transparency",
         "mandatory_id_kyc"
       ],
-      "horizon_years": 1.0,
-      "gating_index": 0.35,
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
       "delivery_reliability": 0.75,
       "effect_scale": 1.0,
       "status": "superseded",
@@ -256,7 +256,7 @@
       "mechanisms": [
         "energy_permitting_expansion"
       ],
-      "horizon_years": 0.0,
+      "horizon_years": 2.5,
       "gating_index": 0.0,
       "delivery_reliability": 0.9,
       "effect_scale": 1.0,
@@ -285,8 +285,8 @@
         "open_weight_restriction",
         "safety_eval_transparency"
       ],
-      "horizon_years": 2.0,
-      "gating_index": 0.55,
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
       "delivery_reliability": 0.85,
       "effect_scale": 1.0,
       "status": "active",
@@ -362,8 +362,8 @@
         "compute_reporting_threshold",
         "safety_eval_transparency"
       ],
-      "horizon_years": 1.0,
-      "gating_index": 0.45,
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
       "delivery_reliability": 0.6,
       "effect_scale": 1.0,
       "status": "vetoed",
@@ -389,7 +389,7 @@
       "mechanisms": [
         "safety_eval_transparency"
       ],
-      "horizon_years": 1.0,
+      "horizon_years": 0.0,
       "gating_index": 0.0,
       "delivery_reliability": 0.75,
       "effect_scale": 1.0,
@@ -539,7 +539,7 @@
         "central_licensing_gate",
         "compute_reporting_threshold"
       ],
-      "horizon_years": 0.5,
+      "horizon_years": 0.0,
       "gating_index": 0.0,
       "delivery_reliability": 0.7,
       "effect_scale": 1.0,
@@ -564,7 +564,7 @@
         "mandatory_id_kyc"
       ],
       "horizon_years": 0.0,
-      "gating_index": 0.75,
+      "gating_index": 0.0,
       "delivery_reliability": 0.85,
       "effect_scale": 1.0,
       "status": "active",
@@ -769,7 +769,7 @@
         "safety_eval_transparency"
       ],
       "horizon_years": 0.0,
-      "gating_index": 0.45,
+      "gating_index": 0.0,
       "delivery_reliability": 0.85,
       "effect_scale": 1.0,
       "status": "active",
@@ -943,7 +943,7 @@
         "mandatory_id_kyc"
       ],
       "horizon_years": 0.0,
-      "gating_index": 0.7,
+      "gating_index": 0.0,
       "delivery_reliability": 0.9,
       "effect_scale": 1.0,
       "status": "active",
@@ -992,8 +992,8 @@
       "mechanisms": [
         "safety_eval_transparency"
       ],
-      "horizon_years": 0.63,
-      "gating_index": 0.35,
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
       "delivery_reliability": 0.7,
       "effect_scale": 1.0,
       "status": "active",
@@ -1017,7 +1017,7 @@
         "mandatory_id_kyc"
       ],
       "horizon_years": 0.0,
-      "gating_index": 0.55,
+      "gating_index": 0.0,
       "delivery_reliability": 0.65,
       "effect_scale": 1.0,
       "status": "active",
@@ -1066,7 +1066,7 @@
       "mechanisms": [
         "energy_permitting_expansion"
       ],
-      "horizon_years": 0.0,
+      "horizon_years": 1.5,
       "gating_index": 0.0,
       "delivery_reliability": 0.7,
       "effect_scale": 1.0,
@@ -1090,7 +1090,7 @@
       "mechanisms": [
         "energy_permitting_expansion"
       ],
-      "horizon_years": 0.0,
+      "horizon_years": 2.0,
       "gating_index": 0.0,
       "delivery_reliability": 0.65,
       "effect_scale": 1.0,
@@ -1116,7 +1116,7 @@
         "mandatory_id_kyc"
       ],
       "horizon_years": 0.0,
-      "gating_index": 0.8,
+      "gating_index": 0.0,
       "delivery_reliability": 0.9,
       "effect_scale": 1.0,
       "status": "active",
@@ -1164,7 +1164,7 @@
         "mandatory_id_kyc"
       ],
       "horizon_years": 0.0,
-      "gating_index": 0.5,
+      "gating_index": 0.0,
       "delivery_reliability": 0.85,
       "effect_scale": 1.0,
       "status": "active",
@@ -1216,7 +1216,7 @@
         "compute_reporting_threshold"
       ],
       "horizon_years": 0.0,
-      "gating_index": 0.4,
+      "gating_index": 0.0,
       "delivery_reliability": 0.9,
       "effect_scale": 1.0,
       "status": "active",
@@ -1368,7 +1368,7 @@
         "safety_eval_transparency"
       ],
       "horizon_years": 0.0,
-      "gating_index": 0.4,
+      "gating_index": 0.0,
       "delivery_reliability": 0.8,
       "effect_scale": 1.0,
       "status": "active",
@@ -1445,7 +1445,7 @@
         "safety_eval_transparency"
       ],
       "horizon_years": 0.0,
-      "gating_index": 0.2,
+      "gating_index": 0.0,
       "delivery_reliability": 0.7,
       "effect_scale": 1.0,
       "status": "active",
@@ -1469,8 +1469,8 @@
       "mechanisms": [
         "safety_eval_transparency"
       ],
-      "horizon_years": 0.05,
-      "gating_index": 0.5,
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
       "delivery_reliability": 0.85,
       "effect_scale": 1.0,
       "status": "active",
@@ -1573,7 +1573,7 @@
         "compute_reporting_threshold"
       ],
       "horizon_years": 0.0,
-      "gating_index": 0.8,
+      "gating_index": 0.0,
       "delivery_reliability": 0.8,
       "effect_scale": 1.0,
       "status": "active",
@@ -1600,8 +1600,8 @@
         "central_licensing_gate",
         "open_weight_restriction"
       ],
-      "horizon_years": 1.0,
-      "gating_index": 0.7,
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
       "delivery_reliability": 0.3,
       "effect_scale": 1.0,
       "status": "active",
@@ -1652,7 +1652,7 @@
         "safety_eval_transparency"
       ],
       "horizon_years": 0.0,
-      "gating_index": 0.5,
+      "gating_index": 0.0,
       "delivery_reliability": 0.5,
       "effect_scale": 1.0,
       "status": "active",
@@ -1765,16 +1765,16 @@
     }
   ],
   "reference_balanced_final": {
-    "p_orwell": 0.228445450223039,
-    "p_doom": 0.06326519886709107,
-    "p_abundance": 0.635612825644511,
-    "p_stasis": 0.0726765252653589,
-    "ternary_o": 0.24634925831939064,
-    "ternary_d": 0.06822344153985185,
-    "ternary_a": 0.6854273001407576,
+    "p_orwell": 0.24427075623089892,
+    "p_doom": 0.06640593886487353,
+    "p_abundance": 0.6140457936257906,
+    "p_stasis": 0.07527751127843697,
+    "ternary_o": 0.2641557431663692,
+    "ternary_d": 0.071811748578409,
+    "ternary_a": 0.6640325082552219,
     "cumulative_w_o": 1.7702123533670662,
     "cumulative_w_d": 0.7393182071915443,
-    "cumulative_w_a": 2.8915560623889536,
+    "cumulative_w_a": 2.7331396716740133,
     "dominant_pole": "Abundance"
   }
 }
