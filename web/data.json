@@ -1,7 +1,7 @@
 {
   "schema_version": "0.2.0",
-  "dataset_sha256": "da808ee8411703be8a1a62cc46b91ffe47b0ed0da1a352650e391a2364f3be9f",
-  "record_count": 28,
+  "dataset_sha256": "2abee0848f60bdf93beddab09d846826b8078715ad7d236cc1c5111c29c571e1",
+  "record_count": 46,
   "profile_count": 44,
   "profiles_note": "Quotes are verbatim. label FACT = the player's own words or official page; REPORT = press report. lean_estimate is an editorial estimate, not fact. X handles checked with the X API.",
   "mechanism_weights": {
@@ -248,6 +248,26 @@
       "notes": null
     },
     {
+      "id": "amd_ryzen_ai_max_unified_memory_2025",
+      "date": "2025-01-06",
+      "title": "AMD announces Ryzen AI Max processors with up to 128GB of unified memory",
+      "tier": "technical_release",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "AMD"
+      ],
+      "source_url": "https://www.amd.com/en/newsroom/press-releases/2025-1-6-amd-announces-expanded-consumer-and-commercial-ai-.html",
+      "section_or_quote": "Featuring up to 128GB of unified memory with up to 96GB available for graphics, systems powered by Ryzen AI Max for seamless and reliable multitasking, with the ability to support incredibly large AI models.",
+      "mechanisms": [
+        "local_hardware_capability"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.9,
+      "falsifiable_12m_indicator": "Whether a PC maker still sells a Ryzen AI Max system advertised with up to 128GB of unified memory by Dec 15, 2027.",
+      "notes": null
+    },
+    {
       "id": "us_ai_diffusion_rule_2025",
       "date": "2025-01-13",
       "title": "US BIS Framework for Artificial Intelligence Diffusion (Export Tiers)",
@@ -268,6 +288,26 @@
       "gating_index": 0.6,
       "delivery_reliability": 0.7,
       "falsifiable_12m_indicator": "Global compute concentration (top-3 country share) and compliance cost of cross-border GPU allocation.",
+      "notes": null
+    },
+    {
+      "id": "uk_ofcom_highly_effective_age_assurance_2025",
+      "date": "2025-01-16",
+      "title": "Ofcom publishes guidance requiring highly effective age assurance for services that allow pornography",
+      "tier": "executive_action",
+      "jurisdiction": "UK",
+      "actors": [
+        "Ofcom"
+      ],
+      "source_url": "https://www.ofcom.org.uk/online-safety/protecting-children/age-checks-to-protect-children-online",
+      "section_or_quote": "all services which allow pornography must have highly effective age assurance processes in place by July 2025 at the latest",
+      "mechanisms": [
+        "mandatory_id_kyc"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.75,
+      "delivery_reliability": 0.85,
+      "falsifiable_12m_indicator": "Number of Ofcom investigations or enforcement decisions, by Dec 15, 2027, against services that allow pornography and lack highly effective age assurance.",
       "notes": null
     },
     {
@@ -314,6 +354,175 @@
       "notes": null
     },
     {
+      "id": "mistral_small3_apache_2025",
+      "date": "2025-01-30",
+      "title": "Mistral releases Mistral Small 3, a 24B model, under the Apache 2.0 license",
+      "tier": "technical_release",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "Mistral"
+      ],
+      "source_url": "https://mistral.ai/news/mistral-small-3/",
+      "section_or_quote": "Today we\u2019re introducing Mistral Small 3, a latency-optimized 24B-parameter model released under the Apache 2.0 license.",
+      "mechanisms": [
+        "open_weight_release",
+        "local_hardware_capability"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 1.0,
+      "falsifiable_12m_indicator": "Whether Mistral Small 3 weights remain downloadable under Apache 2.0 by Dec 15, 2027.",
+      "notes": null
+    },
+    {
+      "id": "apple_mac_studio_m3_ultra_2025",
+      "date": "2025-03-05",
+      "title": "Apple announces Mac Studio with M3 Ultra and up to 512GB of unified memory",
+      "tier": "technical_release",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "Apple"
+      ],
+      "source_url": "https://www.apple.com/newsroom/2025/03/apple-unveils-new-mac-studio-the-most-powerful-mac-ever/",
+      "section_or_quote": "capable of running large language models (LLMs) with over 600 billion parameters entirely in memory, thanks to its advanced GPU and up to 512GB of unified memory with M3 Ultra",
+      "mechanisms": [
+        "local_hardware_capability"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.95,
+      "falsifiable_12m_indicator": "Whether Apple still lists a Mac Studio with M3 Ultra and a unified-memory configuration up to 512GB by Dec 15, 2027.",
+      "notes": null
+    },
+    {
+      "id": "gemma3_open_models_2025",
+      "date": "2025-03-12",
+      "title": "Google DeepMind introduces Gemma 3 open models designed to run on devices",
+      "tier": "technical_release",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "Google DeepMind"
+      ],
+      "source_url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-3/",
+      "section_or_quote": "Gemma 3 is a collection of lightweight, state-of-the-art open models designed to run on devices.",
+      "mechanisms": [
+        "open_weight_release",
+        "local_hardware_capability"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.05,
+      "delivery_reliability": 1.0,
+      "falsifiable_12m_indicator": "Whether Gemma 3 model weights remain publicly downloadable for local inference by Dec 15, 2027.",
+      "notes": null
+    },
+    {
+      "id": "cn_cac_ai_generated_content_labeling_2025",
+      "date": "2025-03-14",
+      "title": "China's cyberspace administration issues rules requiring labels on AI-generated content",
+      "tier": "enacted_law",
+      "jurisdiction": "CN",
+      "actors": [
+        "Cyberspace Administration of China",
+        "Ministry of Industry and Information Technology",
+        "Ministry of Public Security",
+        "National Radio and Television Administration"
+      ],
+      "source_url": "https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm",
+      "section_or_quote": "\u56fd\u5bb6\u4e92\u8054\u7f51\u4fe1\u606f\u529e\u516c\u5ba4\u3001\u5de5\u4e1a\u548c\u4fe1\u606f\u5316\u90e8\u3001\u516c\u5b89\u90e8\u3001\u56fd\u5bb6\u5e7f\u64ad\u7535\u89c6\u603b\u5c40\u5236\u5b9a\u4e86\u300a\u4eba\u5de5\u667a\u80fd\u751f\u6210\u5408\u6210\u5185\u5bb9\u6807\u8bc6\u529e\u6cd5\u300b\uff0c\u73b0\u5370\u53d1\u7ed9\u4f60\u4eec\uff0c\u8bf7\u8ba4\u771f\u9075\u7167\u6267\u884c\u3002",
+      "mechanisms": [
+        "safety_eval_transparency"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.45,
+      "delivery_reliability": 0.85,
+      "falsifiable_12m_indicator": "Whether CAC or a provincial cyberspace administration has published an enforcement notice for missing AI-generated-content labels by Dec 15, 2027.",
+      "notes": null
+    },
+    {
+      "id": "meta_llama4_scout_maverick_open_weights",
+      "date": "2025-04-05",
+      "title": "Meta releases Llama 4 Scout and Maverick as open-weight multimodal models",
+      "tier": "technical_release",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "Meta"
+      ],
+      "source_url": "https://ai.meta.com/blog/llama-4-multimodal-intelligence/",
+      "section_or_quote": "We\u2019re introducing Llama 4 Scout and Llama 4 Maverick, the first open-weight natively multimodal models",
+      "mechanisms": [
+        "open_weight_release",
+        "local_hardware_capability"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.05,
+      "delivery_reliability": 1.0,
+      "falsifiable_12m_indicator": "Whether Llama 4 Scout and Llama 4 Maverick weights remain publicly downloadable on Hugging Face by Dec 15, 2027.",
+      "notes": null
+    },
+    {
+      "id": "qwen3_open_weights_2025",
+      "date": "2025-04-29",
+      "title": "Qwen team releases Qwen3 open weights, including dense models under Apache 2.0",
+      "tier": "technical_release",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "Qwen Team"
+      ],
+      "source_url": "https://qwenlm.github.io/blog/qwen3/",
+      "section_or_quote": "six dense models are also open-weighted, including Qwen3-32B, Qwen3-14B, Qwen3-8B, Qwen3-4B, Qwen3-1.7B, and Qwen3-0.6B, under Apache 2.0 license.",
+      "mechanisms": [
+        "open_weight_release",
+        "local_hardware_capability"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 1.0,
+      "falsifiable_12m_indicator": "Whether Qwen3-32B or Qwen3-235B-A22B weights remain publicly downloadable by Dec 15, 2027.",
+      "notes": null
+    },
+    {
+      "id": "us_eo_14302_nuclear_industrial_base",
+      "date": "2025-05-23",
+      "title": "Executive Order 14302 directs expansion of the US nuclear industrial base, including reactor licensing",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "The White House",
+        "U.S. Department of Energy"
+      ],
+      "source_url": "https://www.whitehouse.gov/presidential-actions/2025/05/reinvigorating-the-nuclear-industrial-base/",
+      "section_or_quote": "It is the policy of the United States to\u00a0expedite and promote to the fullest possible extent the production and operation of nuclear energy",
+      "mechanisms": [
+        "energy_permitting_expansion"
+      ],
+      "horizon_years": 3.0,
+      "gating_index": 0.1,
+      "delivery_reliability": 0.55,
+      "falsifiable_12m_indicator": "Whether DOE has published a progress figure toward the order's targets of 5 gigawatts of nuclear uprates and 10 new large reactors under construction by 2030, by Dec 15, 2027.",
+      "notes": null
+    },
+    {
+      "id": "tx_sb2420_app_store_age_verification",
+      "date": "2025-05-27",
+      "title": "Texas SB 2420, the App Store Accountability Act, requires app stores to verify a user's age category",
+      "tier": "enacted_law",
+      "jurisdiction": "US-TX",
+      "actors": [
+        "Texas Legislature",
+        "Governor Greg Abbott"
+      ],
+      "source_url": "https://capitol.texas.gov/tlodocs/89R/billtext/html/SB02420F.HTM",
+      "section_or_quote": "reasonable method of verification to verify the individual's age",
+      "mechanisms": [
+        "mandatory_id_kyc"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.7,
+      "delivery_reliability": 0.9,
+      "falsifiable_12m_indicator": "Whether the Texas attorney general has brought an enforcement action under the App Store Accountability Act by Dec 15, 2027.",
+      "notes": null
+    },
+    {
       "id": "tx_hb149_responsible_ai_governance_act",
       "date": "2025-06-22",
       "title": "Texas HB 149, the Texas Responsible Artificial Intelligence Governance Act, is signed",
@@ -335,6 +544,47 @@
       "notes": null
     },
     {
+      "id": "eu_gpai_code_of_practice_2025",
+      "date": "2025-07-10",
+      "title": "European Commission receives the General-Purpose AI Code of Practice ahead of AI Office enforcement",
+      "tier": "executive_action",
+      "jurisdiction": "EU",
+      "actors": [
+        "European Commission",
+        "EU AI Office"
+      ],
+      "source_url": "https://digital-strategy.ec.europa.eu/en/news/general-purpose-ai-code-practice-now-available",
+      "section_or_quote": "The rules become enforceable by the AI Office of the Commission one year later as regards new models and two years later as regards existing models.",
+      "mechanisms": [
+        "safety_eval_transparency"
+      ],
+      "horizon_years": 0.63,
+      "gating_index": 0.35,
+      "delivery_reliability": 0.7,
+      "falsifiable_12m_indicator": "Whether the AI Office has published a GPAI compliance or enforcement action, and whether the Commission's public Code signatory list has changed, by Dec 15, 2027.",
+      "notes": null
+    },
+    {
+      "id": "eu_age_verification_blueprint_2025",
+      "date": "2025-07-14",
+      "title": "European Commission releases a white-label age-verification blueprint interoperable with digital identity wallets",
+      "tier": "executive_action",
+      "jurisdiction": "EU",
+      "actors": [
+        "European Commission"
+      ],
+      "source_url": "https://digital-strategy.ec.europa.eu/en/news/commission-makes-available-age-verification-blueprint",
+      "section_or_quote": "On 14 July 2025, the Commission released the first version of an EU white-label age-verification blueprint, as a basis for a user-friendly and privacy-preserving age verification method across Member States.",
+      "mechanisms": [
+        "mandatory_id_kyc"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.55,
+      "delivery_reliability": 0.65,
+      "falsifiable_12m_indicator": "Whether at least one EU Member State has published a national age-verification app or wallet integration based on the Commission blueprint by Dec 15, 2027.",
+      "notes": null
+    },
+    {
       "id": "us_eo_14318_data_center_permitting",
       "date": "2025-07-23",
       "title": "Executive Order 14318 accelerates federal permitting of data center infrastructure",
@@ -353,6 +603,87 @@
       "gating_index": 0.2,
       "delivery_reliability": 0.7,
       "falsifiable_12m_indicator": "Number of data center projects designated as Qualifying Projects and receiving expedited federal permitting or federal land access by Dec 15, 2027.",
+      "notes": null
+    },
+    {
+      "id": "doe_ai_datacenter_federal_site_selection_2025",
+      "date": "2025-07-24",
+      "title": "DOE selects four federal sites for AI data center and energy projects",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "U.S. Department of Energy"
+      ],
+      "source_url": "https://www.energy.gov/articles/doe-announces-site-selection-ai-data-center-and-energy-infrastructure-development-federal",
+      "section_or_quote": "DOE has selected four sites\u2014Idaho National Laboratory,\u00a0Oak Ridge Reservation,\u00a0Paducah Gaseous Diffusion Plant\u00a0and\u00a0Savannah River Site",
+      "mechanisms": [
+        "energy_permitting_expansion"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.15,
+      "delivery_reliability": 0.65,
+      "falsifiable_12m_indicator": "Whether DOE has announced a selected private partner or a long-term lease for an AI data center at any of the four sites named on July 24, 2025, by Dec 15, 2027.",
+      "notes": null
+    },
+    {
+      "id": "au_social_media_minimum_age_commencement_2025",
+      "date": "2025-07-29",
+      "title": "Australia specifies 10 December 2025 as the day the social media minimum age takes effect",
+      "tier": "enacted_law",
+      "jurisdiction": "AU",
+      "actors": [
+        "Minister for Communications Anika Wells",
+        "Australian Government"
+      ],
+      "source_url": "https://www.legislation.gov.au/F2025N00628/asmade/2025-07-30/text/original/pdf",
+      "section_or_quote": "specify 10 December 2025 as the day section 63D of that Act takes effect.",
+      "mechanisms": [
+        "mandatory_id_kyc"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.8,
+      "delivery_reliability": 0.9,
+      "falsifiable_12m_indicator": "Whether the eSafety Commissioner has published a compliance or enforcement outcome for the social media minimum-age obligation that took effect on 10 December 2025, by Dec 15, 2027.",
+      "notes": null
+    },
+    {
+      "id": "eu_guidelines_prohibited_remote_biometric_id_2025",
+      "date": "2025-07-29",
+      "title": "Commission guidelines restate the AI Act ban on real-time remote biometric identification",
+      "tier": "executive_action",
+      "jurisdiction": "EU",
+      "actors": [
+        "European Commission"
+      ],
+      "source_url": "https://ai-act-service-desk.ec.europa.eu/sites/default/files/2026-01/guide-prohibited_en.pdf",
+      "section_or_quote": "the use of \u2018real-time\u2019 remote biometric identification systems in publicly accessible\n       spaces for the purpose of law enforcement",
+      "mechanisms": [
+        "anti_surveillance_sovereignty"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.25,
+      "delivery_reliability": 0.8,
+      "falsifiable_12m_indicator": "Whether the Commission has published an annual report on Member State use of real-time remote biometric identification by Dec 15, 2027.",
+      "notes": null
+    },
+    {
+      "id": "eu_impl_reg_2025_1569_digital_identity_wallet",
+      "date": "2025-07-29",
+      "title": "Commission Implementing Regulation (EU) 2025/1569 sets wallet rules for electronic attestations of attributes",
+      "tier": "enacted_law",
+      "jurisdiction": "EU",
+      "actors": [
+        "European Commission"
+      ],
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R1569",
+      "section_or_quote": "Electronic attestations of attributes are crucial components for the establishment of a secure and interoperable European Digital Identity Wallet ecosystem (\u2018wallet ecosystem\u2019).",
+      "mechanisms": [
+        "mandatory_id_kyc"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.5,
+      "delivery_reliability": 0.85,
+      "falsifiable_12m_indicator": "Whether the Commission has published the provider list and attribute catalogue described in Regulation (EU) 2025/1569 by Dec 15, 2027.",
       "notes": null
     },
     {
@@ -400,6 +731,26 @@
       "notes": null
     },
     {
+      "id": "nvidia_dgx_spark_shipping_2025",
+      "date": "2025-10-13",
+      "title": "NVIDIA starts shipping DGX Spark, a desktop system with 128GB of unified memory",
+      "tier": "technical_release",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "NVIDIA"
+      ],
+      "source_url": "https://nvidianews.nvidia.com/news/nvidia-dgx-spark-arrives-for-worlds-ai-developers",
+      "section_or_quote": "DGX Spark delivers a petaflop of AI performance and 128GB of unified memory in a compact desktop form factor, giving developers the power to run inference on AI models with up to 200 billion parameters",
+      "mechanisms": [
+        "local_hardware_capability"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.95,
+      "falsifiable_12m_indicator": "Whether DGX Spark remains offered for sale and is cited in a published local-inference result for a model of at least 70 billion parameters by Dec 15, 2027.",
+      "notes": null
+    },
+    {
       "id": "us_eo_14365_national_ai_policy_framework",
       "date": "2025-12-11",
       "title": "Executive Order 14365 seeks a national AI policy framework and challenges conflicting state AI laws",
@@ -420,6 +771,27 @@
       "gating_index": 0.2,
       "delivery_reliability": 0.6,
       "falsifiable_12m_indicator": "Count of DOJ AI Litigation Task Force suits filed against state AI laws, and whether BEAD non-deployment funds were withheld from any state over its AI laws, by Dec 15, 2027.",
+      "notes": null
+    },
+    {
+      "id": "ferc_pjm_colocation_order_el25_49",
+      "date": "2025-12-18",
+      "title": "FERC finds PJM's tariff unjust and unreasonable for co-located load and directs tariff revisions",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "Federal Energy Regulatory Commission",
+        "PJM Interconnection"
+      ],
+      "source_url": "https://www.ferc.gov/sites/default/files/2025-12/E-1%20EL25-49-000.pdf",
+      "section_or_quote": "we find that PJM\u2019s Tariff is unjust and unreasonable because\nit does not contain provisions addressing with sufficient clarity or consistency the rates,\nterms, and conditions of service that apply to generators serving Co-Located Load",
+      "mechanisms": [
+        "energy_permitting_expansion"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.15,
+      "delivery_reliability": 0.75,
+      "falsifiable_12m_indicator": "Whether PJM has filed, and FERC has acted on, the co-located-load tariff revisions directed by the December 18, 2025 order in Docket EL25-49, by Dec 15, 2027.",
       "notes": null
     },
     {
@@ -1917,16 +2289,16 @@
     }
   ],
   "reference_balanced_final": {
-    "p_orwell": 0.3236863303575508,
-    "p_doom": 0.038860067862655175,
-    "p_abundance": 0.5421656643584994,
-    "p_stasis": 0.09528793742129452,
-    "ternary_o": 0.3577782852092698,
-    "ternary_d": 0.042952967546262315,
-    "ternary_a": 0.5992687472444679,
-    "cumulative_w_o": 0.9574328689471078,
-    "cumulative_w_d": -0.4416820150824945,
-    "cumulative_w_a": 1.2474112350829942,
+    "p_orwell": 0.0049971974313551,
+    "p_doom": 0.0025566403911572904,
+    "p_abundance": 0.9885377605942197,
+    "p_stasis": 0.003908401583267877,
+    "ternary_o": 0.005016805120430738,
+    "ternary_d": 0.0025666719759719083,
+    "ternary_a": 0.9924165229035974,
+    "cumulative_w_o": -0.1881740696157284,
+    "cumulative_w_d": -0.326745868213146,
+    "cumulative_w_a": 4.250980750750823,
     "dominant_pole": "Abundance"
   }
 }

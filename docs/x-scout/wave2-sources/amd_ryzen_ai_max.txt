@@ -1,0 +1,507 @@
+ CES 2025: Expanded Consumer and Commercial AI PC Portfolio - AMD Newsroom
+
+Newsroom
+
+  News Types
+  News   News Blogs   Press Kits   AMD Blogs
+↗
+
+  Categories
+   External Link   Artificial Intelligence   Corporate   Data Center   Embedded   Gaming & Graphics   PCs & Workstations   Software   Advanced Technologies   Thought Leadership Blogs
+All News
+
+Media Center
+
+   Search the newsroom  CtrlK
+
+  Type
+   Category
+
+   Esc to close
+
+Search all of AMD.com
+↗
+
+  News Types
+  News
+  News Blogs
+  Press Kits
+  AMD Blogs
+  Categories
+   External Link
+   Artificial Intelligence
+   Corporate
+   Data Center
+   Embedded
+   Gaming & Graphics
+   PCs & Workstations
+   Software
+   Advanced Technologies
+   Thought Leadership Blogs
+
+All News
+
+Media Center
+
+  Share                           PCs & Workstations    Artificial Intelligence
+ CES 2025: AMD Announces Expanded Consumer and Commercial AI PC Portfolio
+New processors further AMD leadership in the AI PC market and offer mobile users the most innovative PCs processors.
+  Published  January 6, 2025
+   AN
+
+AMD Newsroom
+
+       ↓ Download
+
+Terms
+
+Download image
+×
+
+Please read through and acknowledge the Terms & Conditions before downloading.
+
+By downloading and incorporating the AMD Trademarks or AMD Logos and/or images provided herein (collectively, the
+    “AMD Mark(s)”), you are accepting the Terms and Conditions and committing you and your company to the
+    Terms and Conditions. Once the Terms and Conditions are accepted, AMD uses
+Cookies to enable the user to bypass this screen when downloading AMD brand assets in the future.
+
+The AMD Marks are owned exclusively by Advanced Micro Devices, Inc. ("AMD"), protected under relevant
+    trademark and copyright laws around the world, and are provided on an “as is” basis without warranty of
+    any kind, express or implied, for use subject to the terms of this license (“License”). AMD hereby
+    grants you ("Licensee" or “You” or “Your”) limited permission to use the AMD
+    Mark(s) solely in connection with the advertising, marketing, promotion, and sale of Licensee products that include
+    an AMD CPU, GPU, APU, or FPGA (each an “AMD Processor”) and in accordance with the AMD Corporate and
+    Product Branding Guidelines, which may be modified by AMD from time to time. You agree to ensure that You are in
+    possession of the latest, updated version.
+
+This grant does not extend to use of AMD Mark(s) on Licensee product packaging or use of AMD Mark(s) on any goods
+    that do not contain an AMD Processor. AMD shall remain the exclusive owner of all rights in the AMD Mark(s), and
+    this License does not grant any other rights with respect to AMD’s Mark(s) trademarks or copyright. You agree
+    that You will not, nor will you help others, contest, attack, or dispute AMD’s rights in the AMD Mark(s). The
+    AMD Mark(s) must be used only in a positive manner and shall not be used in any way that may, in AMD’s sole
+    judgement, disparage AMD’s reputation.
+
+You agree not to use the AMD Mark(s) in a manner to suggest AMD’s endorsement or sponsorship of your goods or
+    services, or in any way that may create confusion as to the source of the goods, and Licensee’s company name,
+    logo or product name shall appear on any products or related materials where an AMD Mark(s) is used. This license
+    may be terminated by AMD at any time, and failure to comply with these terms will result in automatic termination of
+    this License.
+
+Sometimes AMD acquires the right(s) to certain image(s) and includes such image(s) within AMD system(s)
+    (“Licensed Images”). You agree to refrain from using Licensed Images for any reason outside of those
+    directly related to your reason for accessing AMD system(s) contemplated under these Terms and Conditions.
+    Additionally, you agree to comply with all limitation(s) on Licensed Images that are communicated to you by AMD,
+    including but not limited to limitation(s) conveyed to you via notes in a file containing the Licensed Images.
+
+If You encounter any non-public information related to AMD (“Confidential Information”) while accessing
+    AMD system(s), You agree to (a) reasonably protect and not disclose any Confidential Information to any third
+    party(ies) without AMD’s written permission; and (b) refrain from using Confidential Information in ways not
+    relating to your access of AMD system(s).
+
+If it is determined by AMD – in its sole opinion - that You have violated these Terms and Conditions or have
+    otherwise misused Confidential Information, Your access to AMD system(s) may be revoked immediately and without
+    notice.
+
+If you have any questions regarding the terms and conditions of this Agreement, please contact the AMD Law
+    Department at
+amd.trademarks@amd.com.
+
+I have read and agree to the
+AMD Media Library Terms & Conditions. You must accept these terms before downloading assets.
+
+  Cancel
+Download
+
+  ↓ Download
+×
+
+← Prev
+
+Next →
+
+AI Roundup
+ Editorial summary, highlights, and FAQ  Expand Collapse
+›
+
+  Key Highlights  Summary  FAQ
+
+›
+ What did AMD announce at CES 2025?
+AMD announced new Ryzen AI Max, Ryzen AI 300 and Ryzen 200 Series processors, along with Ryzen PRO versions for commercial AI PCs.
+›
+ AMD announced new Ryzen AI Max, Ryzen AI 300 and Ryzen 200 Series processors, along with Ryzen PRO versions for commercial AI PCs.
+Ryzen AI Max processors target gamers, creators and everyday users who need workstation-level performance in thin and light laptops.
+›
+ What do Ryzen PRO processors add for business customers?
+Ryzen PRO processors add AMD PRO Technologies, including enterprise-grade security and manageability features for commercial PCs.
+›
+ What improvements do the new Ryzen AI 300 processors provide?
+They expand the Ryzen AI 300 lineup with Ryzen AI 7 and AI 5 models, offering up to eight Zen 5 CPU cores, RDNA 3.5 graphics and up to 50 NPU TOPS.
+›
+ Which companies are introducing systems powered by the new AMD processors?
+AMD highlighted collaborations with Dell, ASUS, HP, Lenovo and MSI, alongside support from Microsoft and software partners.
+
+AMD expanded its AI PC portfolio with Ryzen AI Max, Ryzen AI 300 and Ryzen 200 Series processors, plus corresponding PRO models for commercial systems.
+Ryzen AI Max processors deliver workstation-class performance in thin and light laptops with up to 16 Zen 5 CPU cores, 40 RDNA 3.5 graphics compute units and 50 TOPS of AI performance.
+Ryzen AI Max PRO processors combine high-performance AI computing with AMD PRO Technologies for enterprise security, manageability and professional workstation workloads.
+AMD expanded the Ryzen AI 300 family with Ryzen AI 7 and AI 5 models, extending premium AI PC capabilities across more notebook segments.
+AMD PRO Technologies add enterprise-grade security, fleet management and cloud-based recovery features for business customers.
+
+AMD unveils an expanded AI PC processor portfolio at CES 2025, introducing Ryzen AI Max, Ryzen AI 300 and Ryzen 200 Series processors, along with new Ryzen PRO models that target both consumer and commercial markets. The new lineup emphasizes stronger AI performance, enterprise security and broad OEM support.
+
+News Highlights:
+
+AMD Ryzen™ AI Max, AMD Ryzen™ AI 300 Series and AMD Ryzen™ 200 Series processors bring incredible performance for next-gen AI PCs.
+
+AMD Ryzen™ AI Max PRO, AMD Ryzen™ AI 300 PRO and AMD Ryzen™ 200 PRO Series processors bring cutting-edge performance to business PCs.
+LAS VEGAS, Jan. 6, 2025 (GLOBE NEWSWIRE) -- AMD (NASDAQ: AMD) unveiled new processors today, ahead of CES 2025, furthering its leadership in the AI PC market and offering mobile users the most innovative PCs processors. AMD announced the new Ryzen™ AI Max Series processors, exceeding the demands for high-performance computing in premium thin and light notebooks; new Ryzen™ AI 300 Series “Zen-5”-based processors, rounding out the stack with additional models; and to continue the legacy of AMD “Zen 4” architecture, AMD also announced Ryzen™ 200 Series processors for everyday productivity.
+AMD also expanded its commercial AI PC lineup integrating AMD PRO Technologies into the Ryzen AI Max, Ryzen AI 300 and Ryzen AI 200 Series processors. Ryzen PRO Series processors feature enterprise-grade security and manageability tools designed to help secure the modern enterprise and streamline IT operations.
+“As consumers and professionals increasingly recognize the productivity benefits of AI PCs, AMD is further increasing its performance leadership in the market,” said Jack Huynh, senior vice president and general manager, Computing and Graphics Group, AMD. “With the next generation of AI-enabled processors, we are proliferating AI to devices everywhere, and bringing the power of a workstation to thin and light laptops.”
+AMD Ryzen AI Max and Ryzen AI Max PRO Series Processors
+The new Ryzen AI Max Series processors revolutionize what’s possible for next-gen AI PCs, offering incredible power and performance for gamers, creators and everyday users. With workstation-level performance, the Ryzen AI Max processors offer up to 16 “Zen 5” CPU cores, up to 40 AMD RDNA™ 3.5 graphics compute units, and an AMD XDNA™ 2 Neural Processing Unit (NPU) with up to 50 TOPS of AI processing ability1 – all in ultra-portable form factors for optimum mobility.
+Featuring up to 128GB of unified memory with up to 96GB available for graphics, systems powered by Ryzen AI Max for seamless and reliable multitasking, with the ability to support incredibly large AI models. With the addition of an NPU with up to 50 TOPS, Ryzen AI Max Series processors are the ultimate powerhouse for next-gen AI PCs and accelerating demanding AI-enabled workstation and creator software.
+Built to redefine thin and light workstations, the new Ryzen AI Max PRO Series processors enable users to work with large engineering and architectural models and to tackle complex, AI-accelerated workloads. Equipped with AMD PRO Technologies, workstations powered by Ryzen AI Max PRO Series processors set a new standard for business-class mobile workstations.
+Systems powered by Ryzen AI Max and Ryzen AI Max PRO Series Processors are expected to be available starting in Q1 2025.
+
+Model
+Cores /
+Threads
+Boost2 / Base
+Frequency
+Total
+Cache
+Graphics Model
+AMD
+cTDP
+NPU
+TOPS
+Graphics
+Cores
+
+AMD Ryzen™ AI Max+ 395
+16C/32T
+Up to 5.1 /3.0 GHz
+80MB
+AMD Radeon™ 8060S Graphics
+45-120W
+50
+40
+
+AMD Ryzen™ AI Max 390
+12C/24T
+Up to 5.0 / 3.2 GHz
+76MB
+AMD Radeon™ 8050S Graphics
+45-120W
+50
+32
+
+AMD Ryzen™ AI Max 385
+8C/16T
+Up to 5.0 / 3.6 GHz
+40MB
+AMD Radeon™ 8050S Graphics
+45-120W
+50
+32
+
+AMD Ryzen™ AI Max+ PRO 395
+16C/32T
+Up to 5.1 / 3.0 GHz
+80MB
+AMD Radeon™ 8060S Graphics
+45-120W
+50
+40
+
+AMD Ryzen™ AI Max PRO 390
+12C/24T
+Up to 5.0 / 3.2 GHz
+76MB
+AMD Radeon™ 8050S Graphics
+45-120W
+50
+32
+
+AMD Ryzen™ AI Max PRO 385
+8C/16T
+Up to 5.0 / 3.6 GHz
+40MB
+AMD Radeon™ 8050S Graphics
+45-120W
+50
+32
+
+AMD Ryzen™ AI Max PRO 380
+6C/12T
+Up to 4.9 / 3.6 GHz
+22MB
+AMD Radeon™ 8040S Graphics
+45-120W
+50
+16
+AMD Ryzen AI 300 and Ryzen AI 300 PRO Series Processors
+AMD is introducing new Ryzen AI 300 Series processors, to join the Ryzen AI 300 Series family and enable premium AI experiences across notebooks. In addition to the previously announced Ryzen 9 models, the new Ryzen AI 7 and Ryzen AI 5 processor models are bringing the same trusted performance and AI capabilities to everyone.
+The new Ryzen AI 300 Series processors, feature up to 8 “Zen 5” CPU cores and the latest RDNA 3.5 graphics architecture. With an industry-leading NPU3 powered by AMD XDNA 2 technology, Ryzen AI 300 Series processors provide up to five times better performance than the first generation NPU, for more AI power4.
+For everyday business productivity, the new Ryzen AI 7 PRO 350 and Ryzen AI 5 PRO 340 processors are designed to support the next generation of Microsoft Copilot+ experiences. With a leading peak 50+ NPU TOPS of AI performance, commercial systems powered by Ryzen AI 300 PRO Series processors offer enterprises systems with the compute power to support the shift to an AI-enabled workforce. With AMD PRO Technologies, Ryzen AI 300 PRO Series processors deliver exceptional security and manageability features for business professionals on the go.
+Systems powered by the new Ryzen AI 300 processors are expected to be available starting in Q1 2025.
+
+Model
+Cores /
+Threads
+Boost5 / Base
+Frequency
+Total
+Cache
+Graphics Model
+AMD
+cTDP
+NPU
+TOPS
+
+AMD Ryzen™ AI 7 350
+8C/16T
+Up to 5.0 / 2.0 GHz
+24 MB
+AMD Radeon™ 860M Graphics
+15-54W
+50
+
+AMD Ryzen™ AI 5 340
+6C/12T
+Up to 4.8 / 2.0 GHz
+22 MB
+AMD Radeon™ 840M Graphics
+15-54W
+50
+
+AMD Ryzen™ AI 7 PRO 350
+8C/16T
+Up to 5.0 / 2.0 GHz
+24 MB
+AMD Radeon™ 860M Graphics
+15-54W
+50
+
+AMD Ryzen™ AI 5 PRO 340
+6C/12T
+Up to 4.8 / 2.0 GHz
+22 MB
+AMD Radeon™ 840M Graphics
+15-54W
+50
+AMD Ryzen 200 and Ryzen 200 PRO Series Processors
+With the AMD Ryzen 200 Series processors, AMD is bringing the power and capability of “Zen 4” into the FP8 platform infrastructure bringing AI capabilities further down the stack. Ryzen 200 PRO Series mobile processors are designed to offer highly efficient and exceptional performance for everyday professionals. With up to eight CPU cores and 16 threads, AMD RDNA 3 graphics and up to 16 NPU TOPS, the Ryzen 200 Series processors offer incredible AI processing capabilities for essential applications, and sustained performance and battery life for uninterrupted use.
+Systems powered by Ryzen 200 and Ryzen 200 PRO Series processors are expected to be available starting in Q2 2025.
+
+Model
+Cores /
+Threads
+Boost6 / Base
+Frequency
+Total
+Cache
+Graphics Model
+AMD
+cTDP
+NPU
+TOPS
+
+AMD Ryzen™ 9 270
+8C/16T
+Up to 5.2 / 4.0 GHz
+24MB
+AMD Radeon™ 780M Graphics
+35-54W
+16
+
+AMD Ryzen™ 7 260
+8C/16T
+Up to 5.1 / 3.8 GHz
+24MB
+AMD Radeon™ 780M Graphics
+35-54W
+16
+
+AMD Ryzen™ 7 250
+8C/16T
+Up to 5.1 / 3.3 GHz
+24MB
+AMD Radeon™ 780M Graphics
+15-30W
+16
+
+AMD Ryzen™ 5 240
+6C/12T
+Up to 5.0 / 4.3 GHz
+22MB
+AMD Radeon™ 760M Graphics
+35-54W
+16
+
+AMD Ryzen™ 5 230
+6C/12T
+Up to 4.9 / 3.5 GHz
+22MB
+AMD Radeon™ 760M Graphics
+15-30W
+16
+
+AMD Ryzen™ 5 220
+6C/12T
+Up to 4.9 / 3.2 GHz
+22MB
+AMD Radeon™ 740M Graphics
+15-30W
+N/A
+
+AMD Ryzen™ 3 210
+4C/8T
+Up to 4.7 / 3.0 GHz
+12MB
+AMD Radeon™ 740M Graphics
+15-30W
+N/A
+
+AMD Ryzen™ 7 PRO 250
+8C/16T
+Up to 5.1 / 3.3 GHz
+24 MB
+
+AMD Radeon™ 780M graphics
+15-30W
+16
+
+AMD Ryzen™ 5 PRO 230
+6C/12T
+Up to 4.9 / 3.5 GHz
+22 MB
+
+AMD Radeon™ 760M graphics
+15-30W
+16
+
+AMD Ryzen™ 5 PRO 220
+6C/12T
+Up to 4.9 / 3.2 GHz
+22 MB
+AMD Radeon™ 740M graphics
+15-30W
+N/A
+
+AMD Ryzen™ 3 PRO 210
+4C/8T
+Up to 4.7 / 3 GHz
+12 MB
+
+AMD Radeon™ 740M graphics
+15-30W
+N/A
+
+AMD PRO Technologies
+AMD PRO Technologies provide users with enterprise-grade manageability and multi-layer security features, helping IT decision makers manage enterprise PC fleets at scale. With the recent addition of cloud-based recovery, supply chain security and additional detection and recovery processes, AMD PRO Technologies exceeds the requirements and gives users continuous protection against sophisticated attacks.
+OEM Partners and Customers Continue to Lead AI PC Adoption with New Ryzen-Powered Systems
+OEM partners continue to announce new AI-powered PCs and workstations featuring AMD Ryzen processors. With incredible power, performance and compatibility, these news systems exceed expectations for next-generation Copilot+ PCs. At CES this year AMD is deepening its relationships with major OEM partners, introducing a new strategic expansion with Dell, bringing new Dell Pro systems to the market powered by AMD Ryzen AI PRO processors later this year.
+"It’s been incredible to see AMD and Microsoft's longstanding partnership move into the next wave of technology, bringing AI innovation to our OEM partners,” said Pavan Davuluri, CVP Windows + Devices, Microsoft. “We’re thrilled to see the expansion of Copilot+ PCs with AMD’s new Ryzen AI products for professionals, content creators, and mainstream consumers alike.”
+“ASUS has always been on the cutting edge of technology, working to bring the highest level of performance to our customers,” said Samson Hu, co-CEO, ASUS. “Today, we are announcing new Ryzen-powered systems, bringing best-in-class processing power to enable our customers to be on the forefront of AI innovation.”
+"In collaboration with AMD, HP identified pain points in customer workflows that the new HP ZBook Ultra G1a and HP Z2 Mini G1a solve. Powered by AMD's Ryzen AI Max PRO Series processors, these workstations will be the first to offer this architecture on a workstation," said Jim Nottingham, Senior Vice President and Division President, Advanced Compute and Solutions, HP Inc. "By redefining the boundaries of what is possible on highly mobile or mini desk-side workstations, together we’re bringing customers the ability to tackle complex professional ISV and data science workflows simultaneously, while seamlessly integrating high-performance computing with the functionality of an AI PC."
+“At Lenovo, we believe meaningful innovation stems from strong partnerships. Our collaboration with AMD is a testament to this, as we work together to shape the future of computing with advanced, AI-driven solutions,” said Luca Rossi, President of Lenovo Intelligent Devices Group. “By leveraging AMD’s latest generation of cutting-edge platforms, we’re laying the groundwork for exciting new products designed to enhance personalization, boost productivity, and provide robust security. Stay tuned as we continue to empower users—whether creative professionals, businesses, or gamers—with groundbreaking solutions that push the boundaries of performance, collaboration, and innovation.”
+“At MSI we are proud to build products that help gamers, creators and professionals' level up their computing experiences,” said Eric Kuo, the Executive Vice President & NB BU GM of MSI. “Powered by new Ryzen AI 300 Series processors, the new Stealth A16 AI+ and A18 AI+ laptops bring a new level of performance for our customers.”
+Customers around the globe are on the forefront of AI PC adoption, enabling their workforce to seamlessly innovate faster at all stages of their business.
+"Altair® Inspire™ accelerates simulation-driven design, making fluid simulation accessible to all users. Running fluid simulation code on GPU boosts performance and scalability, enabling users to innovate faster and more efficiently,” said, Sam Mahalingam, CTO, Altair. “By leveraging the capabilities of the ROCm/HIP stack the Altair team was able to rapidly expand GPU support to AMD Radeon, including the Ryzen AI Max PRO."
+"KeyShot is thrilled to extend support for KeyShot Studio's high-speed GPU rendering to include AMD Radeon,” said Henrik Wann Jensen, Chief Scientist, KeyShot. “The seamless enablement provided by ROCm/HIP tools was remarkable, and we are particularly excited about the substantial frame buffer available on the Ryzen AI Max PRO, which significantly enhances our rendering capabilities." 
+Supporting Resources
+
+Visit the AMD CES 2025 page for more information
+
+Learn more about Ryzen mobile processors
+
+Learn more about Ryzen mobile workstation processors
+
+Learn more about Ryzen PRO mobile processors
+
+Learn more about AMD PRO Technologies
+
+Learn more about Ryzen AI
+
+Learn more about Ryzen AI Software
+
+Become a fan of AMD on Facebook
+
+Follow AMD on X
+
+Cautionary Statement
+This press release contains forward-looking statements concerning Advanced Micro Devices, Inc. (AMD) such as the features, functionality, performance, availability, timing and expected benefits of AMD products, including Ryzen™ AI Max, Ryzen AI 300 Series and Ryzen 200 Series processors and Ryzen AI Max PRO, Ryzen AI 300 PRO and Ryzen 200 PRO Series processors as well as expected benefits of AMD’s OEM partnerships, which are made pursuant to the Safe Harbor provisions of the Private Securities Litigation Reform Act of 1995. Forward-looking statements are commonly identified by words such as "would," "may," "expects," "believes," "plans," "intends," "projects" and other terms with similar meaning. Investors are cautioned that the forward-looking statements in this press release are based on current beliefs, assumptions and expectations, speak only as of the date of this press release and involve risks and uncertainties that could cause actual results to differ materially from current expectations. Such statements are subject to certain known and unknown risks and uncertainties, many of which are difficult to predict and generally beyond AMD's control, that could cause actual results and other future events to differ materially from those expressed in, or implied or projected by, the forward-looking information and statements. Material factors that could cause actual results to differ materially from current expectations include, without limitation, the following: Intel Corporation’s dominance of the microprocessor market and its aggressive business practices; Nvidia’s dominance in the graphics processing unit market and its aggressive business practices; competitive markets in which AMD’s products are sold; the cyclical nature of the semiconductor industry; market conditions of the industries in which AMD products are sold; AMD's ability to introduce products on a timely basis with expected features and performance levels; loss of a significant customer; economic and market uncertainty; quarterly and seasonal sales patterns; AMD's ability to adequately protect its technology or other intellectual property; unfavorable currency exchange rate fluctuations; ability of third party manufacturers to manufacture AMD's products on a timely basis in sufficient quantities and using competitive technologies; availability of essential equipment, materials, substrates or manufacturing processes; ability to achieve expected manufacturing yields for AMD’s products; AMD's ability to generate revenue from its semi-custom SoC products; potential security vulnerabilities; potential security incidents including IT outages, data loss, data breaches and cyberattacks; uncertainties involving the ordering and shipment of AMD’s products; AMD’s reliance on third-party intellectual property to design and introduce new products; AMD's reliance on third-party companies for design, manufacture and supply of motherboards, software, memory and other computer platform components; AMD's reliance on Microsoft and other software vendors' support to design and develop software to run on AMD’s products; AMD’s reliance on third-party distributors and add-in-board partners; impact of modification or interruption of AMD’s internal business processes and information systems; compatibility of AMD’s products with some or all industry-standard software and hardware; costs related to defective products; efficiency of AMD's supply chain; AMD's ability to rely on third party supply-chain logistics functions; AMD’s ability to effectively control sales of its products on the gray market; long-term impact of climate change on AMD’s business; impact of government actions and regulations such as export regulations, tariffs and trade protection measures; AMD’s ability to realize its deferred tax assets; potential tax liabilities; current and future claims and litigation; impact of environmental laws, conflict minerals related provisions and other laws or regulations; evolving  expectations from governments, investors, customers and other stakeholders regarding corporate responsibility matters; issues related to the responsible use of AI; restrictions imposed by agreements governing AMD’s notes, the guarantees of Xilinx’s notes and the revolving credit agreement; impact of acquisitions, joint ventures and/or investments on AMD’s business and AMD’s ability to integrate acquired businesses;  AMD’s ability to complete the acquisition of ZT Systems; impact of any impairment of the combined company’s assets; political, legal and economic risks and natural disasters; future impairments of technology license purchases; AMD’s ability to attract and retain qualified personnel; and AMD’s stock price volatility. Investors are urged to review in detail the risks and uncertainties in AMD’s Securities and Exchange Commission filings, including but not limited to AMD’s most recent reports on Forms 10-K and 10-Q.
+© 2025 Advanced Micro Devices, Inc. All rights reserved. AMD, the AMD Arrow logo, Radeon, RDNA, Ryzen, XDNA and combinations thereof are trademarks of Advanced Micro Devices, Inc. Certain AMD technologies may require third-party enablement or activation. Supported features may vary by operating system. Please confirm with the system manufacturer for specific features. No technology or product can be completely secure.
+The information contained herein is for informational purposes only and is subject to change without notice. Timelines, roadmaps, and/or product release dates shown in this Press Release are plans only and subject to change.
+A photo accompanying this announcement is available at https://www.globenewswire.com/NewsRoom/AttachmentNg/f921fd29-b75b-4676-ba05-c8e491b2f396
+
+Trillions of Operations per Second (TOPS) for an AMD Ryzen processor is the maximum number of operations per second that can be executed in an optimal scenario and may not be typical. TOPS may vary based on several factors, including the specific system configuration, AI model, and software version. GD-243.
+
+Boost Clock Frequency is the maximum frequency achievable on the CPU running a bursty workload. Boost clock achievability, frequency, and sustainability will vary based on several factors, including but not limited to: thermal conditions and variation in applications and workloads. GD-150.
+
+Based on AMD product specifications and competitive products announced as of Oct 2024. AMD Ryzen™ AI PRO 300 Series processors’ NPU offers up to 55 peak TOPS. This is the most TOPS offered on any system found in enterprise today. AI PC is defined as a laptop PC with a processor that includes a neural processing unit (NPU). STXP-06.
+
+Testing as of Sept 2024 by AMD performance labs on a Lenovo ThinkPad T14s Gen 6 with an AMD Ryzen™ AI 7 PRO 360 processor @22W, Radeon™ 880M graphics, 32GB RAM, 1TB SSD, VBS=ON, Windows 11 Pro vs. a Dell Latitude 7450 with an Intel Core Ultra 7 165U processor @15W (vPro enabled), Intel Integrated Graphics, VBS=ON, 32GB RAM, 512GB NVMe SSD, Microsoft Windows 11 Professional in the application(s) (Best Performance Mode): Cinebench R24 nT. Laptop manufactures may vary configurations yielding different results. STXP-13.
+
+Boost Clock Frequency is the maximum frequency achievable on the CPU running a bursty workload. Boost clock achievability, frequency, and sustainability will vary based on several factors, including but not limited to: thermal conditions and variation in applications and workloads. GD-150.
+
+Boost Clock Frequency is the maximum frequency achievable on the CPU running a bursty workload. Boost clock achievability, frequency, and sustainability will vary based on several factors, including but not limited to: thermal conditions and variation in applications and workloads. GD-150.
+ Topics    PCs & Workstations    Artificial Intelligence
+#ryzen
+#ryzen-pro
+#2025-ces
+ Share / cite      Copy URL       Copy citation       Copy text
+
+Contacts
+
+ Stacy MacDiarmid
+ AMD Communications
+  512-658-2265   Stacy.MacDiarmid@amd.com
+
+ Press inquiries:  corporate.pressinquiry@amd.com
+ More
+NewsCES 2025: AMD Announces New Gaming Products for Ultimate Gameplay Experience
+NewsAMD Announces First Dell Commercial PCs Powered by AMD Ryzen AI PRO Processors
+ More
+NewsCES 2025: AMD Announces New Gaming Products for Ultimate Gameplay Experience
+NewsAMD Announces First Dell Commercial PCs Powered by AMD Ryzen AI PRO Processors
+
+ More from this category
+
+  PCs & Workstations   November 19, 2026
+AMD and Unsloth Bring NPU Support to 100+ Agentic AI Applications
+For the first time, users can access AMD XDNA 2 NPU acceleration through Unsloth Desktop, bringing local NPU inference to more than 100 compatible agentic AI applications and workflows.
+
+  PCs & Workstations   July 23, 2026
+AAI 2026: AMD Brings Personal AI Compute Closer to Users
+AMD Ryzen AI platforms help developers, enterprises and creators run powerful AI locally, with more secure, responsive and cost-effective client systems.
+
+  PCs & Workstations   May 31, 2026
+
+↗
+AMD Computex 2026: 10 Years of AM4, AM5 Support Through 2029 and Expanded RDNA 4 Gaming
+At Computex, AMD reinforces its commitment to high-performance gaming experiences through continued platform innovation, long-term upgradability and expanded access to enthusiast-class technology.
+
+  PCs & Workstations   May 19, 2026
+
+↗
+AMD Powers Next-Gen Agent Computers with Developer Platform, New Processors
+AMD announces AMD Ryzen AI Halo will be available for pre-orders in June 2026, and it unveil the new AMD Ryzen AI Max PRO 400 Series processors.
+
+About AMD
+
+AMD (NASDAQ: AMD) drives innovation in high-performance and AI computing to solve the world’s most important challenges. Today, AMD technology powers billions of experiences across cloud and AI infrastructure, embedded systems, AI PCs and gaming. With a broad portfolio of AI-optimized CPUs, GPUs, networking and software, AMD delivers full-stack AI solutions that provide the performance and scalability needed for a new era of intelligent computing. Learn more at www.amd.com.
+
+  Newsroom
+
+ AMD Developers Gaming
+
+ Developers Gaming
+ Terms and Conditions Privacy Trademarks
+Supply Chain Transparency Fair & Open Competition
+UK Tax Strategy Cookies Policy
+Cookie Settings
+
+©2026 Advanced Micro Devices, Inc.
+      
