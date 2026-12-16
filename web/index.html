@@ -5,235 +5,341 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TRIAD — p(Orwell) / p(doom) / p(Abundance) Attribution Engine</title>
   <meta name="description" content="Fact-first interactive attribution engine measuring how real laws, executive orders, technical releases, and verified actor signals shift p(Orwell), p(doom), and p(Abundance)." />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=6" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=7" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
-  <div class="shell">
+  <div class="app-frame" id="appShell" data-view="explorer">
+    <!-- ── STICKY COMMAND BAR (~52px) ───────────────────────────────── -->
     <header class="topbar">
-      <div class="brand">
-        <a class="brand-mark" href="./">
-          <img class="brand-logo" src="./favicon.svg?v=6" alt="" width="30" height="30" />
-          <h1>TRIAD</h1>
-        </a>
-        <nav class="nav-tabs" aria-label="Primary navigation">
-          <a class="nav-tab active" href="./" aria-current="page">Explorer</a>
-          <a class="nav-tab" href="./maths.html">The Maths</a>
-          <a class="nav-tab" href="#playersSection" id="jumpPlayersBtn">Players (<span id="topProfileCount">0</span>)</a>
-        </nav>
-        <span class="badge" id="datasetDigest">ledger: loading...</span>
-      </div>
-      <div class="topbar-links">
-        <button class="btn" id="shareViewBtn" type="button">Share View</button>
-        <button class="btn primary" id="openScoutBtn" type="button">+ Paste X Scout JSONL</button>
-        <button class="btn" id="resetAllBtn" type="button">Reset Defaults</button>
-        <a class="btn" href="https://github.com/Jonathan-N-Turner/triad" target="_blank" rel="noopener">GitHub &nearr;</a>
+      <div class="topbar-inner">
+        <div class="brand">
+          <a class="brand-mark" href="./" id="brandHomeLink">
+            <img class="brand-logo" src="./favicon.svg?v=7" alt="" width="24" height="24" />
+            <h1>TRIAD</h1>
+          </a>
+
+          <nav class="view-tabs" role="tablist" aria-label="Primary workspace">
+            <button class="view-tab active" type="button" role="tab" aria-selected="true" data-view-tab="explorer">
+              Explorer
+            </button>
+            <button class="view-tab" type="button" role="tab" aria-selected="false" data-view-tab="players" id="jumpPlayersBtn">
+              Players <span class="tab-count" id="topProfileCount">50</span>
+            </button>
+            <a class="view-tab" href="./maths.html">The Maths</a>
+          </nav>
+
+          <span class="badge hide-mobile" id="datasetDigest" title="Deterministic SHA-256 digest of active ledger bundle">sha256: loading&hellip;</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn primary" id="openScoutBtn" type="button" title="Inject X Scout JSONL records in local browser sandbox">+ Add Signal</button>
+          <button class="btn" id="shareViewBtn" type="button" title="Copy deep-link URL for current slice, lens, and selected event">Share</button>
+          <button class="btn" id="resetAllBtn" type="button" title="Restore default lens, slice, active records, and counterfactual overrides">Reset</button>
+          <a class="btn hide-mobile" href="https://github.com/Jonathan-N-Turner/triad" target="_blank" rel="noopener">GitHub &nearr;</a>
+        </div>
       </div>
     </header>
 
-    <p class="subtitle">
-      Most AI debates stall on a single axis. <strong>TRIAD</strong> scores real laws, executive orders, open-weight releases,
-      and verified public stances across three interacting futures—<strong>p(Orwell)</strong>, <strong>p(doom)</strong>,
-      and <strong>p(Abundance)</strong>—plus residual <strong>Stasis</strong>, using transparent deterministic math with zero hidden LLM judge.
-    </p>
+    <!-- ── WORKSPACE 1: LIVE EXPLORER ───────────────────────────────── -->
+    <main id="explorerWorkspace" class="view-panel active">
+      <!-- Unified Above-the-Fold Live Probability Horizon Strip (~96px) -->
+      <section class="horizon-strip" aria-label="Live simplex probability horizon and slice controls">
+        <div class="horizon-meter" role="img" aria-label="Proportional 4-pole probability distribution">
+          <div class="horizon-seg orwell" id="meterO" style="width: 25%;"></div>
+          <div class="horizon-seg doom" id="meterD" style="width: 25%;"></div>
+          <div class="horizon-seg abundance" id="meterA" style="width: 25%;"></div>
+          <div class="horizon-seg stasis" id="meterS" style="width: 25%;"></div>
+        </div>
 
-    <div class="guide-strip" aria-label="How to explore TRIAD">
-      <div class="guide-item">
-        <span class="guide-num">01</span><strong>Slice by worldview or region</strong> &mdash; Compare identical facts across 3 lenses or isolate US, EU, and Global trajectories.
-      </div>
-      <div class="guide-item">
-        <span class="guide-num">02</span><strong>Toggle any event or clause</strong> &mdash; Sort by biggest movers, test revoked/vetoed counterfactuals, or slide delay &amp; ID gating.
-      </div>
-      <div class="guide-item">
-        <span class="guide-num">03</span><strong>Audit every source &amp; equation</strong> &mdash; Every row cites primary text; open <a href="./maths.html">The Maths</a> for all 15 mechanism weights.
-      </div>
-    </div>
-
-    <div class="jur-strip" id="jurButtons" aria-label="Jurisdiction trajectory slice">
-      <span class="jur-label">Jurisdiction Slice:</span>
-      <button class="btn active" data-jur="ALL" type="button">All Global</button>
-      <button class="btn" data-jur="US-FED" type="button">US Federal</button>
-      <button class="btn" data-jur="US-STATES" type="button">US States</button>
-      <button class="btn" data-jur="EU" type="button">European Union</button>
-      <button class="btn" data-jur="INTL" type="button">UK / AU / Asia / Intl</button>
-      <button class="btn" data-jur="GLOBAL" type="button">Global Tech &amp; Science</button>
-    </div>
-
-    <section class="kpi-grid" aria-label="Current simplex probabilities">
-      <div class="kpi orwell">
-        <div class="kpi-label"><span>p(Orwell)</span><span id="deltaO">+0.0 pts</span></div>
-        <div class="kpi-value" id="valO">--%</div>
-        <div class="kpi-def">Centralized surveillance, licensing gates, &amp; behavioral control</div>
-        <div class="kpi-sub" id="cumO">Net shift: 0.000</div>
-      </div>
-      <div class="kpi doom">
-        <div class="kpi-label"><span>p(doom)</span><span id="deltaD">+0.0 pts</span></div>
-        <div class="kpi-value" id="valD">--%</div>
-        <div class="kpi-def">Catastrophic or irreversible loss of human control</div>
-        <div class="kpi-sub" id="cumD">Net shift: 0.000</div>
-      </div>
-      <div class="kpi abundance">
-        <div class="kpi-label"><span>p(Abundance)</span><span id="deltaA">+0.0 pts</span></div>
-        <div class="kpi-value" id="valA">--%</div>
-        <div class="kpi-def">Broad material &amp; cognitive surplus with sovereignty intact</div>
-        <div class="kpi-sub" id="cumA">Net shift: 0.000</div>
-      </div>
-      <div class="kpi stasis">
-        <div class="kpi-label"><span>p(Stasis)</span><span id="dominantBadge">Balanced</span></div>
-        <div class="kpi-value" id="valS">--%</div>
-        <div class="kpi-def">Residual muddling-through or offsetting policy friction</div>
-        <div class="kpi-sub" id="activeCount">0 active records</div>
-      </div>
-    </section>
-
-    <div class="main-grid">
-      <div>
-        <section class="card">
-          <h2 class="card-title">
-            <span>Direction of Travel (O / D / A Simplex)</span>
-            <span class="badge" id="lensLabel">Lens: Balanced</span>
-          </h2>
-          <div class="simplex-wrap">
-            <svg id="simplexSvg" class="simplex-svg" viewBox="0 0 460 390" role="img" aria-label="Ternary simplex plot"></svg>
-          </div>
-          <div class="chart-legend" style="margin-top: 2px;">
-            <span class="legend-item"><span class="legend-dot" style="background:#090c12; border:2px solid #94a3b8;"></span>Starting Prior</span>
-            <span class="legend-item"><span class="legend-dot" style="background:#cbd5e1;"></span>Event Milestone (click to inspect)</span>
-            <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Current State</span>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2 class="card-title">
-            <span>Calendar Probability Trajectory</span>
-            <span class="badge">Hover or Click Any Point</span>
-          </h2>
-          <svg id="timelineSvg" class="timeline-svg" viewBox="0 0 600 190" role="img" aria-label="Calendar timeline trajectory"></svg>
-          <div class="timeline-readout" id="timelineReadout">
-            <span>Hover or click along the timeline to inspect how individual events moved the probabilities.</span>
-          </div>
-          <div class="chart-legend">
-            <span class="legend-item"><span class="legend-dot" style="background:var(--orwell);"></span>p(Orwell)</span>
-            <span class="legend-item"><span class="legend-dot" style="background:var(--doom);"></span>p(doom)</span>
-            <span class="legend-item"><span class="legend-dot" style="background:var(--abundance);"></span>p(Abundance)</span>
-            <span class="legend-item"><span class="legend-dot" style="background:var(--stasis);"></span>p(Stasis)</span>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2 class="card-title">
-            <span>Worldview Lens &amp; Stress Controls</span>
-          </h2>
-          <div class="controls-row" id="lensButtons"></div>
-          <p id="lensDesc" style="margin: 0 0 8px; font-size: 0.83rem; color: var(--text-soft);"></p>
-
-          <div class="toggle-line">
-            <label title="Toggle Tier B verified public stances from major leaders and companies"><input type="checkbox" id="toggleSignals" checked /> Include Public Signals</label>
-            <label title="Toggle second-order cross-effects between Orwell, Doom, and Abundance"><input type="checkbox" id="toggleCoupling" checked /> Cross-Pole Coupling (C)</label>
-            <label title="Score pending proposed bills at full enacted-law weight (1.00)"><input type="checkbox" id="toggleAssumeEnacted" /> Score Proposed Bills as Enacted</label>
-          </div>
-
-          <div class="sliders">
-            <div class="slider-box">
-              <label><span>Promise Half-Life (H)</span><span id="halfLifeVal">5.0 yr</span></label>
-              <input type="range" id="halfLifeSlider" min="1" max="15" step="0.5" value="5" />
-              <div class="slider-hint"><span>1 yr (skeptical of delays)</span><span>15 yr (patient)</span></div>
+        <div class="horizon-inner">
+          <div class="horizon-stats" aria-label="Current simplex probabilities">
+            <div class="horizon-stat orwell">
+              <div class="horizon-stat-head">
+                <span class="horizon-pole"><span class="pole-dot orwell"></span>p(Orwell)</span>
+                <span class="horizon-delta" id="deltaO">+0.0 pts</span>
+              </div>
+              <div class="horizon-stat-main">
+                <span class="horizon-val" id="valO">--%</span>
+                <span class="horizon-sub" id="cumO">Net 0.000</span>
+              </div>
+              <div class="horizon-def">Centralized surveillance, licensing gates &amp; compliance leverage</div>
             </div>
-            <div class="slider-box">
-              <label><span>Gating &rarr; Orwell Transfer (&beta;)</span><span id="betaVal">0.85</span></label>
-              <input type="range" id="betaSlider" min="0" max="1.5" step="0.05" value="0.85" />
-              <div class="slider-hint"><span>0.00 (no transfer)</span><span>1.50 (strict sovereignty)</span></div>
+
+            <div class="horizon-stat doom">
+              <div class="horizon-stat-head">
+                <span class="horizon-pole"><span class="pole-dot doom"></span>p(doom)</span>
+                <span class="horizon-delta" id="deltaD">+0.0 pts</span>
+              </div>
+              <div class="horizon-stat-main">
+                <span class="horizon-val" id="valD">--%</span>
+                <span class="horizon-sub" id="cumD">Net 0.000</span>
+              </div>
+              <div class="horizon-def">Catastrophic or irreversible loss of human control</div>
+            </div>
+
+            <div class="horizon-stat abundance">
+              <div class="horizon-stat-head">
+                <span class="horizon-pole"><span class="pole-dot abundance"></span>p(Abundance)</span>
+                <span class="horizon-delta" id="deltaA">+0.0 pts</span>
+              </div>
+              <div class="horizon-stat-main">
+                <span class="horizon-val" id="valA">--%</span>
+                <span class="horizon-sub" id="cumA">Net 0.000</span>
+              </div>
+              <div class="horizon-def">Broad material &amp; cognitive surplus with sovereignty intact</div>
+            </div>
+
+            <div class="horizon-stat stasis">
+              <div class="horizon-stat-head">
+                <span class="horizon-pole"><span class="pole-dot stasis"></span>p(Stasis)</span>
+                <span class="horizon-delta" id="dominantBadge">Balanced</span>
+              </div>
+              <div class="horizon-stat-main">
+                <span class="horizon-val" id="valS">--%</span>
+                <span class="horizon-sub" id="activeCount">0 active</span>
+              </div>
+              <div class="horizon-def">Residual muddling-through or offsetting policy friction</div>
             </div>
           </div>
-        </section>
-      </div>
 
-      <div>
-        <section class="card" id="ledgerSection">
-          <h2 class="card-title">
-            <span>Evidence Ledger (Toggle Any Event ON / OFF)</span>
-            <span class="badge" id="ledgerStats">0 / 0</span>
-          </h2>
-          <div class="filter-bar">
-            <input id="searchInput" class="search-input" type="search" placeholder="Search law, actor, country, quote, or mechanism..." />
-            <select id="sortSelect" class="select-input sort-select" aria-label="Sort ledger entries">
-              <option value="newest">Sort: Newest First</option>
-              <option value="impact">Sort: Highest Net Impact</option>
-              <option value="orwell">Sort: Biggest Orwell Push</option>
-              <option value="doom">Sort: Biggest Doom Push</option>
-              <option value="abundance">Sort: Biggest Abundance Push</option>
-              <option value="oldest">Sort: Chronological (Oldest)</option>
-            </select>
+          <div class="horizon-controls">
+            <div class="horizon-selectors">
+              <div class="selector-group" aria-label="Region trajectory slice">
+                <span class="selector-label">Region</span>
+                <div class="pill-group" id="jurButtons">
+                  <button class="pill active" data-jur="ALL" type="button">All Global</button>
+                  <button class="pill" data-jur="US-FED" type="button">US Federal</button>
+                  <button class="pill" data-jur="US-STATES" type="button">US States</button>
+                  <button class="pill" data-jur="EU" type="button">EU</button>
+                  <button class="pill" data-jur="INTL" type="button">UK / Intl</button>
+                  <button class="pill" data-jur="GLOBAL" type="button">Tech &amp; Science</button>
+                </div>
+              </div>
+
+              <span class="v-sep" aria-hidden="true"></span>
+
+              <div class="selector-group" aria-label="Worldview lens">
+                <span class="selector-label">Lens</span>
+                <div class="pill-group" id="lensButtons"></div>
+              </div>
+            </div>
+
+            <button
+              class="calibrate-toggle"
+              id="assumptionsToggleBtn"
+              type="button"
+              aria-expanded="false"
+              aria-controls="assumptionsDrawer"
+            >
+              <span class="calibrate-dot" aria-hidden="true"></span>
+              <span>Calibrate</span>
+              <span class="calibrate-chevron" id="assumptionsCaret" aria-hidden="true">&#9662;</span>
+            </button>
           </div>
-          <div class="filter-bar" style="margin-top: -4px;">
-            <button class="btn active" data-filter="all" type="button">All Tiers</button>
-            <button class="btn" data-filter="hard" type="button">Laws &amp; Releases</button>
-            <button class="btn" data-filter="signals" type="button">Public Signals</button>
-            <button class="btn" data-filter="inactive" type="button">Counterfactuals / Superseded</button>
+
+          <!-- Expandable Assumptions & Calibration Drawer -->
+          <div class="calibrate-drawer" id="assumptionsDrawer">
+            <div class="calibrate-grid">
+              <div class="toggle-line">
+                <label title="Toggle Tier B verified public stances from major leaders and companies">
+                  <input type="checkbox" id="toggleSignals" checked /> Public Signals
+                </label>
+                <label title="Toggle second-order 3x3 cross-effects between Orwell, Doom, and Abundance">
+                  <input type="checkbox" id="toggleCoupling" checked /> Coupling (C)
+                </label>
+                <label title="Score pending proposed bills at full enacted-law weight (1.00)">
+                  <input type="checkbox" id="toggleAssumeEnacted" /> Bills as Enacted
+                </label>
+              </div>
+
+              <div class="sliders">
+                <div class="slider-box" id="halfLifeBox">
+                  <label>
+                    <span>Promise Half-Life (H) <em class="sens-count" id="halfLifeSens">(affects 0)</em></span>
+                    <span id="halfLifeVal">5.0 yr</span>
+                  </label>
+                  <input type="range" id="halfLifeSlider" min="1" max="15" step="0.5" value="5" />
+                  <div class="slider-hint" id="halfLifeHint">
+                    <span>1 yr skeptical</span>
+                    <span>15 yr patient</span>
+                  </div>
+                </div>
+
+                <div class="slider-box" id="betaBox">
+                  <label>
+                    <span>Gating &rarr; Orwell (&beta;) <em class="sens-count" id="betaSens">(affects 0)</em></span>
+                    <span id="betaVal">0.85</span>
+                  </label>
+                  <input type="range" id="betaSlider" min="0" max="1.5" step="0.05" value="0.85" />
+                  <div class="slider-hint" id="betaHint">
+                    <span>0.00 none</span>
+                    <span>1.50 strict</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <span class="badge" id="lensLabel" style="margin-bottom: 5px;">Lens: Balanced</span>
+                <p class="calibrate-lens-note" id="lensDesc"></p>
+              </div>
+            </div>
           </div>
-          <div class="active-filter-bar" id="activeFilterBar">
-            <span id="activeFilterText"></span>
-            <button type="button" class="btn" id="clearFilterBtn" style="padding: 3px 9px; font-size: 0.74rem;">Clear &times;</button>
+        </div>
+      </section>
+
+      <!-- 3-Pane Desktop Workbench (>= 1340px) / 2-Pane + Slide Drawer (< 1340px) -->
+      <div class="workbench">
+        <!-- Pane 1: Sticky Left Visual Plane -->
+        <section class="visual-plane" aria-label="Simplex and calendar trajectory">
+          <div class="visual-block">
+            <h2 class="pane-header">
+              <span>Direction of Travel (O / D / A Simplex)</span>
+              <span class="badge">Click Milestone</span>
+            </h2>
+            <div class="simplex-wrap">
+              <svg id="simplexSvg" class="simplex-svg" viewBox="0 0 460 390" role="img" aria-label="Ternary simplex plot"></svg>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#07090e; border:2px solid #94a3b8;"></span>Prior</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#cbd5e1;"></span>Event</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Current</span>
+            </div>
           </div>
+
+          <div class="visual-block">
+            <h2 class="pane-header">
+              <span>Calendar Probability Trajectory</span>
+              <span class="badge">Scrub or Click</span>
+            </h2>
+            <svg id="timelineSvg" class="timeline-svg" viewBox="0 0 600 190" role="img" aria-label="Calendar timeline trajectory"></svg>
+            <div class="timeline-readout" id="timelineReadout">
+              <span>Hover or click along the timeline to inspect how individual events moved the probabilities.</span>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:var(--orwell);"></span>p(Orwell)</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--doom);"></span>p(doom)</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--abundance);"></span>p(Abundance)</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--stasis);"></span>p(Stasis)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pane 2: Natural-Flow Evidence Stream -->
+        <section class="evidence-plane" id="ledgerSection" aria-label="Evidence stream">
+          <div class="stream-toolbar">
+            <h2 class="pane-header">
+              <span>Evidence Stream</span>
+              <span class="stream-title-meta">
+                <span class="kbd-hint hide-mobile" title="Use Up and Down arrow keys to step through visible events">&uarr;&darr; Step</span>
+                <span class="badge" id="ledgerStats">0 / 0</span>
+              </span>
+            </h2>
+
+            <div class="filter-bar">
+              <input id="searchInput" class="search-input" type="search" placeholder="Search law, actor, country, quote, or mechanism..." />
+              <select id="sortSelect" class="select-input sort-select" aria-label="Sort ledger entries">
+                <option value="newest">Sort: Newest First</option>
+                <option value="impact">Sort: Highest Net Impact</option>
+                <option value="orwell">Sort: Biggest Orwell Push</option>
+                <option value="doom">Sort: Biggest Doom Push</option>
+                <option value="abundance">Sort: Biggest Abundance Push</option>
+                <option value="oldest">Sort: Oldest First</option>
+              </select>
+            </div>
+
+            <div class="filter-bar filter-pills-scroll">
+              <div class="pill-group">
+                <button class="pill active" data-filter="all" type="button">All Tiers</button>
+                <button class="pill" data-filter="hard" type="button">Laws &amp; Releases</button>
+                <button class="pill" data-filter="signals" type="button">Public Signals</button>
+                <button class="pill" data-filter="inactive" type="button">Counterfactuals</button>
+              </div>
+            </div>
+
+            <div class="active-filter-bar" id="activeFilterBar">
+              <span id="activeFilterText"></span>
+              <button type="button" class="btn" id="clearFilterBtn">Clear &times;</button>
+            </div>
+          </div>
+
           <div class="ledger-list" id="ledgerList"></div>
         </section>
 
-        <section class="card" id="inspectorCard">
-          <h2 class="card-title">
-            <span>Selected Event &mdash; Live Math Breakdown</span>
+        <!-- Pane 3: Live Event Inspector (Inline Sticky >= 1340px, Slide Drawer / Sheet < 1340px) -->
+        <aside class="inspector-plane inspector-drawer" id="inspectorCard" aria-label="Selected event inspector and counterfactual controls">
+          <div class="drawer-grabber" aria-hidden="true"></div>
+          <div class="inspector-topbar">
             <span class="badge" id="inspectorTier">Select an entry</span>
-          </h2>
-          <div id="inspectorBody" style="font-size: 0.85rem; color: var(--muted);">
-            Click any law, release, or public signal in the ledger to inspect its primary source, toggle individual mechanisms ON/OFF, test delivery delay, ID gating, or repeal polarity, and inspect all 4 calculation stages.
+            <button class="drawer-close-btn" id="closeInspectorBtn" type="button" aria-label="Close inspector">
+              Esc &times;
+            </button>
           </div>
-          <div class="inspector-footer">
-            <span>Want to explore the full equations, decay curves, coupling matrix &amp; bill composer?</span>
-            <a class="btn primary" href="./maths.html">Explore The Maths &rarr;</a>
-          </div>
-        </section>
-      </div>
-    </div>
 
-    <section class="card players-section" id="playersSection" aria-label="AI policy players and companies directory">
-      <h2 class="card-title">
-        <span>Players &amp; Companies Reference (<span id="profileCountBadge">0</span>)</span>
-        <span class="badge">Verbatim Quotes Separated From Editorial Lean</span>
-      </h2>
-      <p class="players-note" id="profilesNote"></p>
-      <div class="filter-bar">
-        <input id="profileSearchInput" class="search-input" type="search" placeholder="Search company, leader, lawmaker, or verbatim quote..." />
-        <div class="profile-groups" id="profileGroupButtons"></div>
+          <div id="inspectorBody" class="inspector-body">
+            Select any law, release, or public signal in the stream to inspect its primary source, toggle individual clauses ON/OFF, and test context-aware counterfactuals.
+          </div>
+
+          <div class="inspector-footer">
+            <span>Full equations, decay curves &amp; scenario composer</span>
+            <a class="btn primary" href="./maths.html">The Maths &rarr;</a>
+          </div>
+        </aside>
       </div>
-      <div class="players-grid">
-        <div class="players-list" id="playersList"></div>
-        <div class="player-detail" id="playerDetail">
-          <span style="color: var(--muted); font-size: 0.85rem;">Select a player or company to inspect verified verbatim quotes, primary links, and matching ledger entries.</span>
+
+      <div class="inspector-backdrop" id="inspectorBackdrop" aria-hidden="true"></div>
+    </main>
+
+    <!-- ── WORKSPACE 2: PLAYERS & COMPANIES DIRECTORY (50) ─────────── -->
+    <section id="playersSection" class="view-panel players-view" hidden aria-label="AI policy players and companies directory">
+      <div class="shell">
+        <div class="players-toolbar">
+          <div class="players-top-header">
+            <h2 class="pane-header" style="margin-bottom: 0;">
+              <span>Players &amp; Companies Directory (<span id="profileCountBadge">50</span>)</span>
+              <span class="badge">Verbatim Quotes Separated From Editorial Lean</span>
+            </h2>
+            <button class="btn" id="backToExplorerBtn" type="button">&larr; Back to Explorer</button>
+          </div>
+          <p class="players-note" id="profilesNote"></p>
+          <div class="filter-bar">
+            <input id="profileSearchInput" class="search-input" type="search" placeholder="Search company, leader, lawmaker, or verbatim quote..." />
+          </div>
+          <div class="profile-groups" id="profileGroupButtons"></div>
+        </div>
+
+        <div class="players-layout">
+          <div class="players-list" id="playersList"></div>
+          <div class="player-detail" id="playerDetail">
+            <span style="color: var(--muted);">Select a player or company to inspect verified verbatim quotes, primary links, and matching ledger entries.</span>
+          </div>
         </div>
       </div>
     </section>
   </div>
 
+  <!-- ── X SCOUT SANDBOX MODAL ────────────────────────────────────── -->
   <div class="modal-backdrop" id="scoutModal" aria-hidden="true">
     <div class="modal">
-      <h2 class="card-title" style="margin-bottom: 6px;">
+      <h2 class="pane-header" style="margin-bottom: 6px;">
         <span>Paste X Scout JSONL Fuel (Local Browser Sandbox)</span>
         <button class="btn" id="closeScoutBtn" type="button">Close</button>
       </h2>
-      <p style="margin: 0; font-size: 0.82rem; color: var(--muted);">
+      <p style="margin: 0; font-size: var(--text-sm); color: var(--muted);">
         Paste one or more JSONL objects from Grok X Scout matching <code>prompts/x_scout_ingest.md</code>. Valid records score immediately in your browser—nothing is uploaded.
       </p>
       <textarea id="scoutTextarea" placeholder='{"id":"example_bill_2026","date":"2026-12-15","title":"...","tier":"proposed_bill","jurisdiction":"US-FED","actors":["Congress"],"source_url":"https://...","section_or_quote":"...","mechanisms":["energy_permitting_expansion"],"horizon_years":2.0,"gating_index":0.0,"delivery_reliability":0.8,"effect_scale":1.0,"falsifiable_12m_indicator":"..."}'></textarea>
-      <div style="display: flex; gap: 8px; align-items: center;">
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
         <button class="btn primary" id="ingestScoutBtn" type="button">Validate &amp; Inject Into Live Simplex</button>
         <span id="scoutStatus"></span>
       </div>
     </div>
   </div>
 
-  <script src="./engine.js?v=6"></script>
-  <script src="./app.js?v=6"></script>
+  <script src="./engine.js?v=7"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@
 
   const Engine = window.TriadEngine;
   const {
+    MECHANISM_BASE_WEIGHTS,
     TIER_LABELS,
     MECHANISM_LABELS,
     cmpOrdinal,
@@ -14,6 +15,8 @@
     classifyJurisdictionGroup,
   } = Engine;
 
+  const DESKTOP_BREAKPOINT_PX = 1340;
+
   function tierLabel(code) {
     return TIER_LABELS[code] || code;
   }
@@ -24,6 +27,16 @@
 
   function defaultEnabledIds(records) {
     return new Set(records.filter(isDefaultActiveRecord).map((r) => r.id));
+  }
+
+  function setHidden(el, shouldHide) {
+    if (!el) return;
+    el.hidden = Boolean(shouldHide);
+    el.style.display = shouldHide ? "none" : "";
+  }
+
+  function isCompactViewport() {
+    return typeof window !== "undefined" && window.innerWidth < DESKTOP_BREAKPOINT_PX;
   }
 
   function actorSearchToken(profile) {
@@ -61,6 +74,9 @@
   const state = {
     bundle: null,
     lenses: [],
+    activeView: "explorer",
+    assumptionsOpen: false,
+    inspectorDrawerOpen: false,
     activeLensId: "balanced",
     jurisdictionSlice: "ALL",
     sortMode: "newest",
@@ -72,22 +88,41 @@
     filterMode: "all",
     searchQuery: "",
     records: [],
+    visibleRecordIds: [],
     enabledIds: new Set(),
     selectedId: null,
     hoveredTimelineId: null,
     renderedInspectorId: null,
     overrides: new Map(),
+    simulateDelayIds: new Set(),
+    customParamRaw: null,
     profiles: [],
+    profilesNoteText: "",
+    profilesLoaded: false,
+    profilesPromise: null,
     profileGroup: "All",
     profileQuery: "",
     selectedProfileId: null,
   };
 
   const els = {
+    appShell: document.getElementById("appShell"),
+    brandHomeLink: document.getElementById("brandHomeLink"),
+    explorerWorkspace: document.getElementById("explorerWorkspace"),
+    playersSection: document.getElementById("playersSection"),
+    backToExplorerBtn: document.getElementById("backToExplorerBtn"),
     datasetDigest: document.getElementById("datasetDigest"),
     topProfileCount: document.getElementById("topProfileCount"),
     shareViewBtn: document.getElementById("shareViewBtn"),
     jurButtons: document.getElementById("jurButtons"),
+    meterO: document.getElementById("meterO"),
+    meterD: document.getElementById("meterD"),
+    meterA: document.getElementById("meterA"),
+    meterS: document.getElementById("meterS"),
+    meterLabelO: document.getElementById("meterLabelO"),
+    meterLabelD: document.getElementById("meterLabelD"),
+    meterLabelA: document.getElementById("meterLabelA"),
+    meterLabelS: document.getElementById("meterLabelS"),
     valO: document.getElementById("valO"),
     valD: document.getElementById("valD"),
     valA: document.getElementById("valA"),
@@ -100,6 +135,10 @@
     cumA: document.getElementById("cumA"),
     dominantBadge: document.getElementById("dominantBadge"),
     activeCount: document.getElementById("activeCount"),
+    assumptionsToggleBtn: document.getElementById("assumptionsToggleBtn"),
+    assumptionsModBadge: document.getElementById("assumptionsModBadge"),
+    assumptionsCaret: document.getElementById("assumptionsCaret"),
+    assumptionsDrawer: document.getElementById("assumptionsDrawer"),
     lensLabel: document.getElementById("lensLabel"),
     lensDesc: document.getElementById("lensDesc"),
     lensButtons: document.getElementById("lensButtons"),
@@ -109,8 +148,14 @@
     toggleSignals: document.getElementById("toggleSignals"),
     toggleCoupling: document.getElementById("toggleCoupling"),
     toggleAssumeEnacted: document.getElementById("toggleAssumeEnacted"),
+    halfLifeBox: document.getElementById("halfLifeBox"),
+    halfLifeSens: document.getElementById("halfLifeSens"),
+    halfLifeHint: document.getElementById("halfLifeHint"),
     halfLifeSlider: document.getElementById("halfLifeSlider"),
     halfLifeVal: document.getElementById("halfLifeVal"),
+    betaBox: document.getElementById("betaBox"),
+    betaSens: document.getElementById("betaSens"),
+    betaHint: document.getElementById("betaHint"),
     betaSlider: document.getElementById("betaSlider"),
     betaVal: document.getElementById("betaVal"),
     searchInput: document.getElementById("searchInput"),
@@ -121,6 +166,9 @@
     ledgerSection: document.getElementById("ledgerSection"),
     ledgerList: document.getElementById("ledgerList"),
     ledgerStats: document.getElementById("ledgerStats"),
+    inspectorCard: document.getElementById("inspectorCard"),
+    inspectorBackdrop: document.getElementById("inspectorBackdrop"),
+    closeInspectorBtn: document.getElementById("closeInspectorBtn"),
     inspectorTier: document.getElementById("inspectorTier"),
     inspectorBody: document.getElementById("inspectorBody"),
     profileCountBadge: document.getElementById("profileCountBadge"),
@@ -154,6 +202,24 @@
     return ov ? { ...rec, ...ov } : rec;
   }
 
+  function hasRecordOverride(rec) {
+    if (state.simulateDelayIds.has(rec.id)) return true;
+    const ov = state.overrides.get(rec.id);
+    if (!ov) return false;
+    const baseScale = rec.effect_scale === undefined || rec.effect_scale === null ? 1.0 : Number(rec.effect_scale);
+    const ovScale = ov.effect_scale === undefined || ov.effect_scale === null ? baseScale : Number(ov.effect_scale);
+    if (Math.abs(Number(ov.horizon_years ?? rec.horizon_years) - Number(rec.horizon_years)) > 1e-6) return true;
+    if (Math.abs(Number(ov.gating_index ?? rec.gating_index) - Number(rec.gating_index)) > 1e-6) return true;
+    if (Math.abs(ovScale - baseScale) > 1e-6) return true;
+    if (Array.isArray(ov.mechanisms)) {
+      if (ov.mechanisms.length !== rec.mechanisms.length) return true;
+      for (const m of rec.mechanisms) {
+        if (!ov.mechanisms.includes(m)) return true;
+      }
+    }
+    return false;
+  }
+
   function matchesJurisdictionSlice(rec) {
     if (state.jurisdictionSlice === "ALL") return true;
     return classifyJurisdictionGroup(rec.jurisdiction) === state.jurisdictionSlice;
@@ -167,8 +233,90 @@
       .map(effectiveRecord);
   }
 
+  function syncInspectorDrawerDom() {
+    const open = Boolean(state.inspectorDrawerOpen && state.activeView === "explorer");
+    if (els.inspectorCard) els.inspectorCard.classList.toggle("open", open);
+    if (els.inspectorBackdrop) {
+      els.inspectorBackdrop.classList.toggle("open", open);
+      els.inspectorBackdrop.setAttribute("aria-hidden", open ? "false" : "true");
+    }
+    document.body.classList.toggle("drawer-lock", open && isCompactViewport());
+  }
+
+  function openInspectorDrawer() {
+    state.inspectorDrawerOpen = true;
+    syncInspectorDrawerDom();
+  }
+
+  function closeInspectorDrawer() {
+    state.inspectorDrawerOpen = false;
+    syncInspectorDrawerDom();
+  }
+
+  function syncWorkspaceDom() {
+    const view = state.activeView === "players" ? "players" : "explorer";
+    if (els.appShell) els.appShell.setAttribute("data-view", view);
+    document.body.setAttribute("data-view", view);
+    if (els.explorerWorkspace) {
+      els.explorerWorkspace.classList.toggle("active", view === "explorer");
+      setHidden(els.explorerWorkspace, view !== "explorer");
+    }
+    if (els.playersSection) {
+      els.playersSection.classList.toggle("active", view === "players");
+      setHidden(els.playersSection, view !== "players");
+    }
+    document.querySelectorAll("[data-view-tab]").forEach((btn) => {
+      const active = btn.getAttribute("data-view-tab") === view;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    if (view !== "explorer") {
+      closeInspectorDrawer();
+    }
+  }
+
+  function setView(nextView) {
+    state.activeView = nextView === "players" ? "players" : "explorer";
+    syncWorkspaceDom();
+    if (state.activeView === "players") {
+      ensureProfilesLoaded().then(() => {
+        renderPlayers();
+      });
+    }
+    syncUrlParams();
+  }
+
+  function setAssumptionsOpen(nextOpen) {
+    state.assumptionsOpen = Boolean(nextOpen);
+    if (els.assumptionsDrawer) {
+      els.assumptionsDrawer.classList.toggle("open", state.assumptionsOpen);
+    }
+    if (els.assumptionsToggleBtn) {
+      els.assumptionsToggleBtn.setAttribute("aria-expanded", state.assumptionsOpen ? "true" : "false");
+      els.assumptionsToggleBtn.classList.toggle("active", state.assumptionsOpen);
+    }
+  }
+
+  function selectInstrument(id, opts = {}) {
+    if (!id || !state.records.some((r) => r.id === id)) return;
+    state.selectedId = id;
+    if (opts.openDrawer && isCompactViewport()) {
+      state.inspectorDrawerOpen = true;
+    }
+    render();
+    if (opts.scrollRow && els.ledgerList) {
+      const target = Array.from(els.ledgerList.querySelectorAll("[data-row]")).find(
+        (node) => node.getAttribute("data-row") === id
+      );
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+  }
+
   function syncUrlParams() {
     const params = new URLSearchParams();
+    if (state.activeView === "players") params.set("view", "players");
     if (state.activeLensId !== "balanced") params.set("lens", state.activeLensId);
     if (state.jurisdictionSlice !== "ALL") params.set("jur", state.jurisdictionSlice);
     if (state.sortMode !== "newest") params.set("sort", state.sortMode);
@@ -178,13 +326,29 @@
     if (!state.enableCoupling) params.set("coupling", "0");
     if (state.assumeEnacted) params.set("enacted", "1");
     if (state.selectedId) params.set("inst", state.selectedId);
+    if (state.customParamRaw) params.set("custom", state.customParamRaw);
     const qs = params.toString();
-    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`;
+    const keepHash =
+      window.location.hash &&
+      window.location.hash !== "#playersSection" &&
+      window.location.hash !== "#players"
+        ? window.location.hash
+        : "";
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}${keepHash}`;
     window.history.replaceState(null, "", nextUrl);
   }
 
   function applyUrlParams() {
     const params = new URLSearchParams(window.location.search);
+
+    if (
+      params.get("view") === "players" ||
+      window.location.hash === "#playersSection" ||
+      window.location.hash === "#players"
+    ) {
+      state.activeView = "players";
+    }
+
     const lens = params.get("lens");
     if (lens && state.lenses.some((l) => l.id === lens)) state.activeLensId = lens;
 
@@ -212,15 +376,15 @@
 
     if (params.get("signals") === "0") {
       state.includeSignals = false;
-      els.toggleSignals.checked = false;
+      if (els.toggleSignals) els.toggleSignals.checked = false;
     }
     if (params.get("coupling") === "0") {
       state.enableCoupling = false;
-      els.toggleCoupling.checked = false;
+      if (els.toggleCoupling) els.toggleCoupling.checked = false;
     }
     if (params.get("enacted") === "1") {
       state.assumeEnacted = true;
-      els.toggleAssumeEnacted.checked = true;
+      if (els.toggleAssumeEnacted) els.toggleAssumeEnacted.checked = true;
     }
 
     const inst = params.get("inst");
@@ -260,6 +424,10 @@
           }
           state.enabledIds.add(customRec.id);
           state.selectedId = customRec.id;
+          state.customParamRaw = customRaw;
+          if (isCompactViewport()) {
+            state.inspectorDrawerOpen = true;
+          }
         }
       } catch (_err) {
         // Ignore malformed query param cleanly.
@@ -267,7 +435,112 @@
     }
   }
 
+  function renderHorizonMeter(finalState, priorState) {
+    const poles = [
+      {
+        el: els.meterO,
+        lbl: els.meterLabelO,
+        val: finalState.p_orwell,
+        prior: priorState.p_orwell,
+        full: "Orwell",
+        short: "O",
+      },
+      {
+        el: els.meterD,
+        lbl: els.meterLabelD,
+        val: finalState.p_doom,
+        prior: priorState.p_doom,
+        full: "Doom",
+        short: "D",
+      },
+      {
+        el: els.meterA,
+        lbl: els.meterLabelA,
+        val: finalState.p_abundance,
+        prior: priorState.p_abundance,
+        full: "Abundance",
+        short: "A",
+      },
+      {
+        el: els.meterS,
+        lbl: els.meterLabelS,
+        val: finalState.p_stasis,
+        prior: priorState.p_stasis,
+        full: "Stasis",
+        short: "S",
+      },
+    ];
+
+    for (const p of poles) {
+      if (!p.el) continue;
+      p.el.style.width = `${(p.val * 100).toFixed(2)}%`;
+      p.el.title = `p(${p.full}): ${fmtPct(p.val)} (${fmtDeltaPts(p.val, p.prior)} vs prior ${fmtPct(p.prior)})`;
+      if (p.lbl) {
+        if (p.val >= 0.125) {
+          p.lbl.textContent = `${p.full} ${fmtPct(p.val)}`;
+        } else if (p.val >= 0.06) {
+          p.lbl.textContent = `${p.short} ${Math.round(p.val * 100)}%`;
+        } else {
+          p.lbl.textContent = "";
+        }
+      }
+    }
+  }
+
+  function renderGlobalSensitivity(active, attrById, lens) {
+    let hAffectedCount = 0;
+    let betaAffectedCount = 0;
+    for (const eff of active) {
+      const a = attrById.get(eff.id);
+      if (!a) continue;
+      if (a.raw_a_pos > 1e-6 && Number(eff.horizon_years) > 0) hAffectedCount++;
+      if (a.raw_a_pos > 1e-6 && Number(eff.gating_index) > 0) betaAffectedCount++;
+    }
+
+    if (els.halfLifeSens) {
+      els.halfLifeSens.textContent = `(affects ${hAffectedCount} active)`;
+    }
+    if (els.halfLifeBox && els.halfLifeSlider && els.halfLifeHint) {
+      const hInert = hAffectedCount === 0;
+      els.halfLifeBox.classList.toggle("slider-inert", hInert);
+      els.halfLifeSlider.disabled = hInert;
+      els.halfLifeHint.innerHTML = hInert
+        ? '<span class="inert-reason">No delayed surplus promises in this slice</span>'
+        : "<span>1 yr (skeptical of delays)</span><span>15 yr (patient)</span>";
+    }
+
+    if (els.betaSens) {
+      els.betaSens.textContent = `(affects ${betaAffectedCount} active)`;
+    }
+    if (els.betaBox && els.betaSlider && els.betaHint) {
+      const bInert = betaAffectedCount === 0;
+      els.betaBox.classList.toggle("slider-inert", bInert);
+      els.betaSlider.disabled = bInert;
+      els.betaHint.innerHTML = bInert
+        ? '<span class="inert-reason">No gated surplus programs in this slice</span>'
+        : "<span>0.00 (no transfer)</span><span>1.50 (strict sovereignty)</span>";
+    }
+
+    if (els.halfLifeVal) els.halfLifeVal.textContent = `${lens.half_life_years.toFixed(1)} yr`;
+    if (els.betaVal) els.betaVal.textContent = lens.gated_transfer_beta.toFixed(2);
+    if (els.halfLifeSlider && document.activeElement !== els.halfLifeSlider) {
+      els.halfLifeSlider.value = String(lens.half_life_years);
+    }
+    if (els.betaSlider && document.activeElement !== els.betaSlider) {
+      els.betaSlider.value = String(lens.gated_transfer_beta);
+    }
+
+    const assumptionsModified =
+      !state.includeSignals ||
+      !state.enableCoupling ||
+      state.assumeEnacted ||
+      state.halfLifeOverride !== null ||
+      state.betaOverride !== null;
+    if (els.assumptionsToggleBtn) els.assumptionsToggleBtn.classList.toggle("modified", assumptionsModified);
+  }
+
   function renderSimplex(portfolio) {
+    if (!els.simplexSvg) return;
     const vA = { x: 230, y: 38 };
     const vO = { x: 58, y: 334 };
     const vD = { x: 402, y: 334 };
@@ -334,13 +607,13 @@
     els.simplexSvg.innerHTML = parts.join("");
     els.simplexSvg.querySelectorAll("[data-inst]").forEach((node) => {
       node.addEventListener("click", () => {
-        state.selectedId = node.getAttribute("data-inst");
-        render();
+        selectInstrument(node.getAttribute("data-inst"), { openDrawer: true, scrollRow: true });
       });
     });
   }
 
   function renderTimeline(portfolio) {
+    if (!els.timelineSvg) return;
     const W = 600;
     const H = 190;
     const padL = 38;
@@ -353,7 +626,6 @@
     const titleById = new Map(state.records.map((r) => [r.id, r.title]));
     const traj = portfolio.trajectory;
 
-    // True calendar-time X positioning (with gentle 5% lead-in from Prior to first event).
     let minMs = 0;
     let maxMs = 1;
     if (traj.length > 0) {
@@ -402,7 +674,6 @@
       parts.push(`<polyline points="${coords}" fill="none" stroke="${s.color}" stroke-width="2.2" />`);
     }
 
-    // Calendar year ticks + Prior/Latest markers
     if (traj.length > 0) {
       const startYear = Number(traj[0].date.slice(0, 4));
       const endYear = Number(traj[traj.length - 1].date.slice(0, 4));
@@ -418,7 +689,6 @@
       parts.push(`<text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="#8b9bb4" font-size="10" font-family="JetBrains Mono, monospace">${escapeHtml(traj[traj.length - 1].date.slice(0, 7))}</text>`);
     }
 
-    // Highlight crosshair for selected or hovered event
     const focusId = state.hoveredTimelineId || state.selectedId;
     const focusPt = states.find((pt) => pt.id && pt.id === focusId);
     if (focusPt) {
@@ -429,7 +699,6 @@
       }
     }
 
-    // Transparent hover/click scrub targets
     parts.push(`<rect id="timelineHitBox" x="${padL}" y="${padT}" width="${innerW}" height="${innerH}" fill="transparent" style="cursor:crosshair" />`);
 
     els.timelineSvg.innerHTML = parts.join("");
@@ -482,9 +751,8 @@
       hitBox.addEventListener("click", (ev) => {
         const pt = nearestEvent(ev.clientX);
         if (pt && pt.id) {
-          state.selectedId = pt.id;
           state.hoveredTimelineId = null;
-          render();
+          selectInstrument(pt.id, { openDrawer: true, scrollRow: true });
         }
       });
     }
@@ -502,10 +770,29 @@
     const s = rec.effect_scale === undefined || rec.effect_scale === null ? 1.0 : Number(rec.effect_scale);
     if (s <= -0.85) return `<span class="polarity-tag">Repeal / Block (${s.toFixed(2)}&times;)</span>`;
     if (s < 0) return `<span class="polarity-tag">Delay / Relief (${s.toFixed(2)}&times;)</span>`;
+    if (Math.abs(s) < 1e-6) return '<span class="polarity-tag">Muted (0.00&times;)</span>';
+    if (s < 0.95) return `<span class="polarity-tag">Diluted (+${s.toFixed(2)}&times;)</span>`;
     return "";
   }
 
+  function impactBar3Html(attr) {
+    const tip = `Net shift: O ${fmtSigned(attr.net_o, 2)} · D ${fmtSigned(attr.net_d, 2)} · A ${fmtSigned(attr.net_a, 2)}`;
+    const barRow = (val, cls) => {
+      const pct = Math.min(50, Math.abs(val) * 50);
+      const left = val >= 0 ? 50 : 50 - pct;
+      return `<div class="impact-spark-row"><div class="impact-spark-fill ${cls}" style="left:${left.toFixed(1)}%; width:${pct.toFixed(1)}%"></div></div>`;
+    };
+    return `
+      <div class="impact-spark" title="${escapeHtml(tip)}" aria-hidden="true">
+        ${barRow(attr.net_o, "orwell")}
+        ${barRow(attr.net_d, "doom")}
+        ${barRow(attr.net_a, "abundance")}
+      </div>
+    `;
+  }
+
   function renderLedger(lens, options, attrById) {
+    if (!els.ledgerList) return;
     const query = state.searchQuery.trim().toLowerCase();
     const visible = state.records.filter((r) => {
       if (!matchesJurisdictionSlice(r)) return false;
@@ -539,17 +826,19 @@
       if (state.sortMode === "orwell") return ab.net_o - aa.net_o || cmpOrdinal(b.date, a.date);
       if (state.sortMode === "doom") return ab.net_d - aa.net_d || cmpOrdinal(b.date, a.date);
       if (state.sortMode === "abundance") return ab.net_a - aa.net_a || cmpOrdinal(b.date, a.date);
-      // impact: Euclidean norm of net attribution vector
       const na = Math.hypot(aa.net_o, aa.net_d, aa.net_a);
       const nb = Math.hypot(ab.net_o, ab.net_d, ab.net_a);
       return nb - na || cmpOrdinal(b.date, a.date);
     });
 
+    state.visibleRecordIds = visible.map((r) => r.id);
+
     if (els.activeFilterBar && els.activeFilterText) {
-      if (query || state.jurisdictionSlice !== "ALL") {
+      if (query || state.jurisdictionSlice !== "ALL" || state.filterMode !== "all") {
         els.activeFilterBar.classList.add("visible");
         const parts = [];
         if (state.jurisdictionSlice !== "ALL") parts.push(`slice: ${state.jurisdictionSlice}`);
+        if (state.filterMode !== "all") parts.push(`tier: ${state.filterMode}`);
         if (query) parts.push(`query: "${state.searchQuery.trim()}"`);
         els.activeFilterText.textContent = `Showing ${visible.length} match(es) (${parts.join(" · ")})`;
       } else {
@@ -559,7 +848,9 @@
 
     const sliceTotal = state.records.filter(matchesJurisdictionSlice).length;
     const activeTotal = activeRecords().length;
-    els.ledgerStats.textContent = `${activeTotal} active / ${sliceTotal} in slice`;
+    if (els.ledgerStats) {
+      els.ledgerStats.textContent = `${activeTotal} active / ${sliceTotal} in slice`;
+    }
 
     els.ledgerList.innerHTML = visible.length
       ? visible
@@ -571,19 +862,23 @@
               (state.includeSignals || rec.tier !== "actor_signal") &&
               matchesJurisdictionSlice(rec);
             const selected = rec.id === state.selectedId;
+            const modified = hasRecordOverride(rec);
             return `
               <div class="inst-row ${selected ? "selected" : ""} ${checked ? "" : "inactive"}" data-row="${escapeHtml(rec.id)}">
-                <input type="checkbox" data-check="${escapeHtml(rec.id)}" ${state.enabledIds.has(rec.id) ? "checked" : ""} aria-label="Toggle ${escapeHtml(rec.title)}" />
-                <div>
-                  <div class="inst-title">${escapeHtml(rec.title)}${statusBadgeHtml(rec)}${polarityBadgeHtml(eff)}</div>
+                <input type="checkbox" class="inst-check" data-check="${escapeHtml(rec.id)}" ${state.enabledIds.has(rec.id) ? "checked" : ""} aria-label="Toggle ${escapeHtml(rec.title)}" />
+                <div class="inst-main">
+                  <div class="inst-title">${escapeHtml(rec.title)}${statusBadgeHtml(rec)}${polarityBadgeHtml(eff)}${modified ? '<span class="whatif-tag">What-If</span>' : ""}</div>
                   <div class="inst-meta">
                     <span>${escapeHtml(rec.date)}</span>
-                    <span>${escapeHtml(rec.jurisdiction)}</span>
+                    <span class="jur-chip">${escapeHtml(rec.jurisdiction)}</span>
                     <span class="tier-chip">${escapeHtml(tierLabel(rec.tier))}</span>
-                    <span><span class="pole-o">O ${fmtSigned(attr.net_o, 2)}</span> &middot; <span class="pole-d">D ${fmtSigned(attr.net_d, 2)}</span> &middot; <span class="pole-a">A ${fmtSigned(attr.net_a, 2)}</span></span>
+                    <span class="inst-nums"><span class="pole-o">O ${fmtSigned(attr.net_o, 2)}</span> &middot; <span class="pole-d">D ${fmtSigned(attr.net_d, 2)}</span> &middot; <span class="pole-a">A ${fmtSigned(attr.net_a, 2)}</span></span>
                   </div>
                 </div>
-                <span class="lean-pill lean-${escapeHtml(attr.dominant_lean)}">${escapeHtml(attr.dominant_lean)}</span>
+                <div class="inst-right">
+                  <span class="lean-pill lean-${escapeHtml(attr.dominant_lean)}">${escapeHtml(attr.dominant_lean)}</span>
+                  ${impactBar3Html(attr)}
+                </div>
               </div>
             `;
           })
@@ -602,13 +897,14 @@
 
     els.ledgerList.querySelectorAll("[data-row]").forEach((row) => {
       row.addEventListener("click", () => {
-        state.selectedId = row.getAttribute("data-row");
-        render();
+        const id = row.getAttribute("data-row");
+        selectInstrument(id, { openDrawer: true, scrollRow: false });
       });
     });
   }
 
   function renderInspector(lens, options, attrById) {
+    if (!els.inspectorBody || !els.inspectorTier) return;
     const baseRec = state.records.find((r) => r.id === state.selectedId);
     if (!baseRec) {
       els.inspectorTier.textContent = "Select an entry";
@@ -620,57 +916,103 @@
     const attr = attrById.get(baseRec.id) || Engine.scoreInstrument(eff, lens, options);
     els.inspectorTier.textContent = `${tierLabel(baseRec.tier)} · ${baseRec.jurisdiction}`;
 
-    if (state.renderedInspectorId !== baseRec.id || !document.getElementById("instHorizon")) {
+    if (state.renderedInspectorId !== baseRec.id || !document.getElementById("instScale")) {
       const mechButtons = baseRec.mechanisms
-        .map(
-          (code) =>
-            `<button type="button" class="mech-pill" data-mech="${escapeHtml(code)}" title="Schema code: ${escapeHtml(code)}">${escapeHtml(mechLabel(code))}</button>`
-        )
+        .map((code) => {
+          const w = MECHANISM_BASE_WEIGHTS[code];
+          const wTip = w
+            ? `${code} — Base weights: O ${fmtSigned(w[0], 2)}, D ${fmtSigned(w[1], 2)}, A ${fmtSigned(w[2], 2)}`
+            : `Schema code: ${code}`;
+          return `<button type="button" class="mech-pill" data-mech="${escapeHtml(code)}" title="${escapeHtml(wTip)}">${escapeHtml(mechLabel(code))}</button>`;
+        })
         .join("");
 
       const supersededNote = baseRec.superseded_by
-        ? `<div style="font-size:0.76rem; color:#fcd34d; margin-top:4px;">Superseded by <code>${escapeHtml(baseRec.superseded_by)}</code> (unchecked by default; toggle ON to test counterfactual).</div>`
+        ? `<div class="superseded-note">Superseded by <code>${escapeHtml(baseRec.superseded_by)}</code> (unchecked by default; include above to test counterfactual).</div>`
         : "";
 
-      const curScale = eff.effect_scale === undefined || eff.effect_scale === null ? 1.0 : Number(eff.effect_scale);
+      const curScale =
+        eff.effect_scale === undefined || eff.effect_scale === null ? 1.0 : Number(eff.effect_scale);
 
       els.inspectorBody.innerHTML = `
-        <div style="display:flex; justify-content:space-between; gap:8px; align-items:start;">
-          <strong style="color:var(--text); font-size:0.95rem;">${escapeHtml(baseRec.title)}${statusBadgeHtml(baseRec)}</strong>
+        <div class="inst-detail-head">
+          <strong class="inst-detail-title">${escapeHtml(baseRec.title)}${statusBadgeHtml(baseRec)}</strong>
           <span class="lean-pill" id="instLeanPill"></span>
         </div>
+
         <div class="inst-meta" style="margin-top:5px;">
           <span>${escapeHtml(baseRec.date)}</span>
           <span>Actors: ${escapeHtml(baseRec.actors.join(", "))}</span>
           <a href="${escapeHtml(safeUrl(baseRec.source_url))}" target="_blank" rel="noopener">Primary Source &nearr;</a>
         </div>
+
+        <div class="inst-status-actions">
+          <button type="button" class="portfolio-state-btn" id="instActiveToggle"></button>
+          <button type="button" class="btn-inline-reset" id="instResetBtn" hidden>Reset What-If</button>
+        </div>
+
         ${supersededNote}
         <div class="quote-box">&ldquo;${escapeHtml(baseRec.section_or_quote)}&rdquo;</div>
-        <div style="font-size:0.79rem; color:var(--text-soft); margin-bottom:4px;">
+        <div class="falsifiable-line">
           <strong>12-month falsifiable check:</strong> ${escapeHtml(baseRec.falsifiable_12m_indicator)}
         </div>
-        <div style="font-size:0.76rem; color:var(--muted); margin-top:11px;">
-          Toggle individual mechanisms or adjust what-if sliders below:
-        </div>
-        <div class="mech-pills" id="instMechPills">${mechButtons}</div>
-        <div class="sliders" style="border-top:none; padding-top:4px; margin-bottom:6px; grid-template-columns: repeat(3, 1fr);">
-          <div class="slider-box">
-            <label><span>Horizon (T)</span><span id="instHorizonVal"></span></label>
-            <input type="range" id="instHorizon" min="0" max="15" step="0.5" value="${eff.horizon_years}" />
-            <div class="slider-hint"><span>Day 1</span><span>15 yrs</span></div>
-          </div>
-          <div class="slider-box">
-            <label><span>ID Gating (g)</span><span id="instGatingVal"></span></label>
-            <input type="range" id="instGating" min="0" max="1" step="0.05" value="${eff.gating_index}" />
-            <div class="slider-hint"><span>Open</span><span>ID Gate</span></div>
-          </div>
-          <div class="slider-box">
-            <label><span>Polarity (s)</span><span id="instScaleVal"></span></label>
+
+        <div class="whatif-section">
+          <div class="whatif-label">1. Active Clauses / Mechanisms (click to toggle ON / OFF)</div>
+          <div class="mech-pills" id="instMechPills">${mechButtons}</div>
+
+          <div class="slider-box whatif-control" id="instScaleWrap">
+            <label>
+              <span>2. Enforcement / Reversal (s)</span>
+              <span id="instScaleVal"></span>
+            </label>
+            <div class="polarity-presets" id="instScalePresets" role="group" aria-label="Enforcement scale presets">
+              <button type="button" class="polarity-preset" data-scale-preset="-1" title="Simulate repeal or court injunction (-1.00x)">Repeal -1&times;</button>
+              <button type="button" class="polarity-preset" data-scale-preset="-0.45" title="Simulate formal statutory postponement (-0.45x)">Delay -0.45&times;</button>
+              <button type="button" class="polarity-preset" data-scale-preset="0.5" title="Simulate diluted or partial enforcement (+0.50x)">Weaken +0.5&times;</button>
+              <button type="button" class="polarity-preset" data-scale-preset="1" title="Full enacted or published force (+1.00x)">Full +1&times;</button>
+            </div>
             <input type="range" id="instScale" min="-1" max="1" step="0.05" value="${curScale}" />
-            <div class="slider-hint"><span>-1 Repeal</span><span>+1 Impose</span></div>
+            <div class="slider-hint">
+              <span>-1.00 Repeal / Block</span>
+              <span>0.00 Muted</span>
+              <span>+1.00 Full Force</span>
+            </div>
+          </div>
+
+          <div class="whatif-control" id="instHorizonWrap">
+            <div class="slider-box" id="instHorizonSliderWrap">
+              <label>
+                <span>Delivery Delay (T)</span>
+                <span id="instHorizonVal"></span>
+              </label>
+              <input type="range" id="instHorizon" min="0" max="15" step="0.5" value="${eff.horizon_years}" />
+              <div class="slider-hint">
+                <span>0 yr (Day-1)</span>
+                <span class="live-math-chip" id="instHorizonRetention"></span>
+                <span>15 yr</span>
+              </div>
+            </div>
+            <div class="context-fact-pill" id="instHorizonFactPill">
+              <span id="instHorizonFactText"></span>
+              <button type="button" class="btn-inline-action" id="instSimDelayBtn" hidden>Simulate delay</button>
+            </div>
+          </div>
+
+          <div class="slider-box whatif-control" id="instGatingWrap">
+            <label>
+              <span>Access Conditionality / ID Gate (g)</span>
+              <span id="instGatingVal"></span>
+            </label>
+            <input type="range" id="instGating" min="0" max="1" step="0.05" value="${eff.gating_index}" />
+            <div class="slider-hint">
+              <span>0.00 Open</span>
+              <span class="live-math-chip pole-o" id="instGatingTransfer"></span>
+              <span>1.00 Mandatory ID / License Gate</span>
+            </div>
           </div>
         </div>
-        <div id="instSliderNote" style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;"></div>
+
         <table class="math-table">
           <thead>
             <tr><th>Calculation Stage</th><th>Orwell</th><th>Doom</th><th>Abundance</th></tr>
@@ -691,9 +1033,22 @@
         });
       });
 
+      els.inspectorBody.querySelectorAll("[data-scale-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextScale = Number(btn.getAttribute("data-scale-preset"));
+          const cur = effectiveRecord(baseRec);
+          state.overrides.set(baseRec.id, { ...cur, effect_scale: nextScale });
+          render();
+        });
+      });
+
       const hSlider = document.getElementById("instHorizon");
       const gSlider = document.getElementById("instGating");
       const sSlider = document.getElementById("instScale");
+      const simDelayBtn = document.getElementById("instSimDelayBtn");
+      const resetBtn = document.getElementById("instResetBtn");
+      const activeToggleBtn = document.getElementById("instActiveToggle");
+
       hSlider.addEventListener("input", () => {
         const cur = effectiveRecord(baseRec);
         state.overrides.set(baseRec.id, { ...cur, horizon_years: Number(hSlider.value) });
@@ -710,50 +1065,234 @@
         render();
       });
 
+      if (simDelayBtn) {
+        simDelayBtn.addEventListener("click", () => {
+          state.simulateDelayIds.add(baseRec.id);
+          render();
+          const hEl = document.getElementById("instHorizon");
+          if (hEl) hEl.focus();
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          state.overrides.delete(baseRec.id);
+          state.simulateDelayIds.delete(baseRec.id);
+          render();
+        });
+      }
+
+      if (activeToggleBtn) {
+        activeToggleBtn.addEventListener("click", () => {
+          const isEnabled = state.enabledIds.has(baseRec.id);
+          const mutedBySignals = baseRec.tier === "actor_signal" && !state.includeSignals;
+          const outsideSlice = !matchesJurisdictionSlice(baseRec);
+          if (!isEnabled) {
+            state.enabledIds.add(baseRec.id);
+            if (mutedBySignals) {
+              state.includeSignals = true;
+              if (els.toggleSignals) els.toggleSignals.checked = true;
+            }
+          } else if (mutedBySignals) {
+            state.includeSignals = true;
+            if (els.toggleSignals) els.toggleSignals.checked = true;
+          } else if (outsideSlice) {
+            state.jurisdictionSlice = "ALL";
+          } else {
+            state.enabledIds.delete(baseRec.id);
+          }
+          render();
+        });
+      }
+
       state.renderedInspectorId = baseRec.id;
     }
 
+    // ── In-place live updates (never destroys active <input type="range">) ──
     const leanPill = document.getElementById("instLeanPill");
-    leanPill.className = `lean-pill lean-${attr.dominant_lean}`;
-    leanPill.textContent = attr.dominant_lean;
+    if (leanPill) {
+      leanPill.className = `lean-pill lean-${attr.dominant_lean}`;
+      leanPill.textContent = attr.dominant_lean;
+    }
+
+    const activeToggleBtn = document.getElementById("instActiveToggle");
+    if (activeToggleBtn) {
+      const isEnabled = state.enabledIds.has(baseRec.id);
+      const mutedBySignals = baseRec.tier === "actor_signal" && !state.includeSignals;
+      const outsideSlice = !matchesJurisdictionSlice(baseRec);
+      if (isEnabled && !mutedBySignals && !outsideSlice) {
+        activeToggleBtn.className = "portfolio-state-btn is-active";
+        activeToggleBtn.textContent = "\u2713 Included in Live Simplex";
+      } else if (!isEnabled) {
+        activeToggleBtn.className = "portfolio-state-btn is-inactive";
+        activeToggleBtn.textContent = "\u25cb Excluded — Click to Include in Simplex";
+      } else if (mutedBySignals) {
+        activeToggleBtn.className = "portfolio-state-btn is-inactive";
+        activeToggleBtn.textContent = "\u25cb Signals Muted Globally — Click to Enable";
+      } else {
+        activeToggleBtn.className = "portfolio-state-btn is-inactive";
+        activeToggleBtn.textContent = `\u25cb Outside ${state.jurisdictionSlice} Slice — Show All Global`;
+      }
+    }
+
+    const resetBtn = document.getElementById("instResetBtn");
+    setHidden(resetBtn, !hasRecordOverride(baseRec));
 
     els.inspectorBody.querySelectorAll("[data-mech]").forEach((btn) => {
       const code = btn.getAttribute("data-mech");
-      btn.classList.toggle("off", !eff.mechanisms.includes(code));
+      const active = eff.mechanisms.includes(code);
+      btn.classList.toggle("off", !active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
 
-    const effScaleVal = eff.effect_scale === undefined || eff.effect_scale === null ? 1.0 : Number(eff.effect_scale);
+    const effScaleVal =
+      eff.effect_scale === undefined || eff.effect_scale === null ? 1.0 : Number(eff.effect_scale);
     const hSlider = document.getElementById("instHorizon");
     const gSlider = document.getElementById("instGating");
     const sSlider = document.getElementById("instScale");
-    if (document.activeElement !== hSlider) hSlider.value = String(eff.horizon_years);
-    if (document.activeElement !== gSlider) gSlider.value = String(eff.gating_index);
-    if (document.activeElement !== sSlider) sSlider.value = String(effScaleVal);
-    document.getElementById("instHorizonVal").textContent = `${eff.horizon_years.toFixed(1)} yr`;
-    document.getElementById("instGatingVal").textContent = eff.gating_index.toFixed(2);
-    document.getElementById("instScaleVal").textContent = `${fmtSigned(effScaleVal, 2)}×`;
 
-    const sliderNote = document.getElementById("instSliderNote");
-    if (!eff.mechanisms.length || effScaleVal === 0) {
-      sliderNote.textContent = "Zero active weight — toggle a mechanism ON or move Polarity (s) away from 0.";
-    } else if (attr.raw_a_pos <= 0) {
-      sliderNote.textContent =
-        "No positive promised Abundance share at current polarity — Horizon (T) and ID Gating (g) apply only to promised surplus.";
+    if (sSlider && document.activeElement !== sSlider) {
+      sSlider.value = String(effScaleVal);
+    }
+    const sValEl = document.getElementById("instScaleVal");
+    if (sValEl) sValEl.textContent = `${fmtSigned(effScaleVal, 2)}\u00d7`;
+
+    els.inspectorBody.querySelectorAll("[data-scale-preset]").forEach((btn) => {
+      const target = Number(btn.getAttribute("data-scale-preset"));
+      btn.classList.toggle("active", Math.abs(target - effScaleVal) < 0.015);
+    });
+
+    // Context-aware visibility for Delivery Delay (T) and Access Conditionality / ID Gate (g)
+    const hasPositiveSurplus = attr.raw_a_pos > 1e-6;
+    const isMuted = !eff.mechanisms.length || Math.abs(effScaleVal) < 1e-6;
+    const isTimeDependent =
+      Number(baseRec.horizon_years) > 0 ||
+      Number(eff.horizon_years) > 0 ||
+      ["proposed_bill", "enacted_law", "executive_action"].includes(baseRec.tier) ||
+      state.simulateDelayIds.has(baseRec.id);
+
+    const hSliderWrap = document.getElementById("instHorizonSliderWrap");
+    const hFactPill = document.getElementById("instHorizonFactPill");
+    const hFactText = document.getElementById("instHorizonFactText");
+    const simDelayBtn = document.getElementById("instSimDelayBtn");
+    const gWrap = document.getElementById("instGatingWrap");
+
+    if (!hasPositiveSurplus) {
+      setHidden(hSliderWrap, true);
+      setHidden(hFactPill, false);
+      setHidden(simDelayBtn, true);
+      if (hFactText) {
+        hFactText.textContent = isMuted
+          ? "\u23f8 Event Muted (0.00\u00d7) \u2014 toggle a clause ON or move Enforcement (s) away from 0"
+          : "\u23f1 Immediate Day-1 Effect \u2014 control & safety obligations apply without future-surplus decay";
+      }
+    } else if (isTimeDependent) {
+      setHidden(hSliderWrap, false);
+      setHidden(hFactPill, true);
+      setHidden(simDelayBtn, true);
+      if (hSlider && document.activeElement !== hSlider) {
+        hSlider.value = String(eff.horizon_years);
+      }
+      const hValEl = document.getElementById("instHorizonVal");
+      if (hValEl) hValEl.textContent = `${Number(eff.horizon_years).toFixed(1)} yr`;
+      const hRetEl = document.getElementById("instHorizonRetention");
+      if (hRetEl) {
+        hRetEl.textContent = `Retains ${fmtPct(attr.temporal_discount_factor)} of promised surplus`;
+      }
     } else {
-      sliderNote.textContent = `Positive Abundance share (${fmtSigned(attr.raw_a_pos, 2)}) decays with T and transfers ${fmtPct(eff.gating_index)} into Orwell via β.`;
+      setHidden(hSliderWrap, true);
+      setHidden(hFactPill, false);
+      if (hFactText) {
+        hFactText.textContent = "\u2713 Live / Already Shipped (t = 0)";
+      }
+      setHidden(simDelayBtn, baseRec.tier !== "technical_release");
     }
 
-    document.getElementById("instMathTbody").innerHTML = `
-      <tr><td>1. Clause Weight (&tau;=${attr.tier_multiplier.toFixed(2)}, s=${fmtSigned(attr.effect_scale, 2)})</td><td class="pole-o">${fmtSigned(attr.raw_o)}</td><td class="pole-d">${fmtSigned(attr.raw_d)}</td><td class="pole-a">${fmtSigned(attr.raw_a)}</td></tr>
-      <tr><td>2. Time Decay (d=${attr.temporal_discount_factor.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.timed_o)}</td><td class="pole-d">${fmtSigned(attr.timed_d)}</td><td class="pole-a">${fmtSigned(attr.timed_a)}</td></tr>
-      <tr><td>3. Gating Transfer (+${attr.gated_transfer_to_o.toFixed(3)}&rarr;O)</td><td class="pole-o">${fmtSigned(attr.eff_o)}</td><td class="pole-d">${fmtSigned(attr.eff_d)}</td><td class="pole-a">${fmtSigned(attr.eff_a)}</td></tr>
-      <tr><td>4. Cross-Effects (C)</td><td class="pole-o">${fmtSigned(attr.coupling_o)}</td><td class="pole-d">${fmtSigned(attr.coupling_d)}</td><td class="pole-a">${fmtSigned(attr.coupling_a)}</td></tr>
-      <tr style="font-weight:700; color:var(--text);"><td>Net Shift (&Delta;p)</td><td class="pole-o">${fmtSigned(attr.net_o)}</td><td class="pole-d">${fmtSigned(attr.net_d)}</td><td class="pole-a">${fmtSigned(attr.net_a)}</td></tr>
-    `;
+    const showGating = hasPositiveSurplus && baseRec.tier !== "actor_signal";
+    setHidden(gWrap, !showGating);
+    if (showGating) {
+      if (gSlider && document.activeElement !== gSlider) {
+        gSlider.value = String(eff.gating_index);
+      }
+      const gValEl = document.getElementById("instGatingVal");
+      if (gValEl) gValEl.textContent = Number(eff.gating_index).toFixed(2);
+      const gTransEl = document.getElementById("instGatingTransfer");
+      if (gTransEl) {
+        gTransEl.textContent = `+${attr.gated_transfer_to_o.toFixed(2)} transferred to Orwell`;
+      }
+    }
+
+    const mathTbody = document.getElementById("instMathTbody");
+    if (mathTbody) {
+      mathTbody.innerHTML = `
+        <tr><td>1. Clause Weight (&tau;=${attr.tier_multiplier.toFixed(2)}, s=${fmtSigned(attr.effect_scale, 2)})</td><td class="pole-o">${fmtSigned(attr.raw_o)}</td><td class="pole-d">${fmtSigned(attr.raw_d)}</td><td class="pole-a">${fmtSigned(attr.raw_a)}</td></tr>
+        <tr><td>2. Time Decay (d=${attr.temporal_discount_factor.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.timed_o)}</td><td class="pole-d">${fmtSigned(attr.timed_d)}</td><td class="pole-a">${fmtSigned(attr.timed_a)}</td></tr>
+        <tr><td>3. Gating Transfer (+${attr.gated_transfer_to_o.toFixed(3)}&rarr;O)</td><td class="pole-o">${fmtSigned(attr.eff_o)}</td><td class="pole-d">${fmtSigned(attr.eff_d)}</td><td class="pole-a">${fmtSigned(attr.eff_a)}</td></tr>
+        <tr><td>4. Cross-Effects (C)</td><td class="pole-o">${fmtSigned(attr.coupling_o)}</td><td class="pole-d">${fmtSigned(attr.coupling_d)}</td><td class="pole-a">${fmtSigned(attr.coupling_a)}</td></tr>
+        <tr style="font-weight:700; color:var(--text);"><td>Net Shift (&Delta;p)</td><td class="pole-o">${fmtSigned(attr.net_o)}</td><td class="pole-d">${fmtSigned(attr.net_d)}</td><td class="pole-a">${fmtSigned(attr.net_a)}</td></tr>
+      `;
+    }
+  }
+
+  function populateProfileGroupButtons() {
+    if (!els.profileGroupButtons || !state.profiles.length) return;
+    const groupOrder = ["All"];
+    for (const p of state.profiles) {
+      if (p.group && !groupOrder.includes(p.group)) groupOrder.push(p.group);
+    }
+    els.profileGroupButtons.innerHTML = groupOrder
+      .map((g) => {
+        const count =
+          g === "All" ? state.profiles.length : state.profiles.filter((p) => p.group === g).length;
+        return `<button type="button" class="pill ${g === state.profileGroup ? "active" : ""}" data-pgroup="${escapeHtml(g)}">${escapeHtml(g)} (${count})</button>`;
+      })
+      .join("");
+    els.profileGroupButtons.querySelectorAll("[data-pgroup]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.profileGroup = btn.getAttribute("data-pgroup");
+        renderPlayers();
+      });
+    });
+  }
+
+  function ensureProfilesLoaded() {
+    if (state.profilesLoaded) return Promise.resolve();
+    if (state.profilesPromise) return state.profilesPromise;
+
+    state.profilesPromise = fetch("./profiles.json")
+      .then((res) => (res && res.ok ? res.json() : null))
+      .catch(() => null)
+      .then((profData) => {
+        const list =
+          (profData && Array.isArray(profData.profiles) ? profData.profiles : null) ||
+          (state.bundle && Array.isArray(state.bundle.profiles) ? state.bundle.profiles : []);
+        state.profiles = list;
+        state.profilesLoaded = true;
+        if (!state.selectedProfileId && list.length) {
+          state.selectedProfileId = list[0].id;
+        }
+        const countStr = String(list.length || (state.bundle && state.bundle.profile_count) || 0);
+        if (els.topProfileCount) els.topProfileCount.textContent = countStr;
+        if (els.profileCountBadge) els.profileCountBadge.textContent = countStr;
+        if (els.profilesNote) {
+          els.profilesNote.textContent =
+            (profData && profData.profiles_note) ||
+            state.profilesNoteText ||
+            "";
+        }
+        populateProfileGroupButtons();
+      });
+
+    return state.profilesPromise;
   }
 
   function renderPlayers() {
     if (!els.playersList || !els.playerDetail) return;
+    if (!state.profilesLoaded) {
+      els.playersList.innerHTML =
+        '<div style="color:var(--muted); font-size:0.84rem; padding:12px;">Loading verified profiles...</div>';
+      return;
+    }
 
     const query = state.profileQuery.trim().toLowerCase();
     const visible = state.profiles.filter((p) => {
@@ -779,7 +1318,7 @@
               <div class="player-row ${selected ? "selected" : ""}" data-profile="${escapeHtml(p.id)}">
                 <div>
                   <div class="player-name">${escapeHtml(p.name)}</div>
-                  <div class="player-sub">${escapeHtml(p.group)} · ${escapeHtml(p.role || "")}</div>
+                  <div class="player-sub">${escapeHtml(p.group)} &middot; ${escapeHtml(p.role || "")}</div>
                 </div>
                 <span class="lean-pill lean-${escapeHtml(leanCls)}">${escapeHtml(leanCls)}</span>
               </div>
@@ -831,7 +1370,7 @@
             <div style="margin-bottom:4px;">
               <span class="fact-pill fact-${label}">${label}</span>
               <span style="font-family:var(--mono); font-size:0.72rem; color:var(--muted);">${escapeHtml(q.date || "")}</span>
-              ${srcLink ? ` · ${srcLink}` : ""}
+              ${srcLink ? ` &middot; ${srcLink}` : ""}
             </div>
             <div>&ldquo;${escapeHtml(q.text)}&rdquo;</div>
           </div>
@@ -845,18 +1384,18 @@
 
     const filterBtnHtml =
       matchCount > 0
-        ? `<button type="button" class="btn primary" id="filterByActorBtn">Filter Ledger by ${escapeHtml(token)} (${matchCount})</button>`
-        : `<button type="button" class="btn" id="filterByActorBtn">Search Ledger for ${escapeHtml(token)} (0 current matches)</button>`;
+        ? `<button type="button" class="btn primary" id="filterByActorBtn">View ${matchCount} matching ${matchCount === 1 ? "law" : "laws"} in Explorer &rarr;</button>`
+        : `<button type="button" class="btn" id="filterByActorBtn">Search ${escapeHtml(token)} in Explorer (0 matches) &rarr;</button>`;
 
     els.playerDetail.innerHTML = `
       <div class="player-header">
         <div>
-          <strong style="color:var(--text); font-size:1.02rem;">${escapeHtml(activeProfile.name)}</strong>
+          <strong style="color:var(--text); font-size:1.05rem;">${escapeHtml(activeProfile.name)}</strong>
           <div class="player-sub">${escapeHtml(activeProfile.role || "")}${roleSourceLink}</div>
         </div>
-        <span class="badge">${escapeHtml(activeProfile.group)} · ${escapeHtml(activeProfile.type)}</span>
+        <span class="badge">${escapeHtml(activeProfile.group)} &middot; ${escapeHtml(activeProfile.type)}</span>
       </div>
-      <p style="margin:10px 0 6px; font-size:0.85rem; color:var(--text);">${escapeHtml(activeProfile.summary || "")}</p>
+      <p style="margin:10px 0 6px; font-size:0.86rem; color:var(--text);">${escapeHtml(activeProfile.summary || "")}</p>
       <div class="player-links">
         ${filterBtnHtml}
         ${linkBtns}
@@ -877,11 +1416,15 @@
         state.searchQuery = token;
         state.jurisdictionSlice = "ALL";
         state.filterMode = "all";
-        els.searchInput.value = token;
+        if (els.searchInput) els.searchInput.value = token;
+        const qLower = token.trim().toLowerCase();
+        const firstMatch = state.records.find((r) =>
+          `${r.title} ${r.actors.join(" ")} ${r.section_or_quote}`.toLowerCase().includes(qLower)
+        );
+        if (firstMatch) state.selectedId = firstMatch.id;
+        setView("explorer");
         render();
-        if (els.ledgerSection) {
-          els.ledgerSection.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
   }
@@ -895,34 +1438,36 @@
     };
     const active = activeRecords();
     const portfolio = Engine.projectPortfolio(active, lens, options);
-    // O(1) attribution cache — avoids re-scoring every active record in renderLedger/renderInspector
     const attrById = new Map(portfolio.attributions.map((a) => [a.id, a]));
 
     const f = portfolio.final;
     const p0 = portfolio.prior;
 
-    els.valO.textContent = fmtPct(f.p_orwell);
-    els.valD.textContent = fmtPct(f.p_doom);
-    els.valA.textContent = fmtPct(f.p_abundance);
-    els.valS.textContent = fmtPct(f.p_stasis);
-    els.deltaO.textContent = fmtDeltaPts(f.p_orwell, p0.p_orwell);
-    els.deltaD.textContent = fmtDeltaPts(f.p_doom, p0.p_doom);
-    els.deltaA.textContent = fmtDeltaPts(f.p_abundance, p0.p_abundance);
-    els.cumO.textContent = `Net shift ${fmtSigned(f.cumulative_w_o)} · prior ${fmtPct(p0.p_orwell)}`;
-    els.cumD.textContent = `Net shift ${fmtSigned(f.cumulative_w_d)} · prior ${fmtPct(p0.p_doom)}`;
-    els.cumA.textContent = `Net shift ${fmtSigned(f.cumulative_w_a)} · prior ${fmtPct(p0.p_abundance)}`;
-    els.dominantBadge.textContent = `Leaning ${f.dominant_pole}`;
-    els.activeCount.textContent = `${active.length} active · prior ${fmtPct(p0.p_stasis)}`;
-    els.lensLabel.textContent = `Lens: ${lens.name}${state.jurisdictionSlice !== "ALL" ? ` · ${state.jurisdictionSlice}` : ""}`;
-    els.lensDesc.textContent = lens.description || "";
-    els.halfLifeVal.textContent = `${lens.half_life_years.toFixed(1)} yr`;
-    els.betaVal.textContent = lens.gated_transfer_beta.toFixed(2);
-    els.halfLifeSlider.value = String(lens.half_life_years);
-    els.betaSlider.value = String(lens.gated_transfer_beta);
+    renderHorizonMeter(f, p0);
+    renderGlobalSensitivity(active, attrById, lens);
 
-    els.lensButtons.querySelectorAll("button").forEach((b) => {
-      b.classList.toggle("active", b.getAttribute("data-lens") === state.activeLensId);
-    });
+    if (els.valO) els.valO.textContent = fmtPct(f.p_orwell);
+    if (els.valD) els.valD.textContent = fmtPct(f.p_doom);
+    if (els.valA) els.valA.textContent = fmtPct(f.p_abundance);
+    if (els.valS) els.valS.textContent = fmtPct(f.p_stasis);
+    if (els.deltaO) els.deltaO.textContent = fmtDeltaPts(f.p_orwell, p0.p_orwell);
+    if (els.deltaD) els.deltaD.textContent = fmtDeltaPts(f.p_doom, p0.p_doom);
+    if (els.deltaA) els.deltaA.textContent = fmtDeltaPts(f.p_abundance, p0.p_abundance);
+    if (els.cumO) els.cumO.textContent = `Net shift ${fmtSigned(f.cumulative_w_o)} · prior ${fmtPct(p0.p_orwell)}`;
+    if (els.cumD) els.cumD.textContent = `Net shift ${fmtSigned(f.cumulative_w_d)} · prior ${fmtPct(p0.p_doom)}`;
+    if (els.cumA) els.cumA.textContent = `Net shift ${fmtSigned(f.cumulative_w_a)} · prior ${fmtPct(p0.p_abundance)}`;
+    if (els.dominantBadge) els.dominantBadge.textContent = `Leaning ${f.dominant_pole}`;
+    if (els.activeCount) els.activeCount.textContent = `${active.length} active · prior ${fmtPct(p0.p_stasis)}`;
+    if (els.lensLabel) {
+      els.lensLabel.textContent = `Lens: ${lens.name}${state.jurisdictionSlice !== "ALL" ? ` · ${state.jurisdictionSlice}` : ""}`;
+    }
+    if (els.lensDesc) els.lensDesc.textContent = lens.description || "";
+
+    if (els.lensButtons) {
+      els.lensButtons.querySelectorAll("button").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-lens") === state.activeLensId);
+      });
+    }
     if (els.jurButtons) {
       els.jurButtons.querySelectorAll("[data-jur]").forEach((b) => {
         b.classList.toggle("active", b.getAttribute("data-jur") === state.jurisdictionSlice);
@@ -932,39 +1477,105 @@
       b.classList.toggle("active", b.getAttribute("data-filter") === state.filterMode);
     });
 
+    syncWorkspaceDom();
+    syncInspectorDrawerDom();
     syncUrlParams();
     renderSimplex(portfolio);
     renderTimeline(portfolio);
     renderLedger(lens, options, attrById);
     renderInspector(lens, options, attrById);
-    renderPlayers();
+    if (state.activeView === "players") {
+      renderPlayers();
+    }
+  }
+
+  function isEditableTarget(target) {
+    if (!target || !target.tagName) return false;
+    const tag = target.tagName.toUpperCase();
+    if (tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable) return true;
+    if (tag === "INPUT") {
+      const type = String(target.type || "").toLowerCase();
+      return type !== "checkbox" && type !== "button";
+    }
+    return false;
   }
 
   function wireControls() {
-    els.toggleSignals.addEventListener("change", () => {
-      state.includeSignals = els.toggleSignals.checked;
-      render();
+    window.addEventListener("resize", () => { syncInspectorDrawerDom(); });
+    document.querySelectorAll("[data-view-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setView(btn.getAttribute("data-view-tab"));
+      });
     });
-    els.toggleCoupling.addEventListener("change", () => {
-      state.enableCoupling = els.toggleCoupling.checked;
-      render();
-    });
-    els.toggleAssumeEnacted.addEventListener("change", () => {
-      state.assumeEnacted = els.toggleAssumeEnacted.checked;
-      render();
-    });
-    els.halfLifeSlider.addEventListener("input", () => {
-      state.halfLifeOverride = Number(els.halfLifeSlider.value);
-      render();
-    });
-    els.betaSlider.addEventListener("input", () => {
-      state.betaOverride = Number(els.betaSlider.value);
-      render();
-    });
-    els.searchInput.addEventListener("input", () => {
-      state.searchQuery = els.searchInput.value;
-      render();
-    });
+
+    if (els.brandHomeLink) {
+      els.brandHomeLink.addEventListener("click", (ev) => {
+        if (state.activeView !== "explorer") {
+          ev.preventDefault();
+          setView("explorer");
+        }
+      });
+    }
+
+    if (els.backToExplorerBtn) {
+      els.backToExplorerBtn.addEventListener("click", () => {
+        setView("explorer");
+      });
+    }
+
+    if (els.assumptionsToggleBtn) {
+      els.assumptionsToggleBtn.addEventListener("click", () => {
+        setAssumptionsOpen(!state.assumptionsOpen);
+      });
+    }
+
+    if (els.closeInspectorBtn) {
+      els.closeInspectorBtn.addEventListener("click", () => {
+        closeInspectorDrawer();
+      });
+    }
+    if (els.inspectorBackdrop) {
+      els.inspectorBackdrop.addEventListener("click", () => {
+        closeInspectorDrawer();
+      });
+    }
+
+    if (els.toggleSignals) {
+      els.toggleSignals.addEventListener("change", () => {
+        state.includeSignals = els.toggleSignals.checked;
+        render();
+      });
+    }
+    if (els.toggleCoupling) {
+      els.toggleCoupling.addEventListener("change", () => {
+        state.enableCoupling = els.toggleCoupling.checked;
+        render();
+      });
+    }
+    if (els.toggleAssumeEnacted) {
+      els.toggleAssumeEnacted.addEventListener("change", () => {
+        state.assumeEnacted = els.toggleAssumeEnacted.checked;
+        render();
+      });
+    }
+    if (els.halfLifeSlider) {
+      els.halfLifeSlider.addEventListener("input", () => {
+        state.halfLifeOverride = Number(els.halfLifeSlider.value);
+        render();
+      });
+    }
+    if (els.betaSlider) {
+      els.betaSlider.addEventListener("input", () => {
+        state.betaOverride = Number(els.betaSlider.value);
+        render();
+      });
+    }
+    if (els.searchInput) {
+      els.searchInput.addEventListener("input", () => {
+        state.searchQuery = els.searchInput.value;
+        render();
+      });
+    }
     if (els.sortSelect) {
       els.sortSelect.addEventListener("change", () => {
         state.sortMode = els.sortSelect.value;
@@ -984,12 +1595,12 @@
         syncUrlParams();
         try {
           await navigator.clipboard.writeText(window.location.href);
-          els.shareViewBtn.textContent = "Copied Link \u2713";
+          els.shareViewBtn.textContent = "Copied \u2713";
         } catch (_e) {
-          els.shareViewBtn.textContent = "URL Updated \u2713";
+          els.shareViewBtn.textContent = "URL Ready \u2713";
         }
         setTimeout(() => {
-          els.shareViewBtn.textContent = "Share View";
+          els.shareViewBtn.textContent = "Share";
         }, 1800);
       });
     }
@@ -997,7 +1608,8 @@
       els.clearFilterBtn.addEventListener("click", () => {
         state.searchQuery = "";
         state.jurisdictionSlice = "ALL";
-        els.searchInput.value = "";
+        state.filterMode = "all";
+        if (els.searchInput) els.searchInput.value = "";
         render();
       });
     }
@@ -1013,185 +1625,228 @@
         render();
       });
     });
-    els.resetAllBtn.addEventListener("click", () => {
-      state.activeLensId = "balanced";
-      state.jurisdictionSlice = "ALL";
-      state.sortMode = "newest";
-      state.halfLifeOverride = null;
-      state.betaOverride = null;
-      state.includeSignals = true;
-      state.enableCoupling = true;
-      state.assumeEnacted = false;
-      state.filterMode = "all";
-      state.searchQuery = "";
-      state.overrides.clear();
-      state.renderedInspectorId = null;
-      state.enabledIds = defaultEnabledIds(state.records);
-      els.searchInput.value = "";
-      if (els.sortSelect) els.sortSelect.value = "newest";
-      els.toggleSignals.checked = true;
-      els.toggleCoupling.checked = true;
-      els.toggleAssumeEnacted.checked = false;
-      render();
-    });
+
+    if (els.resetAllBtn) {
+      els.resetAllBtn.addEventListener("click", () => {
+        state.activeLensId = "balanced";
+        state.jurisdictionSlice = "ALL";
+        state.sortMode = "newest";
+        state.halfLifeOverride = null;
+        state.betaOverride = null;
+        state.includeSignals = true;
+        state.enableCoupling = true;
+        state.assumeEnacted = false;
+        state.filterMode = "all";
+        state.searchQuery = "";
+        state.customParamRaw = null;
+        state.overrides.clear();
+        state.simulateDelayIds.clear();
+        state.renderedInspectorId = null;
+        state.enabledIds = defaultEnabledIds(state.records);
+        if (els.searchInput) els.searchInput.value = "";
+        if (els.sortSelect) els.sortSelect.value = "newest";
+        if (els.toggleSignals) els.toggleSignals.checked = true;
+        if (els.toggleCoupling) els.toggleCoupling.checked = true;
+        if (els.toggleAssumeEnacted) els.toggleAssumeEnacted.checked = false;
+        render();
+      });
+    }
 
     // X Scout JSONL modal
-    els.openScoutBtn.addEventListener("click", () => {
-      els.scoutModal.classList.add("open");
-      els.scoutStatus.textContent = "";
-    });
-    els.closeScoutBtn.addEventListener("click", () => {
-      els.scoutModal.classList.remove("open");
-    });
-    els.scoutModal.addEventListener("click", (ev) => {
-      if (ev.target === els.scoutModal) els.scoutModal.classList.remove("open");
-    });
-    document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape" && els.scoutModal.classList.contains("open")) {
+    if (els.openScoutBtn) {
+      els.openScoutBtn.addEventListener("click", () => {
+        els.scoutModal.classList.add("open");
+        els.scoutStatus.textContent = "";
+      });
+    }
+    if (els.closeScoutBtn) {
+      els.closeScoutBtn.addEventListener("click", () => {
         els.scoutModal.classList.remove("open");
-      }
-    });
-    els.ingestScoutBtn.addEventListener("click", () => {
-      const lines = els.scoutTextarea.value
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter((l) => l && !l.startsWith("#"));
-      if (!lines.length) {
-        els.scoutStatus.className = "error-msg";
-        els.scoutStatus.textContent = "Paste at least one JSONL line.";
+      });
+    }
+    if (els.scoutModal) {
+      els.scoutModal.addEventListener("click", (ev) => {
+        if (ev.target === els.scoutModal) els.scoutModal.classList.remove("open");
+      });
+    }
+
+    // Keyboard ergonomics: Escape closes modal -> drawer -> assumptions; Up/Down steps stream
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        if (els.scoutModal && els.scoutModal.classList.contains("open")) {
+          els.scoutModal.classList.remove("open");
+          return;
+        }
+        if (state.inspectorDrawerOpen) {
+          closeInspectorDrawer();
+          return;
+        }
+        if (state.assumptionsOpen) {
+          setAssumptionsOpen(false);
+        }
         return;
       }
-      const parsed = [];
-      for (let i = 0; i < lines.length; i++) {
-        try {
-          const obj = JSON.parse(lines[i]);
-          if (!obj.id || !obj.title || !obj.tier || !Array.isArray(obj.mechanisms) || !obj.mechanisms.length) {
-            throw new Error("Missing required fields (id, title, tier, mechanisms).");
-          }
-          const effScale = obj.effect_scale !== undefined ? Number(obj.effect_scale) : 1.0;
-          Engine.scoreInstrument(
-            {
-              id: obj.id,
-              date: obj.date || "2026-12-15",
-              tier: obj.tier,
+
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+        if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+        if (state.activeView !== "explorer") return;
+        if (els.scoutModal && els.scoutModal.classList.contains("open")) return;
+        if (isEditableTarget(document.activeElement)) return;
+        const ids = state.visibleRecordIds;
+        if (!ids.length) return;
+        ev.preventDefault();
+        const curIdx = ids.indexOf(state.selectedId);
+        const delta = ev.key === "ArrowDown" ? 1 : -1;
+        const nextIdx =
+          curIdx === -1
+            ? 0
+            : Math.max(0, Math.min(ids.length - 1, curIdx + delta));
+        selectInstrument(ids[nextIdx], { openDrawer: false, scrollRow: true });
+      }
+    });
+
+    if (els.ingestScoutBtn) {
+      els.ingestScoutBtn.addEventListener("click", () => {
+        const lines = els.scoutTextarea.value
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l && !l.startsWith("#"));
+        if (!lines.length) {
+          els.scoutStatus.className = "error-msg";
+          els.scoutStatus.textContent = "Paste at least one JSONL line.";
+          return;
+        }
+        const parsed = [];
+        for (let i = 0; i < lines.length; i++) {
+          try {
+            const obj = JSON.parse(lines[i]);
+            if (!obj.id || !obj.title || !obj.tier || !Array.isArray(obj.mechanisms) || !obj.mechanisms.length) {
+              throw new Error("Missing required fields (id, title, tier, mechanisms).");
+            }
+            const effScale = obj.effect_scale !== undefined ? Number(obj.effect_scale) : 1.0;
+            Engine.scoreInstrument(
+              {
+                id: obj.id,
+                date: obj.date || "2026-12-15",
+                tier: obj.tier,
+                mechanisms: obj.mechanisms,
+                horizon_years: Number(obj.horizon_years || 0),
+                gating_index: Number(obj.gating_index || 0),
+                delivery_reliability: Number(obj.delivery_reliability || 0.8),
+                effect_scale: effScale,
+              },
+              currentLens()
+            );
+            parsed.push({
+              id: String(obj.id),
+              date: String(obj.date || "2026-12-15"),
+              title: String(obj.title),
+              tier: String(obj.tier),
+              jurisdiction: String(obj.jurisdiction || "GLOBAL"),
+              actors: Array.isArray(obj.actors) ? obj.actors.map(String) : ["X Scout"],
+              source_url: String(obj.source_url || "https://x.com"),
+              section_or_quote: String(obj.section_or_quote || ""),
               mechanisms: obj.mechanisms,
               horizon_years: Number(obj.horizon_years || 0),
               gating_index: Number(obj.gating_index || 0),
               delivery_reliability: Number(obj.delivery_reliability || 0.8),
               effect_scale: effScale,
-            },
-            currentLens()
-          );
-          parsed.push({
-            id: String(obj.id),
-            date: String(obj.date || "2026-12-15"),
-            title: String(obj.title),
-            tier: String(obj.tier),
-            jurisdiction: String(obj.jurisdiction || "GLOBAL"),
-            actors: Array.isArray(obj.actors) ? obj.actors.map(String) : ["X Scout"],
-            source_url: String(obj.source_url || "https://x.com"),
-            section_or_quote: String(obj.section_or_quote || ""),
-            mechanisms: obj.mechanisms,
-            horizon_years: Number(obj.horizon_years || 0),
-            gating_index: Number(obj.gating_index || 0),
-            delivery_reliability: Number(obj.delivery_reliability || 0.8),
-            effect_scale: effScale,
-            status: obj.status ? String(obj.status) : "active",
-            falsifiable_12m_indicator: String(obj.falsifiable_12m_indicator || "Pending checkpoint"),
-            notes: obj.notes ? String(obj.notes) : null,
-          });
-        } catch (err) {
-          els.scoutStatus.className = "error-msg";
-          els.scoutStatus.textContent = `Line ${i + 1}: ${err.message}`;
-          return;
+              status: obj.status ? String(obj.status) : "active",
+              falsifiable_12m_indicator: String(obj.falsifiable_12m_indicator || "Pending checkpoint"),
+              notes: obj.notes ? String(obj.notes) : null,
+            });
+          } catch (err) {
+            els.scoutStatus.className = "error-msg";
+            els.scoutStatus.textContent = `Line ${i + 1}: ${err.message}`;
+            return;
+          }
         }
-      }
 
-      let added = 0;
-      for (const rec of parsed) {
-        if (!state.records.some((r) => r.id === rec.id)) {
-          state.records.push(rec);
-          state.enabledIds.add(rec.id);
-          state.selectedId = rec.id;
-          added++;
+        let added = 0;
+        for (const rec of parsed) {
+          if (!state.records.some((r) => r.id === rec.id)) {
+            state.records.push(rec);
+            state.enabledIds.add(rec.id);
+            state.selectedId = rec.id;
+            added++;
+          }
         }
-      }
-      state.records.sort((a, b) =>
-        a.date !== b.date ? cmpOrdinal(a.date, b.date) : cmpOrdinal(a.id, b.id)
-      );
-      els.scoutStatus.className = "ok-msg";
-      els.scoutStatus.textContent = `Injected ${added} new record(s) into live simplex.`;
-      render();
-    });
+        state.records.sort((a, b) =>
+          a.date !== b.date ? cmpOrdinal(a.date, b.date) : cmpOrdinal(a.id, b.id)
+        );
+        els.scoutStatus.className = "ok-msg";
+        els.scoutStatus.textContent = `Injected ${added} new record(s) into live simplex.`;
+        if (state.activeView !== "explorer") {
+          setView("explorer");
+        }
+        render();
+      });
+    }
   }
 
   async function init() {
     wireControls();
-    const [dataRes, profRes] = await Promise.all([
-      fetch("./data.json"),
-      fetch("./profiles.json").catch(() => null),
-    ]);
+    setAssumptionsOpen(false);
+
+    const dataRes = await fetch("./data.json");
     if (!dataRes.ok) throw new Error(`Failed to load ./data.json (${dataRes.status})`);
     const bundle = await dataRes.json();
-    let profData = null;
-    if (profRes && profRes.ok) {
-      profData = await profRes.json();
-    }
 
     state.bundle = bundle;
     state.lenses = bundle.lenses;
     state.records = bundle.records;
-    state.profiles =
-      (profData && Array.isArray(profData.profiles) ? profData.profiles : null) ||
-      (Array.isArray(bundle.profiles) ? bundle.profiles : []);
+    state.profilesNoteText = bundle.profiles_note || "";
     state.enabledIds = defaultEnabledIds(bundle.records);
     state.selectedId = bundle.records.length ? bundle.records[bundle.records.length - 1].id : null;
-    state.selectedProfileId = state.profiles.length ? state.profiles[0].id : null;
 
-    els.datasetDigest.textContent = `sha256: ${bundle.dataset_sha256.slice(0, 12)}`;
-    if (els.topProfileCount) els.topProfileCount.textContent = String(state.profiles.length);
-    if (els.profileCountBadge) els.profileCountBadge.textContent = String(state.profiles.length);
-    if (els.profilesNote) {
-      els.profilesNote.textContent =
-        (profData && profData.profiles_note) || bundle.profiles_note || "";
+    if (els.datasetDigest) {
+      els.datasetDigest.textContent = `sha256: ${bundle.dataset_sha256.slice(0, 12)}`;
     }
+    const initialProfCount = String(
+      bundle.profile_count || (Array.isArray(bundle.profiles) ? bundle.profiles.length : 0)
+    );
+    if (els.topProfileCount) els.topProfileCount.textContent = initialProfCount;
+    if (els.profileCountBadge) els.profileCountBadge.textContent = initialProfCount;
+    if (els.profilesNote) els.profilesNote.textContent = state.profilesNoteText;
 
-    els.lensButtons.innerHTML = state.lenses
-      .map((l) => `<button type="button" class="btn" data-lens="${escapeHtml(l.id)}">${escapeHtml(l.name)}</button>`)
-      .join("");
-    els.lensButtons.querySelectorAll("[data-lens]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.activeLensId = btn.getAttribute("data-lens");
-        state.halfLifeOverride = null;
-        state.betaOverride = null;
-        render();
-      });
-    });
-
-    if (els.profileGroupButtons) {
-      const groupOrder = ["All"];
-      for (const p of state.profiles) {
-        if (p.group && !groupOrder.includes(p.group)) groupOrder.push(p.group);
-      }
-      els.profileGroupButtons.innerHTML = groupOrder
-        .map((g) => {
-          const count = g === "All" ? state.profiles.length : state.profiles.filter((p) => p.group === g).length;
-          return `<button type="button" class="btn ${g === "All" ? "active" : ""}" data-pgroup="${escapeHtml(g)}">${escapeHtml(g)} (${count})</button>`;
-        })
+    if (els.lensButtons) {
+      els.lensButtons.innerHTML = state.lenses
+        .map(
+          (l) =>
+            `<button type="button" class="pill" data-lens="${escapeHtml(l.id)}">${escapeHtml(l.name)}</button>`
+        )
         .join("");
-      els.profileGroupButtons.querySelectorAll("[data-pgroup]").forEach((btn) => {
+      els.lensButtons.querySelectorAll("[data-lens]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.profileGroup = btn.getAttribute("data-pgroup");
-          renderPlayers();
+          state.activeLensId = btn.getAttribute("data-lens");
+          state.halfLifeOverride = null;
+          state.betaOverride = null;
+          render();
         });
       });
     }
 
     applyUrlParams();
     render();
+
+    // Lazy-load ./profiles.json immediately if starting in Players view, else during browser idle
+    if (state.activeView === "players") {
+      await ensureProfilesLoaded();
+      renderPlayers();
+    } else {
+      const scheduleIdle =
+        typeof window.requestIdleCallback === "function"
+          ? window.requestIdleCallback
+          : (cb) => setTimeout(cb, 120);
+      scheduleIdle(() => {
+        ensureProfilesLoaded();
+      });
+    }
   }
 
   init().catch((err) => {
-    els.inspectorBody.innerHTML = `<div class="error-msg">Initialization error: ${escapeHtml(err.message)}</div>`;
+    if (els.inspectorBody) {
+      els.inspectorBody.innerHTML = `<div class="error-msg">Initialization error: ${escapeHtml(err.message)}</div>`;
+    }
   });
 })();
