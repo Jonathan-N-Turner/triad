@@ -3,6 +3,38 @@
 
   const Engine = window.TriadEngine;
 
+  const TIER_LABELS = {
+    enacted_law: "Enacted Law",
+    executive_action: "Executive Action",
+    technical_release: "Tech Release",
+    proposed_bill: "Proposed Bill",
+    actor_signal: "Public Signal",
+  };
+
+  const MECHANISM_LABELS = {
+    mandatory_id_kyc: "Mandatory ID / KYC",
+    central_licensing_gate: "Central Licensing Gate",
+    open_weight_restriction: "Open-Weight Restriction",
+    open_weight_release: "Open-Weight Release",
+    compute_reporting_threshold: "Compute Reporting",
+    state_patchwork_preemption: "Federal Preemption",
+    energy_permitting_expansion: "Energy & Grid Permitting",
+    conditional_benefit_gating: "Conditional Benefit Gating",
+    safety_eval_transparency: "Safety Eval Transparency",
+    local_hardware_capability: "Local Hardware Capability",
+    export_compute_control: "Compute Export Control",
+    liability_safe_harbor: "Liability Safe Harbor",
+    anti_surveillance_sovereignty: "Anti-Surveillance & Sovereignty",
+  };
+
+  function tierLabel(code) {
+    return TIER_LABELS[code] || code;
+  }
+
+  function mechLabel(code) {
+    return MECHANISM_LABELS[code] || code;
+  }
+
   // Same code-unit order as engine/math_core.py and web/engine.js.
   function cmpOrdinal(left, right) {
     if (left < right) return -1;
@@ -32,7 +64,6 @@
   }
 
   function actorSearchToken(profile) {
-    // Strip parenthetical clarifications like "xAI (now SpaceX Super Intelligence, SpaceXSI)"
     const raw = String(profile.name || "").replace(/\s*\([^)]*\)/g, "").trim();
     return raw || String(profile.name || "");
   }
@@ -105,6 +136,9 @@
     betaSlider: document.getElementById("betaSlider"),
     betaVal: document.getElementById("betaVal"),
     searchInput: document.getElementById("searchInput"),
+    activeFilterBar: document.getElementById("activeFilterBar"),
+    activeFilterText: document.getElementById("activeFilterText"),
+    clearFilterBtn: document.getElementById("clearFilterBtn"),
     ledgerSection: document.getElementById("ledgerSection"),
     ledgerList: document.getElementById("ledgerList"),
     ledgerStats: document.getElementById("ledgerStats"),
@@ -135,7 +169,7 @@
 
   function fmtDeltaPct(now, prior) {
     const d = (now - prior) * 100;
-    return `${d >= 0 ? "+" : ""}${d.toFixed(1)}%`;
+    return `${d >= 0 ? "+" : ""}${d.toFixed(1)} pts`;
   }
 
   function currentLens() {
@@ -174,49 +208,52 @@
       };
     }
 
+    const titleById = new Map(state.records.map((r) => [r.id, r.title]));
+
     const parts = [];
-    // Grid lines (25%, 50%, 75%)
     for (const frac of [0.25, 0.5, 0.75]) {
       const p1 = { x: vO.x + frac * (vA.x - vO.x), y: vO.y + frac * (vA.y - vO.y) };
       const p2 = { x: vD.x + frac * (vA.x - vD.x), y: vD.y + frac * (vA.y - vD.y) };
-      parts.push(`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#1f293d" stroke-width="1" />`);
+      parts.push(`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#1c2538" stroke-width="1" />`);
     }
 
-    // Main triangle
     parts.push(
-      `<polygon points="${vA.x},${vA.y} ${vO.x},${vO.y} ${vD.x},${vD.y}" fill="rgba(17,22,34,0.65)" stroke="#334155" stroke-width="1.6" />`
+      `<polygon points="${vA.x},${vA.y} ${vO.x},${vO.y} ${vD.x},${vD.y}" fill="rgba(16,22,35,0.72)" stroke="#334155" stroke-width="1.6" />`
     );
 
-    // Vertex labels
-    parts.push(`<text x="${vA.x}" y="22" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700" font-family="monospace">p(ABUNDANCE)</text>`);
-    parts.push(`<text x="${vO.x - 4}" y="358" text-anchor="start" fill="#f43f5e" font-size="13" font-weight="700" font-family="monospace">p(ORWELL)</text>`);
-    parts.push(`<text x="${vD.x + 4}" y="358" text-anchor="end" fill="#f59e0b" font-size="13" font-weight="700" font-family="monospace">p(DOOM)</text>`);
+    parts.push(`<text x="${vA.x}" y="22" text-anchor="middle" fill="#10b981" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">p(ABUNDANCE)</text>`);
+    parts.push(`<text x="${vO.x - 4}" y="358" text-anchor="start" fill="#f43f5e" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">p(ORWELL)</text>`);
+    parts.push(`<text x="${vD.x + 4}" y="358" text-anchor="end" fill="#f59e0b" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">p(DOOM)</text>`);
 
-    // Trajectory polyline
     const pts = [toXY(portfolio.prior), ...portfolio.trajectory.map((t) => toXY(t.state))];
     const polyStr = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-    parts.push(`<polyline points="${polyStr}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.75" />`);
+    parts.push(`<polyline points="${polyStr}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.78" />`);
 
-    // Prior marker
+    // Prior marker + subtle label
     parts.push(
-      `<circle cx="${pts[0].x.toFixed(1)}" cy="${pts[0].y.toFixed(1)}" r="5" fill="#090c12" stroke="#94a3b8" stroke-width="2"><title>Prior state</title></circle>`
+      `<circle cx="${pts[0].x.toFixed(1)}" cy="${pts[0].y.toFixed(1)}" r="5" fill="#090c12" stroke="#94a3b8" stroke-width="2"><title>Starting prior state</title></circle>`
+    );
+    parts.push(
+      `<text x="${(pts[0].x + 9).toFixed(1)}" y="${(pts[0].y + 4).toFixed(1)}" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">Start</text>`
     );
 
-    // Intermediate milestone dots
     portfolio.trajectory.forEach((step, idx) => {
       const p = pts[idx + 1];
       const isSelected = step.instrument_id === state.selectedId;
       const isFinal = idx === portfolio.trajectory.length - 1;
       if (isFinal) return;
+      const tipTitle = titleById.get(step.instrument_id) || step.instrument_id;
       parts.push(
-        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isSelected ? 6 : 3.6}" fill="${isSelected ? "#38bdf8" : "#cbd5e1"}" opacity="0.9" style="cursor:pointer" data-inst="${escapeHtml(step.instrument_id)}"><title>${escapeHtml(step.date)}: ${escapeHtml(step.instrument_id)}</title></circle>`
+        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isSelected ? 6 : 3.6}" fill="${isSelected ? "#38bdf8" : "#cbd5e1"}" opacity="0.9" style="cursor:pointer" data-inst="${escapeHtml(step.instrument_id)}"><title>${escapeHtml(step.date)}: ${escapeHtml(tipTitle)}</title></circle>`
       );
     });
 
-    // Final point
     const last = pts[pts.length - 1];
-    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="12" fill="rgba(56,189,248,0.18)" />`);
-    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.8"><title>Current Portfolio State</title></circle>`);
+    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="12" fill="rgba(56,189,248,0.2)" />`);
+    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.8"><title>Current portfolio state</title></circle>`);
+    parts.push(
+      `<text x="${(last.x + 12).toFixed(1)}" y="${(last.y + 4).toFixed(1)}" fill="#e0f2fe" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">Now</text>`
+    );
 
     els.simplexSvg.innerHTML = parts.join("");
     els.simplexSvg.querySelectorAll("[data-inst]").forEach((node) => {
@@ -245,8 +282,8 @@
     const parts = [];
     for (const pct of [0, 0.25, 0.5, 0.75, 1.0]) {
       const y = padT + innerH * (1 - pct);
-      parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1f293d" stroke-width="1" />`);
-      parts.push(`<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10" font-family="monospace">${Math.round(pct * 100)}%</text>`);
+      parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1c2538" stroke-width="1" />`);
+      parts.push(`<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">${Math.round(pct * 100)}%</text>`);
     }
 
     const denom = Math.max(1, states.length - 1);
@@ -268,11 +305,10 @@
       parts.push(`<polyline points="${coords}" fill="none" stroke="${s.color}" stroke-width="2.2" />`);
     }
 
-    // X labels (first, middle, last)
     const idxs = Array.from(new Set([0, Math.floor(denom / 2), denom]));
     for (const i of idxs) {
       const x = padL + (innerW * i) / denom;
-      parts.push(`<text x="${x}" y="${H - 6}" text-anchor="middle" fill="#8b9bb4" font-size="10" font-family="monospace">${escapeHtml(states[i].label)}</text>`);
+      parts.push(`<text x="${x}" y="${H - 6}" text-anchor="middle" fill="#8b9bb4" font-size="10" font-family="JetBrains Mono, monospace">${escapeHtml(states[i].label)}</text>`);
     }
 
     els.timelineSvg.innerHTML = parts.join("");
@@ -284,40 +320,52 @@
       if (state.filterMode === "hard" && r.tier === "actor_signal") return false;
       if (state.filterMode === "signals" && r.tier !== "actor_signal") return false;
       if (!query) return true;
-      const hay = `${r.title} ${r.id} ${r.jurisdiction} ${r.actors.join(" ")} ${r.mechanisms.join(" ")} ${r.section_or_quote}`.toLowerCase();
+      const mechWords = r.mechanisms.map(mechLabel).join(" ");
+      const hay = `${r.title} ${r.id} ${r.jurisdiction} ${tierLabel(r.tier)} ${r.actors.join(" ")} ${r.mechanisms.join(" ")} ${mechWords} ${r.section_or_quote}`.toLowerCase();
       return hay.includes(query);
     });
+
+    if (els.activeFilterBar && els.activeFilterText) {
+      if (query) {
+        els.activeFilterBar.classList.add("visible");
+        els.activeFilterText.textContent = `Showing ${visible.length} match(es) for "${state.searchQuery.trim()}"`;
+      } else {
+        els.activeFilterBar.classList.remove("visible");
+      }
+    }
 
     const activeTotal = activeRecords().length;
     els.ledgerStats.textContent = `${activeTotal} active / ${state.records.length} total`;
 
-    els.ledgerList.innerHTML = visible
-      .map((rec) => {
-        const eff = effectiveRecord(rec);
-        const attr = Engine.scoreInstrument(eff, lens, options);
-        const checked = state.enabledIds.has(rec.id) && (state.includeSignals || rec.tier !== "actor_signal");
-        const selected = rec.id === state.selectedId;
-        const optInBadge =
-          rec.notes === "opt_in_benchmark"
-            ? '<span class="optin-tag">OPT-IN STRESS CASE</span>'
-            : "";
-        return `
-          <div class="inst-row ${selected ? "selected" : ""} ${checked ? "" : "inactive"}" data-row="${escapeHtml(rec.id)}">
-            <input type="checkbox" data-check="${escapeHtml(rec.id)}" ${state.enabledIds.has(rec.id) ? "checked" : ""} aria-label="Toggle ${escapeHtml(rec.title)}" />
-            <div>
-              <div class="inst-title">${escapeHtml(rec.title)}${optInBadge}</div>
-              <div class="inst-meta">
-                <span>${escapeHtml(rec.date)}</span>
-                <span>${escapeHtml(rec.jurisdiction)}</span>
-                <span>${escapeHtml(rec.tier)}</span>
-                <span>O:${fmtSigned(attr.net_o, 2)} D:${fmtSigned(attr.net_d, 2)} A:${fmtSigned(attr.net_a, 2)}</span>
+    els.ledgerList.innerHTML = visible.length
+      ? visible
+          .map((rec) => {
+            const eff = effectiveRecord(rec);
+            const attr = Engine.scoreInstrument(eff, lens, options);
+            const checked = state.enabledIds.has(rec.id) && (state.includeSignals || rec.tier !== "actor_signal");
+            const selected = rec.id === state.selectedId;
+            const optInBadge =
+              rec.notes === "opt_in_benchmark"
+                ? '<span class="optin-tag">OPT-IN STRESS CASE</span>'
+                : "";
+            return `
+              <div class="inst-row ${selected ? "selected" : ""} ${checked ? "" : "inactive"}" data-row="${escapeHtml(rec.id)}">
+                <input type="checkbox" data-check="${escapeHtml(rec.id)}" ${state.enabledIds.has(rec.id) ? "checked" : ""} aria-label="Toggle ${escapeHtml(rec.title)}" />
+                <div>
+                  <div class="inst-title">${escapeHtml(rec.title)}${optInBadge}</div>
+                  <div class="inst-meta">
+                    <span>${escapeHtml(rec.date)}</span>
+                    <span>${escapeHtml(rec.jurisdiction)}</span>
+                    <span class="tier-chip">${escapeHtml(tierLabel(rec.tier))}</span>
+                    <span><span class="pole-o">O ${fmtSigned(attr.net_o, 2)}</span> &middot; <span class="pole-d">D ${fmtSigned(attr.net_d, 2)}</span> &middot; <span class="pole-a">A ${fmtSigned(attr.net_a, 2)}</span></span>
+                  </div>
+                </div>
+                <span class="lean-pill lean-${escapeHtml(attr.dominant_lean)}">${escapeHtml(attr.dominant_lean)}</span>
               </div>
-            </div>
-            <span class="lean-pill lean-${escapeHtml(attr.dominant_lean)}">${escapeHtml(attr.dominant_lean)}</span>
-          </div>
-        `;
-      })
-      .join("");
+            `;
+          })
+          .join("")
+      : `<div style="color:var(--muted); font-size:0.84rem; padding:14px;">No ledger entries match that filter. Click <strong>Clear</strong> above to see all records.</div>`;
 
     els.ledgerList.querySelectorAll("[data-check]").forEach((cb) => {
       cb.addEventListener("click", (ev) => {
@@ -346,12 +394,12 @@
 
     const eff = effectiveRecord(baseRec);
     const attr = Engine.scoreInstrument(eff, lens, options);
-    els.inspectorTier.textContent = `${baseRec.tier} · ${baseRec.jurisdiction}`;
+    els.inspectorTier.textContent = `${tierLabel(baseRec.tier)} · ${baseRec.jurisdiction}`;
 
     const mechButtons = baseRec.mechanisms
       .map((code) => {
         const isOn = eff.mechanisms.includes(code);
-        return `<button type="button" class="mech-pill ${isOn ? "" : "off"}" data-mech="${escapeHtml(code)}">${escapeHtml(code)}</button>`;
+        return `<button type="button" class="mech-pill ${isOn ? "" : "off"}" data-mech="${escapeHtml(code)}" title="Schema code: ${escapeHtml(code)}">${escapeHtml(mechLabel(code))}</button>`;
       })
       .join("");
 
@@ -360,39 +408,41 @@
         <strong style="color:var(--text); font-size:0.95rem;">${escapeHtml(baseRec.title)}</strong>
         <span class="lean-pill lean-${escapeHtml(attr.dominant_lean)}">${escapeHtml(attr.dominant_lean)}</span>
       </div>
-      <div class="inst-meta" style="margin-top:4px;">
+      <div class="inst-meta" style="margin-top:5px;">
         <span>${escapeHtml(baseRec.date)}</span>
         <span>Actors: ${escapeHtml(baseRec.actors.join(", "))}</span>
         <a href="${escapeHtml(safeUrl(baseRec.source_url))}" target="_blank" rel="noopener">Primary Source &nearr;</a>
       </div>
-      <div class="quote-box">${escapeHtml(baseRec.section_or_quote)}</div>
-      <div style="font-size:0.78rem; color:var(--muted); margin-bottom:4px;">
-        <strong>Falsifiable 12m indicator:</strong> ${escapeHtml(baseRec.falsifiable_12m_indicator)}
+      <div class="quote-box">&ldquo;${escapeHtml(baseRec.section_or_quote)}&rdquo;</div>
+      <div style="font-size:0.79rem; color:var(--text-soft); margin-bottom:4px;">
+        <strong>12-month falsifiable check:</strong> ${escapeHtml(baseRec.falsifiable_12m_indicator)}
       </div>
-      <div style="font-size:0.76rem; color:var(--muted); margin-top:10px;">
-        Toggle individual statutory/technical mechanisms (what-if):
+      <div style="font-size:0.76rem; color:var(--muted); margin-top:11px;">
+        Toggle individual mechanisms below to test what-if scenarios:
       </div>
       <div class="mech-pills">${mechButtons}</div>
       <div class="sliders" style="border-top:none; padding-top:4px; margin-bottom:6px;">
         <div class="slider-box">
           <label><span>Delivery Horizon (T)</span><span>${eff.horizon_years.toFixed(1)} yr</span></label>
           <input type="range" id="instHorizon" min="0" max="15" step="0.5" value="${eff.horizon_years}" />
+          <div class="slider-hint"><span>Day 1</span><span>15 yrs away</span></div>
         </div>
         <div class="slider-box">
-          <label><span>Conditionality / Gating (g)</span><span>${eff.gating_index.toFixed(2)}</span></label>
+          <label><span>ID / Compliance Gating (g)</span><span>${eff.gating_index.toFixed(2)}</span></label>
           <input type="range" id="instGating" min="0" max="1" step="0.05" value="${eff.gating_index}" />
+          <div class="slider-hint"><span>Permissionless</span><span>ID / Social Credit</span></div>
         </div>
       </div>
       <table class="math-table">
         <thead>
-          <tr><th>Stage</th><th>w_O (Orwell)</th><th>w_D (Doom)</th><th>w_A (Abund.)</th></tr>
+          <tr><th>Calculation Stage</th><th>Orwell</th><th>Doom</th><th>Abundance</th></tr>
         </thead>
         <tbody>
-          <tr><td>1. Raw Clause Sum (&tau;=${attr.tier_multiplier.toFixed(2)})</td><td>${fmtSigned(attr.raw_o)}</td><td>${fmtSigned(attr.raw_d)}</td><td>${fmtSigned(attr.raw_a)}</td></tr>
-          <tr><td>2. Temporal Discount (d=${attr.temporal_discount_factor.toFixed(2)})</td><td>${fmtSigned(attr.timed_o)}</td><td>${fmtSigned(attr.timed_d)}</td><td>${fmtSigned(attr.timed_a)}</td></tr>
-          <tr><td>3. Gated-Abundance (+${attr.gated_transfer_to_o.toFixed(3)}&rarr;O)</td><td>${fmtSigned(attr.eff_o)}</td><td>${fmtSigned(attr.eff_d)}</td><td>${fmtSigned(attr.eff_a)}</td></tr>
-          <tr><td>4. Coupling Delta (C &middot; w_eff)</td><td>${fmtSigned(attr.coupling_o)}</td><td>${fmtSigned(attr.coupling_d)}</td><td>${fmtSigned(attr.coupling_a)}</td></tr>
-          <tr style="font-weight:700; color:var(--text);"><td>Net Attribution (&Delta;p)</td><td>${fmtSigned(attr.net_o)}</td><td>${fmtSigned(attr.net_d)}</td><td>${fmtSigned(attr.net_a)}</td></tr>
+          <tr><td>1. Clause Weight (&tau;=${attr.tier_multiplier.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.raw_o)}</td><td class="pole-d">${fmtSigned(attr.raw_d)}</td><td class="pole-a">${fmtSigned(attr.raw_a)}</td></tr>
+          <tr><td>2. Time Decay (d=${attr.temporal_discount_factor.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.timed_o)}</td><td class="pole-d">${fmtSigned(attr.timed_d)}</td><td class="pole-a">${fmtSigned(attr.timed_a)}</td></tr>
+          <tr><td>3. Gating Transfer (+${attr.gated_transfer_to_o.toFixed(3)}&rarr;O)</td><td class="pole-o">${fmtSigned(attr.eff_o)}</td><td class="pole-d">${fmtSigned(attr.eff_d)}</td><td class="pole-a">${fmtSigned(attr.eff_a)}</td></tr>
+          <tr><td>4. Cross-Effects (C)</td><td class="pole-o">${fmtSigned(attr.coupling_o)}</td><td class="pole-d">${fmtSigned(attr.coupling_d)}</td><td class="pole-a">${fmtSigned(attr.coupling_a)}</td></tr>
+          <tr style="font-weight:700; color:var(--text);"><td>Net Shift (&Delta;p)</td><td class="pole-o">${fmtSigned(attr.net_o)}</td><td class="pole-d">${fmtSigned(attr.net_d)}</td><td class="pole-a">${fmtSigned(attr.net_a)}</td></tr>
         </tbody>
       </table>
     `;
@@ -578,11 +628,11 @@
     els.deltaO.textContent = fmtDeltaPct(f.p_orwell, p0.p_orwell);
     els.deltaD.textContent = fmtDeltaPct(f.p_doom, p0.p_doom);
     els.deltaA.textContent = fmtDeltaPct(f.p_abundance, p0.p_abundance);
-    els.cumO.textContent = `cum w_O = ${fmtSigned(f.cumulative_w_o)}`;
-    els.cumD.textContent = `cum w_D = ${fmtSigned(f.cumulative_w_d)}`;
-    els.cumA.textContent = `cum w_A = ${fmtSigned(f.cumulative_w_a)}`;
-    els.dominantBadge.textContent = `Lean: ${f.dominant_pole}`;
-    els.activeCount.textContent = `${active.length} active records`;
+    els.cumO.textContent = `Net shift ${fmtSigned(f.cumulative_w_o)} · prior ${fmtPct(p0.p_orwell)}`;
+    els.cumD.textContent = `Net shift ${fmtSigned(f.cumulative_w_d)} · prior ${fmtPct(p0.p_doom)}`;
+    els.cumA.textContent = `Net shift ${fmtSigned(f.cumulative_w_a)} · prior ${fmtPct(p0.p_abundance)}`;
+    els.dominantBadge.textContent = `Leaning ${f.dominant_pole}`;
+    els.activeCount.textContent = `${active.length} active · prior ${fmtPct(p0.p_stasis)}`;
     els.lensLabel.textContent = `Lens: ${lens.name}`;
     els.lensDesc.textContent = lens.description || "";
     els.halfLifeVal.textContent = `${lens.half_life_years.toFixed(1)} yr`;
@@ -626,6 +676,13 @@
       state.searchQuery = els.searchInput.value;
       render();
     });
+    if (els.clearFilterBtn) {
+      els.clearFilterBtn.addEventListener("click", () => {
+        state.searchQuery = "";
+        els.searchInput.value = "";
+        render();
+      });
+    }
     if (els.profileSearchInput) {
       els.profileSearchInput.addEventListener("input", () => {
         state.profileQuery = els.profileSearchInput.value;
@@ -687,7 +744,6 @@
           if (!obj.id || !obj.title || !obj.tier || !Array.isArray(obj.mechanisms) || !obj.mechanisms.length) {
             throw new Error("Missing required fields (id, title, tier, mechanisms).");
           }
-          // Validate via engine scoring call before accepting.
           Engine.scoreInstrument(
             {
               id: obj.id,

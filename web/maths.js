@@ -25,6 +25,30 @@
     return `${d >= 0 ? "+" : ""}${d.toFixed(2)}%`;
   }
 
+  const TIER_LABELS = {
+    enacted_law: "Enacted Law",
+    technical_release: "Tech Release",
+    executive_action: "Executive Action",
+    proposed_bill: "Proposed Bill",
+    actor_signal: "Public Signal",
+  };
+
+  const MECHANISM_LABELS = {
+    mandatory_id_kyc: "Mandatory ID / KYC",
+    central_licensing_gate: "Central Licensing Gate",
+    open_weight_restriction: "Open-Weight Restriction",
+    open_weight_release: "Open-Weight Release",
+    compute_reporting_threshold: "Compute Reporting",
+    state_patchwork_preemption: "Federal Preemption",
+    energy_permitting_expansion: "Energy & Grid Permitting",
+    conditional_benefit_gating: "Conditional Benefit Gating",
+    safety_eval_transparency: "Safety Eval Transparency",
+    local_hardware_capability: "Local Hardware Capability",
+    export_compute_control: "Compute Export Control",
+    liability_safe_harbor: "Liability Safe Harbor",
+    anti_surveillance_sovereignty: "Anti-Surveillance & Sovereignty",
+  };
+
   const MECHANISM_DESCRIPTIONS = {
     mandatory_id_kyc: "Compulsory identity verification, biometric ID, or KYC for model/compute access.",
     central_licensing_gate: "Pre-release government licensing, kill-switch authority, or centralized approval gate.",
@@ -100,6 +124,7 @@
     });
 
     const pipeMeta = document.getElementById("pipeMeta");
+    const mechNames = rec.mechanisms.map((m) => MECHANISM_LABELS[m] || m).join(", ");
     pipeMeta.innerHTML = `
       <div style="display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:4px;">
         <strong style="color:var(--text);">${escapeHtml(rec.title)}</strong>
@@ -107,11 +132,11 @@
       </div>
       <div class="inst-meta">
         <span>${escapeHtml(rec.date)}</span>
-        <span>tier=${escapeHtml(rec.tier)} (&tau;=${attr.tier_multiplier.toFixed(2)})</span>
-        <span>T=${Number(rec.horizon_years).toFixed(1)}yr</span>
-        <span>g=${Number(rec.gating_index).toFixed(2)}</span>
-        <span>r=${Number(rec.delivery_reliability).toFixed(2)}</span>
-        <span>mechanisms: ${escapeHtml(rec.mechanisms.join(", "))}</span>
+        <span class="tier-chip">${escapeHtml(TIER_LABELS[rec.tier] || rec.tier)} (&tau;=${attr.tier_multiplier.toFixed(2)})</span>
+        <span>Horizon T=${Number(rec.horizon_years).toFixed(1)}yr</span>
+        <span>Gating g=${Number(rec.gating_index).toFixed(2)}</span>
+        <span>Reliability r=${Number(rec.delivery_reliability).toFixed(2)}</span>
+        <span>Mechanisms: ${escapeHtml(mechNames)}</span>
       </div>
     `;
 
@@ -458,7 +483,10 @@
       .map(
         ([code, [wo, wd, wa]]) => `
         <tr>
-          <td><code>${escapeHtml(code)}</code></td>
+          <td>
+            <div style="font-weight:600; color:var(--text); margin-bottom:2px;">${escapeHtml(MECHANISM_LABELS[code] || code)}</div>
+            <code>${escapeHtml(code)}</code>
+          </td>
           <td style="color:var(--text-soft);">${escapeHtml(MECHANISM_DESCRIPTIONS[code] || "")}</td>
           <td>${divergingBar(wo, "var(--orwell)")}</td>
           <td>${divergingBar(wd, "var(--doom)")}</td>
@@ -474,7 +502,8 @@
         ([tier, mult]) => `
         <div class="tier-card">
           <div class="t-mult">&tau; = ${Number(mult).toFixed(2)}</div>
-          <div class="t-name">${escapeHtml(tier)}</div>
+          <div class="t-name">${escapeHtml(TIER_LABELS[tier] || tier)}</div>
+          <div style="margin-bottom:4px;"><code>${escapeHtml(tier)}</code></div>
           <div class="t-desc">${escapeHtml(TIER_DESCRIPTIONS[tier] || "")}</div>
         </div>
       `
@@ -639,7 +668,7 @@
     // Composer mechanisms & controls
     const compMechsEl = document.getElementById("composerMechs");
     compMechsEl.innerHTML = Object.keys(Engine.MECHANISM_BASE_WEIGHTS)
-      .map((code) => `<button type="button" class="mech-pill" data-cmech="${escapeHtml(code)}">${escapeHtml(code)}</button>`)
+      .map((code) => `<button type="button" class="mech-pill" data-cmech="${escapeHtml(code)}" title="Schema code: ${escapeHtml(code)}">${escapeHtml(MECHANISM_LABELS[code] || code)}</button>`)
       .join("");
     compMechsEl.querySelectorAll("[data-cmech]").forEach((btn) => {
       btn.addEventListener("click", () => {

@@ -1169,10 +1169,127 @@ code {
 .delta-box .d-now { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
 .delta-box .d-diff { font-size: 0.74rem; margin-top: 2px; }
 
+/* ── Semantic Clarity Components ────────────────────────────────── */
+
+.kpi-def {
+  font-size: 0.76rem;
+  color: var(--text-soft);
+  margin: 4px 0 6px;
+  line-height: 1.38;
+}
+
+.guide-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.guide-item {
+  background: rgba(16, 22, 35, 0.72);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  line-height: 1.45;
+}
+
+.guide-item strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.guide-num {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 0.73rem;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.active-filter-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.08);
+  font-size: 0.79rem;
+  color: #e0f2fe;
+}
+
+.active-filter-bar.visible { display: flex; }
+
+.tier-chip {
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-soft);
+}
+
+.slider-hint {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.intuition-callout {
+  background: rgba(56, 189, 248, 0.06);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.intuition-callout strong {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-right: 8px;
+}
+
 /* ── Responsive ─────────────────────────────────────────────────── */
 
 @media (max-width: 980px) {
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-strip { grid-template-columns: 1fr; }
   .main-grid { grid-template-columns: 1fr; }
   .players-grid { grid-template-columns: 1fr; }
   .sliders { grid-template-columns: 1fr; }

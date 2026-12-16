@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TRIAD — p(Orwell) / p(doom) / p(Abundance) Attribution Engine</title>
   <meta name="description" content="Fact-first interactive attribution engine measuring how real laws, executive orders, technical releases, and verified actor signals shift p(Orwell), p(doom), and p(Abundance)." />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <div class="shell">
     <header class="topbar">
       <div class="brand">
         <a class="brand-mark" href="./">
-          <img class="brand-logo" src="./favicon.svg" alt="" width="30" height="30" />
+          <img class="brand-logo" src="./favicon.svg?v=4" alt="" width="30" height="30" />
           <h1>TRIAD</h1>
         </a>
         <nav class="nav-tabs" aria-label="Primary navigation">
@@ -34,31 +34,47 @@
     </header>
 
     <p class="subtitle">
-      Fact-first, deterministic attribution across three interacting future classes —
-      <strong>p(Orwell)</strong>, <strong>p(doom)</strong>, and <strong>p(Abundance)</strong> (with residual <strong>Stasis</strong>).
-      Toggle bills, clauses, worldview lenses, temporal discounting, and conditionality gating live to inspect the exact maths.
+      Most AI debates stall on a single axis. <strong>TRIAD</strong> scores real laws, executive orders, open-weight releases,
+      and verified public stances across three interacting futures—<strong>p(Orwell)</strong>, <strong>p(doom)</strong>,
+      and <strong>p(Abundance)</strong>—plus residual <strong>Stasis</strong>, using transparent deterministic math with zero hidden LLM judge.
     </p>
+
+    <div class="guide-strip" aria-label="How to explore TRIAD">
+      <div class="guide-item">
+        <span class="guide-num">01</span><strong>Same facts, three worldviews</strong> &mdash; Switch lenses below to see how priors change the reading of identical laws.
+      </div>
+      <div class="guide-item">
+        <span class="guide-num">02</span><strong>Toggle any event or clause</strong> &mdash; Turn bills ON/OFF or slide time-to-delivery and ID gating to stress-test the outcome.
+      </div>
+      <div class="guide-item">
+        <span class="guide-num">03</span><strong>Audit every source &amp; equation</strong> &mdash; Every row cites primary text; open <a href="./maths.html">The Maths</a> for every weight and curve.
+      </div>
+    </div>
 
     <section class="kpi-grid" aria-label="Current simplex probabilities">
       <div class="kpi orwell">
         <div class="kpi-label"><span>p(Orwell)</span><span id="deltaO">+0.0%</span></div>
         <div class="kpi-value" id="valO">--%</div>
-        <div class="kpi-sub" id="cumO">cum w_O = 0.000</div>
+        <div class="kpi-def">Centralized surveillance, licensing gates, &amp; behavioral control</div>
+        <div class="kpi-sub" id="cumO">Net shift: 0.000</div>
       </div>
       <div class="kpi doom">
         <div class="kpi-label"><span>p(doom)</span><span id="deltaD">+0.0%</span></div>
         <div class="kpi-value" id="valD">--%</div>
-        <div class="kpi-sub" id="cumD">cum w_D = 0.000</div>
+        <div class="kpi-def">Catastrophic or irreversible loss of human control</div>
+        <div class="kpi-sub" id="cumD">Net shift: 0.000</div>
       </div>
       <div class="kpi abundance">
         <div class="kpi-label"><span>p(Abundance)</span><span id="deltaA">+0.0%</span></div>
         <div class="kpi-value" id="valA">--%</div>
-        <div class="kpi-sub" id="cumA">cum w_A = 0.000</div>
+        <div class="kpi-def">Broad material &amp; cognitive surplus with sovereignty intact</div>
+        <div class="kpi-sub" id="cumA">Net shift: 0.000</div>
       </div>
       <div class="kpi stasis">
         <div class="kpi-label"><span>p(Stasis)</span><span id="dominantBadge">Balanced</span></div>
         <div class="kpi-value" id="valS">--%</div>
-        <div class="kpi-sub" id="activeCount">0 active instruments</div>
+        <div class="kpi-def">Residual muddling-through or offsetting policy friction</div>
+        <div class="kpi-sub" id="activeCount">0 active records</div>
       </div>
     </section>
 
@@ -66,43 +82,56 @@
       <div>
         <section class="card">
           <h2 class="card-title">
-            <span>Ternary Simplex Trajectory (O / D / A)</span>
+            <span>Direction of Travel (O / D / A Simplex)</span>
             <span class="badge" id="lensLabel">Lens: Balanced</span>
           </h2>
           <div class="simplex-wrap">
             <svg id="simplexSvg" class="simplex-svg" viewBox="0 0 460 390" role="img" aria-label="Ternary simplex plot"></svg>
           </div>
+          <div class="chart-legend" style="margin-top: 2px;">
+            <span class="legend-item"><span class="legend-dot" style="background:#090c12; border:2px solid #94a3b8;"></span>Starting Prior</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#cbd5e1;"></span>Chronological Event (click to inspect)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Current State</span>
+          </div>
         </section>
 
         <section class="card">
           <h2 class="card-title">
-            <span>Cumulative Probability Timeline</span>
-            <span class="badge">Prior → Active Portfolio</span>
+            <span>How Probabilities Shifted Over Time</span>
+            <span class="badge">Prior &rarr; Active Ledger</span>
           </h2>
           <svg id="timelineSvg" class="timeline-svg" viewBox="0 0 600 190" role="img" aria-label="Timeline trajectory"></svg>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:var(--orwell);"></span>p(Orwell)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--doom);"></span>p(doom)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--abundance);"></span>p(Abundance)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--stasis);"></span>p(Stasis)</span>
+          </div>
         </section>
 
         <section class="card">
           <h2 class="card-title">
-            <span>Worldview Lens &amp; Attribution Controls</span>
+            <span>Worldview Lens &amp; Stress Controls</span>
           </h2>
           <div class="controls-row" id="lensButtons"></div>
-          <p id="lensDesc" style="margin: 0 0 8px; font-size: 0.82rem; color: var(--muted);"></p>
+          <p id="lensDesc" style="margin: 0 0 8px; font-size: 0.83rem; color: var(--text-soft);"></p>
 
           <div class="toggle-line">
-            <label><input type="checkbox" id="toggleSignals" checked /> Include X Scout / Actor Signals (Tier B)</label>
-            <label><input type="checkbox" id="toggleCoupling" checked /> Enable Coupling Matrix (C)</label>
-            <label><input type="checkbox" id="toggleAssumeEnacted" /> Assume Proposed Bills Enacted</label>
+            <label title="Toggle Tier B verified public stances from major leaders and companies"><input type="checkbox" id="toggleSignals" checked /> Include Public Signals</label>
+            <label title="Toggle second-order cross-effects between Orwell, Doom, and Abundance"><input type="checkbox" id="toggleCoupling" checked /> Cross-Pole Coupling (C)</label>
+            <label title="Score pending proposed bills at full enacted-law weight (1.00)"><input type="checkbox" id="toggleAssumeEnacted" /> Score Proposed Bills as Enacted</label>
           </div>
 
           <div class="sliders">
             <div class="slider-box">
-              <label><span>Temporal Half-Life (H)</span><span id="halfLifeVal">5.0 yr</span></label>
+              <label><span>Promise Half-Life (H)</span><span id="halfLifeVal">5.0 yr</span></label>
               <input type="range" id="halfLifeSlider" min="1" max="15" step="0.5" value="5" />
+              <div class="slider-hint"><span>1 yr (skeptical of delays)</span><span>15 yr (patient)</span></div>
             </div>
             <div class="slider-box">
-              <label><span>Gated-Abundance Transfer (&beta;)</span><span id="betaVal">0.85</span></label>
+              <label><span>Gating &rarr; Orwell Transfer (&beta;)</span><span id="betaVal">0.85</span></label>
               <input type="range" id="betaSlider" min="0" max="1.5" step="0.05" value="0.85" />
+              <div class="slider-hint"><span>0.00 (no transfer)</span><span>1.50 (strict sovereignty)</span></div>
             </div>
           </div>
         </section>
@@ -111,28 +140,32 @@
       <div>
         <section class="card" id="ledgerSection">
           <h2 class="card-title">
-            <span>Evidence Ledger (Toggle Instruments ON / OFF)</span>
+            <span>Evidence Ledger (Toggle Any Event ON / OFF)</span>
             <span class="badge" id="ledgerStats">0 / 0</span>
           </h2>
           <div class="filter-bar">
-            <input id="searchInput" class="search-input" type="search" placeholder="Filter by title, actor, jurisdiction, mechanism..." />
+            <input id="searchInput" class="search-input" type="search" placeholder="Search law, actor, country, quote, or mechanism..." />
             <button class="btn active" data-filter="all" type="button">All</button>
-            <button class="btn" data-filter="hard" type="button">Hard Only</button>
-            <button class="btn" data-filter="signals" type="button">X Signals</button>
+            <button class="btn" data-filter="hard" type="button">Laws &amp; Releases</button>
+            <button class="btn" data-filter="signals" type="button">Public Signals</button>
+          </div>
+          <div class="active-filter-bar" id="activeFilterBar">
+            <span id="activeFilterText"></span>
+            <button type="button" class="btn" id="clearFilterBtn" style="padding: 3px 9px; font-size: 0.74rem;">Clear &times;</button>
           </div>
           <div class="ledger-list" id="ledgerList"></div>
         </section>
 
         <section class="card" id="inspectorCard">
           <h2 class="card-title">
-            <span>Live Step-by-Step Maths Inspector</span>
+            <span>Selected Event &mdash; Live Math Breakdown</span>
             <span class="badge" id="inspectorTier">Select an entry</span>
           </h2>
           <div id="inspectorBody" style="font-size: 0.85rem; color: var(--muted);">
-            Click any instrument or signal in the ledger to inspect its statutory source, toggle individual clauses ON/OFF, adjust conditionality gating (g) or delivery horizon (T), and view all 4 stages of the attribution math.
+            Click any law, release, or public signal in the ledger to inspect its primary source, toggle individual mechanisms ON/OFF, test delivery delay or ID gating, and inspect all 4 calculation stages.
           </div>
           <div class="inspector-footer">
-            <span>Want the full equations, temporal decay curves, coupling matrix &amp; bill composer?</span>
+            <span>Want to explore the full equations, decay curves, coupling matrix &amp; bill composer?</span>
             <a class="btn primary" href="./maths.html">Explore The Maths &rarr;</a>
           </div>
         </section>
@@ -142,11 +175,11 @@
     <section class="card players-section" id="playersSection" aria-label="AI policy players and companies directory">
       <h2 class="card-title">
         <span>Players &amp; Companies Reference (<span id="profileCountBadge">0</span>)</span>
-        <span class="badge">Fact Quotes Separated From Editorial Lean</span>
+        <span class="badge">Verbatim Quotes Separated From Editorial Lean</span>
       </h2>
       <p class="players-note" id="profilesNote"></p>
       <div class="filter-bar">
-        <input id="profileSearchInput" class="search-input" type="search" placeholder="Search company, leader, lawmaker, quote..." />
+        <input id="profileSearchInput" class="search-input" type="search" placeholder="Search company, leader, lawmaker, or verbatim quote..." />
         <div class="profile-groups" id="profileGroupButtons"></div>
       </div>
       <div class="players-grid">
@@ -161,11 +194,11 @@
   <div class="modal-backdrop" id="scoutModal" aria-hidden="true">
     <div class="modal">
       <h2 class="card-title" style="margin-bottom: 6px;">
-        <span>Paste X Scout JSONL Fuel (Live Sandbox)</span>
+        <span>Paste X Scout JSONL Fuel (Local Browser Sandbox)</span>
         <button class="btn" id="closeScoutBtn" type="button">Close</button>
       </h2>
       <p style="margin: 0; font-size: 0.82rem; color: var(--muted);">
-        Paste one or more JSONL objects from Grok X Scout matching <code>prompts/x_scout_ingest.md</code>. Valid records are injected into your live browser session immediately (nothing leaves your browser).
+        Paste one or more JSONL objects from Grok X Scout matching <code>prompts/x_scout_ingest.md</code>. Valid records score immediately in your browser—nothing is uploaded.
       </p>
       <textarea id="scoutTextarea" placeholder='{"id":"example_bill_2026","date":"2026-12-15","title":"...","tier":"proposed_bill","jurisdiction":"US-FED","actors":["Congress"],"source_url":"https://...","section_or_quote":"...","mechanisms":["energy_permitting_expansion"],"horizon_years":2.0,"gating_index":0.0,"delivery_reliability":0.8,"falsifiable_12m_indicator":"..."}'></textarea>
       <div style="display: flex; gap: 8px; align-items: center;">
@@ -175,7 +208,7 @@
     </div>
   </div>
 
-  <script src="./engine.js"></script>
-  <script src="./app.js"></script>
+  <script src="./engine.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>
