@@ -4,21 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TRIAD — p(Orwell) / p(doom) / p(Abundance) Attribution Engine</title>
+  <meta name="description" content="Fact-first interactive attribution engine measuring how real laws, executive orders, technical releases, and verified actor signals shift p(Orwell), p(doom), and p(Abundance)." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>TRIAD</h1>
-        <span class="badge">solstream.us/triad</span>
+        <a class="brand-mark" href="./">
+          <img class="brand-logo" src="./favicon.svg" alt="" width="30" height="30" />
+          <h1>TRIAD</h1>
+        </a>
+        <nav class="nav-tabs" aria-label="Primary navigation">
+          <a class="nav-tab active" href="./" aria-current="page">Explorer</a>
+          <a class="nav-tab" href="./maths.html">The Maths</a>
+          <a class="nav-tab" href="#playersSection" id="jumpPlayersBtn">Players (<span id="topProfileCount">0</span>)</a>
+        </nav>
         <span class="badge" id="datasetDigest">ledger: loading...</span>
       </div>
       <div class="topbar-links">
-        <a class="btn" href="#playersSection" id="jumpPlayersBtn">Players (<span id="topProfileCount">0</span>)</a>
         <button class="btn primary" id="openScoutBtn" type="button">+ Paste X Scout JSONL</button>
         <button class="btn" id="resetAllBtn" type="button">Reset Defaults</button>
-        <a class="btn" href="https://github.com/Jonathan-N-Turner/triad" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn" href="https://github.com/Jonathan-N-Turner/triad" target="_blank" rel="noopener">GitHub &nearr;</a>
       </div>
     </header>
 
@@ -119,6 +130,10 @@
           </h2>
           <div id="inspectorBody" style="font-size: 0.85rem; color: var(--muted);">
             Click any instrument or signal in the ledger to inspect its statutory source, toggle individual clauses ON/OFF, adjust conditionality gating (g) or delivery horizon (T), and view all 4 stages of the attribution math.
+          </div>
+          <div class="inspector-footer">
+            <span>Want the full equations, temporal decay curves, coupling matrix &amp; bill composer?</span>
+            <a class="btn primary" href="./maths.html">Explore The Maths &rarr;</a>
           </div>
         </section>
       </div>
