@@ -35,7 +35,7 @@ EXACT SCHEMA PER LINE (strictly validated by engine/schemas.py):
   "source_url": "https://...",
   "section_or_quote": "Specific statutory section OR exact short verbatim quote (<= 360 chars)",
   "mechanisms": [
-    "Choose 1-4 from: mandatory_id_kyc, central_licensing_gate, open_weight_restriction, open_weight_release, compute_reporting_threshold, state_patchwork_preemption, energy_permitting_expansion, conditional_benefit_gating, safety_eval_transparency, local_hardware_capability, export_compute_control, liability_safe_harbor"
+    "Choose 1-4 from: mandatory_id_kyc, central_licensing_gate, open_weight_restriction, open_weight_release, compute_reporting_threshold, state_patchwork_preemption, energy_permitting_expansion, conditional_benefit_gating, safety_eval_transparency, local_hardware_capability, export_compute_control, liability_safe_harbor, anti_surveillance_sovereignty"
   ],
   "horizon_years": 0.0,
   "gating_index": 0.0,

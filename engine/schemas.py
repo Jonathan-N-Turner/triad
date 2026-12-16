@@ -33,6 +33,7 @@ class MechanismCode(str, Enum):
     LOCAL_HARDWARE_CAPABILITY = "local_hardware_capability"
     EXPORT_COMPUTE_CONTROL = "export_compute_control"
     LIABILITY_SAFE_HARBOR = "liability_safe_harbor"
+    ANTI_SURVEILLANCE_SOVEREIGNTY = "anti_surveillance_sovereignty"
 
 
 class InstrumentRecord(BaseModel):

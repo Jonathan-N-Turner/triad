@@ -21,10 +21,11 @@
     state_patchwork_preemption: [0.08, 0.02, 0.16],
     energy_permitting_expansion: [-0.04, 0.0, 0.34],
     conditional_benefit_gating: [0.4, 0.0, -0.25],
-    safety_eval_transparency: [-0.04, -0.16, 0.06],
+    safety_eval_transparency: [-0.04, -0.07, 0.06],
     local_hardware_capability: [-0.3, 0.04, 0.38],
     export_compute_control: [0.22, -0.06, -0.16],
     liability_safe_harbor: [-0.18, 0.04, 0.26],
+    anti_surveillance_sovereignty: [-0.32, 0.02, 0.18],
   });
 
   const TIER_MULTIPLIERS = Object.freeze({

@@ -111,3 +111,20 @@ def test_worldview_lenses_and_validation_errors() -> None:
         score_instrument(InstrumentInput("bad", "2026-01-01", "unknown_tier", ("open_weight_release",)))
     with pytest.raises(ValueError):
         score_instrument(InstrumentInput("bad", "2026-01-01", "enacted_law", ("unknown_mech",)))
+
+
+def test_anti_surveillance_sovereignty_reduces_orwell_and_lifts_abundance() -> None:
+    sig = InstrumentInput(
+        id="anti_surv_signal",
+        date="2026-12-10",
+        tier="actor_signal",
+        mechanisms=("anti_surveillance_sovereignty",),
+        horizon_years=0.0,
+        gating_index=0.0,
+        delivery_reliability=0.9,
+    )
+    out = score_instrument(sig, DEFAULT_LENS, enable_coupling=False)
+    assert out.raw_o < -0.05
+    assert out.raw_a > 0.02
+    assert out.net_o < 0.0
+
