@@ -39,6 +39,14 @@
     return Math.max(lo, Math.min(hi, Number(value)));
   }
 
+  // Code-unit order, matching Python's default str sort. localeCompare follows
+  // locale collation and disagrees when ids mix digits and underscores.
+  function cmpOrdinal(left, right) {
+    if (left < right) return -1;
+    if (left > right) return 1;
+    return 0;
+  }
+
   function temporalDiscount(horizonYears, halfLifeYears, reliability) {
     if (halfLifeYears <= 0) throw new Error("half_life_years must be > 0");
     if (reliability <= 0 || reliability > 1) throw new Error("reliability must be in (0, 1]");
@@ -52,7 +60,7 @@
       ["Doom", wD],
       ["Abundance", wA],
     ];
-    pairs.sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : a[0].localeCompare(b[0])));
+    pairs.sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : cmpOrdinal(a[0], b[0])));
     if (pairs[0][1] <= margin || pairs[0][1] - pairs[1][1] < margin) {
       return "Balanced";
     }
@@ -181,7 +189,7 @@
       ["Doom", pD],
       ["Abundance", pA],
     ];
-    poles.sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : a[0].localeCompare(b[0])));
+    poles.sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : cmpOrdinal(a[0], b[0])));
     const dominant = poles[0][1] - poles[1][1] < 0.02 ? "Balanced" : poles[0][0];
 
     return {
@@ -201,7 +209,7 @@
 
   function projectPortfolio(instruments, lens, options = {}) {
     const ordered = [...instruments].sort((a, b) =>
-      a.date !== b.date ? a.date.localeCompare(b.date) : a.id.localeCompare(b.id)
+      a.date !== b.date ? cmpOrdinal(a.date, b.date) : cmpOrdinal(a.id, b.id)
     );
     const prior = computeSimplex(0.0, 0.0, 0.0, lens);
     const attributions = [];
