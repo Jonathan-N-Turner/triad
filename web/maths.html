@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Maths — TRIAD p(Orwell) / p(doom) / p(Abundance) Attribution Engine</title>
   <meta name="description" content="Interactive mathematical specification for TRIAD: asymmetric temporal discounting, Gated-Abundance transfer, 3x3 worldview coupling matrix, and 4-pole log-odds simplex projection." />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=4" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=5" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <div class="shell editorial">
     <header class="topbar">
       <div class="brand">
         <a class="brand-mark" href="./">
-          <img class="brand-logo" src="./favicon.svg?v=4" alt="" width="30" height="30" />
+          <img class="brand-logo" src="./favicon.svg?v=5" alt="" width="30" height="30" />
           <span class="brand-title">TRIAD</span>
         </a>
         <nav class="nav-tabs" aria-label="Primary navigation">
@@ -96,17 +96,17 @@
 
         <div class="eq-card" style="margin-top: 14px;">
           <div>
-            <strong>Stage 5 &mdash; Global 4-Pole Log-Odds Softmax:</strong><br />
-            z<sub>k</sub> = ln(p<sub>0,k</sub>) + &gamma; &middot; &Sigma;<sub>i</sub> &Delta;w<sub>k,i</sub>
+            <strong>Stage 5 &mdash; Global 4-Pole Damped Log-Odds Softmax:</strong><br />
+            r = &Vert;&Sigma;<strong>w</strong>&Vert;<sub>2</sub>, &nbsp;
+            &alpha;(r) = (C<sub>max</sub> / r) &middot; tanh(r / C<sub>max</sub>) &nbsp;(C<sub>max</sub> = 3.2)<br />
+            z<sub>k</sub> = ln(p<sub>0,k</sub>) + &gamma; &middot; &alpha;(r) &middot; &Sigma;<sub>i</sub> &Delta;w<sub>k,i</sub>
             &nbsp;&nbsp;for k &isin; {<span class="pole-o">Orwell</span>, <span class="pole-d">Doom</span>, <span class="pole-a">Abundance</span>},
-            &nbsp;&nbsp;z<sub>S</sub> = ln(p<sub>0,S</sub>) &minus; 0.15&gamma;(&Sigma;w<sub>O</sub> + &Sigma;w<sub>D</sub> + &Sigma;w<sub>A</sub>)
-            <br />
-            p<sub>k</sub> = exp(z<sub>k</sub>) / &Sigma;<sub>j</sub> exp(z<sub>j</sub>)
+            &nbsp;&nbsp;z<sub>S</sub> = ln(p<sub>0,S</sub>),
+            &nbsp;&nbsp;p<sub>k</sub> = exp(z<sub>k</sub>) / &Sigma;<sub>j</sub> exp(z<sub>j</sub>)
           </div>
           <span class="eq-note">
-            Because log-odds shifts add linearly before softmax normalization, portfolio scoring is strictly
-            <strong>order-invariant</strong>: shuffling the ledger yields the exact same final probabilities,
-            while chronological sorting shows how the world drifted event by event.
+            Radial vector dampening <code>&alpha;(r)</code> preserves exact pole ratios and strict
+            <strong>order-invariance</strong> while preventing probability collapse to 0% or 100% as the ledger grows from dozens to hundreds of laws.
           </span>
         </div>
       </div>
@@ -351,8 +351,8 @@
             <div class="filter-bar" style="margin-top: 14px;">
               <select id="compTier" class="select-input" aria-label="Evidence tier">
                 <option value="enacted_law">Enacted Law (&tau; = 1.00)</option>
-                <option value="technical_release">Tech Release (&tau; = 0.85)</option>
                 <option value="executive_action">Executive Action (&tau; = 0.75)</option>
+                <option value="technical_release">Tech Release (&tau; = 0.65)</option>
                 <option value="proposed_bill">Proposed Bill (&tau; = 0.45)</option>
                 <option value="actor_signal">Public Signal (&tau; = 0.25)</option>
               </select>
@@ -390,9 +390,10 @@
               <tbody id="compTableBody"></tbody>
             </table>
 
+            <div id="compSliderNote" style="font-size: 0.74rem; color: var(--muted); margin-top: 2px;"></div>
             <div>
-              <div style="font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px;">
-                Global Impact on Real-World Simplex (27 &rarr; 28 records)
+              <div id="compImpactHeading" style="font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px;">
+                Global Impact on Real-World Simplex
               </div>
               <div class="delta-compare" id="compSimplexDelta"></div>
             </div>
@@ -412,7 +413,7 @@
     </footer>
   </div>
 
-  <script src="./engine.js?v=4"></script>
-  <script src="./maths.js?v=4"></script>
+  <script src="./engine.js?v=5"></script>
+  <script src="./maths.js?v=5"></script>
 </body>
 </html>

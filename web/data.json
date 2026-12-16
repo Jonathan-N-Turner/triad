@@ -46,9 +46,9 @@
       "a": -0.25
     },
     "safety_eval_transparency": {
-      "o": -0.04,
-      "d": -0.07,
-      "a": 0.06
+      "o": 0.04,
+      "d": -0.08,
+      "a": 0.0
     },
     "local_hardware_capability": {
       "o": -0.3,
@@ -73,8 +73,8 @@
   },
   "tier_multipliers": {
     "enacted_law": 1.0,
-    "technical_release": 0.85,
     "executive_action": 0.75,
+    "technical_release": 0.65,
     "proposed_bill": 0.45,
     "actor_signal": 0.25
   },
@@ -2289,16 +2289,16 @@
     }
   ],
   "reference_balanced_final": {
-    "p_orwell": 0.0049971974313551,
-    "p_doom": 0.0025566403911572904,
-    "p_abundance": 0.9885377605942197,
-    "p_stasis": 0.003908401583267877,
-    "ternary_o": 0.005016805120430738,
-    "ternary_d": 0.0025666719759719083,
-    "ternary_a": 0.9924165229035974,
-    "cumulative_w_o": -0.1881740696157284,
-    "cumulative_w_d": -0.326745868213146,
-    "cumulative_w_a": 4.250980750750823,
+    "p_orwell": 0.25594633444438003,
+    "p_doom": 0.025367281079979237,
+    "p_abundance": 0.6403209145276171,
+    "p_stasis": 0.07836546994802368,
+    "ternary_o": 0.27770914185468476,
+    "ternary_d": 0.027524230324300705,
+    "ternary_a": 0.6947666278210145,
+    "cumulative_w_o": 1.4608770982312973,
+    "cumulative_w_d": -0.465005900944105,
+    "cumulative_w_a": 2.2466393805868043,
     "dominant_pole": "Abundance"
   }
 }

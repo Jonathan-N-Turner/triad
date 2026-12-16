@@ -31,17 +31,20 @@ MECHANISM_BASE_WEIGHTS: dict[str, tuple[float, float, float]] = {
     "state_patchwork_preemption": (0.08, 0.02, 0.16),
     "energy_permitting_expansion": (-0.04, 0.00, 0.34),
     "conditional_benefit_gating": (0.40, 0.00, -0.25),
-    "safety_eval_transparency": (-0.04, -0.07, 0.06),
+    "safety_eval_transparency": (0.04, -0.08, 0.00),
     "local_hardware_capability": (-0.30, 0.04, 0.38),
     "export_compute_control": (0.22, -0.06, -0.16),
     "liability_safe_harbor": (-0.18, 0.04, 0.26),
     "anti_surveillance_sovereignty": (-0.32, 0.02, 0.18),
 }
 
+# Direction-preserving radial log-odds cap preventing probability collapse as ledgers grow.
+SIMPLEX_DAMPENING_CAP: float = 3.2
+
 TIER_MULTIPLIERS: dict[str, float] = {
     "enacted_law": 1.00,
-    "technical_release": 0.85,
     "executive_action": 0.75,
+    "technical_release": 0.65,
     "proposed_bill": 0.45,
     "actor_signal": 0.25,
 }
@@ -123,6 +126,7 @@ class AttributionOutput:
     raw_o: float
     raw_d: float
     raw_a: float
+    raw_a_pos: float
     # Step 2: after asymmetric temporal discounting
     temporal_discount_factor: float
     timed_o: float
@@ -229,22 +233,28 @@ def score_instrument(
 
     sum_o = 0.0
     sum_d = 0.0
-    sum_a = 0.0
+    sum_a_pos = 0.0
+    sum_a_neg = 0.0
     for code in instrument.mechanisms:
         if code not in MECHANISM_BASE_WEIGHTS:
             raise ValueError(f"Unknown mechanism code '{code}'")
         bo, bd, ba = MECHANISM_BASE_WEIGHTS[code]
         sum_o += bo
         sum_d += bd
-        sum_a += ba
+        if ba >= 0.0:
+            sum_a_pos += ba
+        else:
+            sum_a_neg += ba
 
-    # Step 1: Raw saturated clause attribution.
+    # Step 1: Raw saturated clause attribution (decompose promised Abundance vs immediate drag).
     raw_o = math.tanh(tier_mult * lens.scale_orwell * sum_o)
     raw_d = math.tanh(tier_mult * lens.scale_doom * sum_d)
-    raw_a = math.tanh(tier_mult * lens.scale_abundance * sum_a)
+    raw_a_pos = math.tanh(tier_mult * lens.scale_abundance * sum_a_pos)
+    raw_a_neg = math.tanh(tier_mult * lens.scale_abundance * sum_a_neg)
+    raw_a = _clamp(raw_a_pos + raw_a_neg, -1.0, 1.0)
 
     # Step 2: Asymmetric temporal discounting.
-    # Immediate control / harm takes effect at t=0; promised future Abundance decays by horizon & reliability.
+    # Immediate control and Abundance restrictions take effect at t=0; promised future Abundance decays by T and r.
     d_time = temporal_discount(
         instrument.horizon_years,
         lens.half_life_years,
@@ -252,13 +262,14 @@ def score_instrument(
     )
     timed_o = raw_o
     timed_d = raw_d * instrument.delivery_reliability if raw_d < 0.0 else raw_d
-    timed_a = raw_a * d_time if raw_a > 0.0 else raw_a
+    timed_a_pos = raw_a_pos * d_time
+    timed_a = _clamp(timed_a_pos + raw_a_neg, -1.0, 1.0)
 
-    # Step 3: Gated-Abundance transfer (conditionality / social-credit penalty).
+    # Step 3: Gated-Abundance transfer (conditionality / social-credit penalty on promised surplus).
     g = float(instrument.gating_index)
-    if timed_a > 0.0 and g > 0.0:
-        gated_transfer = timed_a * g
-        eff_a = timed_a * (1.0 - g)
+    if timed_a_pos > 0.0 and g > 0.0:
+        gated_transfer = timed_a_pos * g
+        eff_a = _clamp(timed_a_pos * (1.0 - g) + raw_a_neg, -1.0, 1.0)
         eff_o = _clamp(timed_o + lens.gated_transfer_beta * gated_transfer, -1.0, 1.0)
     else:
         gated_transfer = 0.0
@@ -288,6 +299,7 @@ def score_instrument(
         raw_o=raw_o,
         raw_d=raw_d,
         raw_a=raw_a,
+        raw_a_pos=raw_a_pos,
         temporal_discount_factor=d_time,
         timed_o=timed_o,
         timed_d=timed_d,
@@ -312,19 +324,22 @@ def compute_simplex(
     cum_a: float,
     lens: LensConfig = DEFAULT_LENS,
 ) -> SimplexState:
-    """Project cumulative signed shifts onto the 4-pole simplex via log-odds softmax."""
+    """Project cumulative signed shifts onto the 4-pole simplex via damped log-odds softmax."""
     p_sum = lens.prior_orwell + lens.prior_doom + lens.prior_abundance + lens.prior_stasis
     p0_o = lens.prior_orwell / p_sum
     p0_d = lens.prior_doom / p_sum
     p0_a = lens.prior_abundance / p_sum
     p0_s = lens.prior_stasis / p_sum
 
+    # Direction-preserving radial vector dampening keeps probabilities calibrated at any ledger size.
+    r = math.sqrt(cum_o * cum_o + cum_d * cum_d + cum_a * cum_a)
+    scale = (SIMPLEX_DAMPENING_CAP * math.tanh(r / SIMPLEX_DAMPENING_CAP) / r) if r > 1e-12 else 1.0
+
     gain = lens.log_odds_gain
-    z_o = math.log(p0_o) + gain * cum_o
-    z_d = math.log(p0_d) + gain * cum_d
-    z_a = math.log(p0_a) + gain * cum_a
-    # Residual stasis absorbs negative net energy or counter-balanced moves gently.
-    z_s = math.log(p0_s) - 0.15 * gain * (cum_o + cum_d + cum_a)
+    z_o = math.log(p0_o) + gain * cum_o * scale
+    z_d = math.log(p0_d) + gain * cum_d * scale
+    z_a = math.log(p0_a) + gain * cum_a * scale
+    z_s = math.log(p0_s)
 
     m = max(z_o, z_d, z_a, z_s)
     e_o = math.exp(z_o - m)

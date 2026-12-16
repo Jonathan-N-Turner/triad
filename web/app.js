@@ -99,6 +99,7 @@
     records: [],
     enabledIds: new Set(),
     selectedId: null,
+    renderedInspectorId: null,
     // Per-instrument live what-if overrides (mechanisms, horizon_years, gating_index)
     overrides: new Map(),
     // Players & Companies directory state
@@ -249,8 +250,13 @@
     });
 
     const last = pts[pts.length - 1];
+    const lastStep = portfolio.trajectory.length ? portfolio.trajectory[portfolio.trajectory.length - 1] : null;
+    const lastAttr = lastStep ? ` style="cursor:pointer" data-inst="${escapeHtml(lastStep.instrument_id)}"` : "";
+    const lastTip = lastStep
+      ? `${escapeHtml(lastStep.date)}: ${escapeHtml(titleById.get(lastStep.instrument_id) || lastStep.instrument_id)} (Current)`
+      : "Current portfolio state";
     parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="12" fill="rgba(56,189,248,0.2)" />`);
-    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.8"><title>Current portfolio state</title></circle>`);
+    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.8"${lastAttr}><title>${lastTip}</title></circle>`);
     parts.push(
       `<text x="${(last.x + 12).toFixed(1)}" y="${(last.y + 4).toFixed(1)}" fill="#e0f2fe" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">Now</text>`
     );
@@ -389,6 +395,7 @@
     const baseRec = state.records.find((r) => r.id === state.selectedId);
     if (!baseRec) {
       els.inspectorTier.textContent = "Select an entry";
+      state.renderedInspectorId = null;
       return;
     }
 
@@ -396,81 +403,116 @@
     const attr = Engine.scoreInstrument(eff, lens, options);
     els.inspectorTier.textContent = `${tierLabel(baseRec.tier)} · ${baseRec.jurisdiction}`;
 
-    const mechButtons = baseRec.mechanisms
-      .map((code) => {
-        const isOn = eff.mechanisms.includes(code);
-        return `<button type="button" class="mech-pill ${isOn ? "" : "off"}" data-mech="${escapeHtml(code)}" title="Schema code: ${escapeHtml(code)}">${escapeHtml(mechLabel(code))}</button>`;
-      })
-      .join("");
+    // Rebuild skeleton only when switching selected record (keeps range sliders alive mid-drag!).
+    if (state.renderedInspectorId !== baseRec.id || !document.getElementById("instHorizon")) {
+      const mechButtons = baseRec.mechanisms
+        .map(
+          (code) =>
+            `<button type="button" class="mech-pill" data-mech="${escapeHtml(code)}" title="Schema code: ${escapeHtml(code)}">${escapeHtml(mechLabel(code))}</button>`
+        )
+        .join("");
 
-    els.inspectorBody.innerHTML = `
-      <div style="display:flex; justify-content:space-between; gap:8px; align-items:start;">
-        <strong style="color:var(--text); font-size:0.95rem;">${escapeHtml(baseRec.title)}</strong>
-        <span class="lean-pill lean-${escapeHtml(attr.dominant_lean)}">${escapeHtml(attr.dominant_lean)}</span>
-      </div>
-      <div class="inst-meta" style="margin-top:5px;">
-        <span>${escapeHtml(baseRec.date)}</span>
-        <span>Actors: ${escapeHtml(baseRec.actors.join(", "))}</span>
-        <a href="${escapeHtml(safeUrl(baseRec.source_url))}" target="_blank" rel="noopener">Primary Source &nearr;</a>
-      </div>
-      <div class="quote-box">&ldquo;${escapeHtml(baseRec.section_or_quote)}&rdquo;</div>
-      <div style="font-size:0.79rem; color:var(--text-soft); margin-bottom:4px;">
-        <strong>12-month falsifiable check:</strong> ${escapeHtml(baseRec.falsifiable_12m_indicator)}
-      </div>
-      <div style="font-size:0.76rem; color:var(--muted); margin-top:11px;">
-        Toggle individual mechanisms below to test what-if scenarios:
-      </div>
-      <div class="mech-pills">${mechButtons}</div>
-      <div class="sliders" style="border-top:none; padding-top:4px; margin-bottom:6px;">
-        <div class="slider-box">
-          <label><span>Delivery Horizon (T)</span><span>${eff.horizon_years.toFixed(1)} yr</span></label>
-          <input type="range" id="instHorizon" min="0" max="15" step="0.5" value="${eff.horizon_years}" />
-          <div class="slider-hint"><span>Day 1</span><span>15 yrs away</span></div>
+      els.inspectorBody.innerHTML = `
+        <div style="display:flex; justify-content:space-between; gap:8px; align-items:start;">
+          <strong style="color:var(--text); font-size:0.95rem;">${escapeHtml(baseRec.title)}</strong>
+          <span class="lean-pill" id="instLeanPill"></span>
         </div>
-        <div class="slider-box">
-          <label><span>ID / Compliance Gating (g)</span><span>${eff.gating_index.toFixed(2)}</span></label>
-          <input type="range" id="instGating" min="0" max="1" step="0.05" value="${eff.gating_index}" />
-          <div class="slider-hint"><span>Permissionless</span><span>ID / Social Credit</span></div>
+        <div class="inst-meta" style="margin-top:5px;">
+          <span>${escapeHtml(baseRec.date)}</span>
+          <span>Actors: ${escapeHtml(baseRec.actors.join(", "))}</span>
+          <a href="${escapeHtml(safeUrl(baseRec.source_url))}" target="_blank" rel="noopener">Primary Source &nearr;</a>
         </div>
-      </div>
-      <table class="math-table">
-        <thead>
-          <tr><th>Calculation Stage</th><th>Orwell</th><th>Doom</th><th>Abundance</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>1. Clause Weight (&tau;=${attr.tier_multiplier.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.raw_o)}</td><td class="pole-d">${fmtSigned(attr.raw_d)}</td><td class="pole-a">${fmtSigned(attr.raw_a)}</td></tr>
-          <tr><td>2. Time Decay (d=${attr.temporal_discount_factor.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.timed_o)}</td><td class="pole-d">${fmtSigned(attr.timed_d)}</td><td class="pole-a">${fmtSigned(attr.timed_a)}</td></tr>
-          <tr><td>3. Gating Transfer (+${attr.gated_transfer_to_o.toFixed(3)}&rarr;O)</td><td class="pole-o">${fmtSigned(attr.eff_o)}</td><td class="pole-d">${fmtSigned(attr.eff_d)}</td><td class="pole-a">${fmtSigned(attr.eff_a)}</td></tr>
-          <tr><td>4. Cross-Effects (C)</td><td class="pole-o">${fmtSigned(attr.coupling_o)}</td><td class="pole-d">${fmtSigned(attr.coupling_d)}</td><td class="pole-a">${fmtSigned(attr.coupling_a)}</td></tr>
-          <tr style="font-weight:700; color:var(--text);"><td>Net Shift (&Delta;p)</td><td class="pole-o">${fmtSigned(attr.net_o)}</td><td class="pole-d">${fmtSigned(attr.net_d)}</td><td class="pole-a">${fmtSigned(attr.net_a)}</td></tr>
-        </tbody>
-      </table>
-    `;
+        <div class="quote-box">&ldquo;${escapeHtml(baseRec.section_or_quote)}&rdquo;</div>
+        <div style="font-size:0.79rem; color:var(--text-soft); margin-bottom:4px;">
+          <strong>12-month falsifiable check:</strong> ${escapeHtml(baseRec.falsifiable_12m_indicator)}
+        </div>
+        <div style="font-size:0.76rem; color:var(--muted); margin-top:11px;">
+          Toggle individual mechanisms below to test what-if scenarios:
+        </div>
+        <div class="mech-pills" id="instMechPills">${mechButtons}</div>
+        <div class="sliders" style="border-top:none; padding-top:4px; margin-bottom:6px;">
+          <div class="slider-box">
+            <label><span>Delivery Horizon (T)</span><span id="instHorizonVal"></span></label>
+            <input type="range" id="instHorizon" min="0" max="15" step="0.5" value="${eff.horizon_years}" />
+            <div class="slider-hint"><span>Day 1</span><span>15 yrs away</span></div>
+          </div>
+          <div class="slider-box">
+            <label><span>ID / Compliance Gating (g)</span><span id="instGatingVal"></span></label>
+            <input type="range" id="instGating" min="0" max="1" step="0.05" value="${eff.gating_index}" />
+            <div class="slider-hint"><span>Permissionless</span><span>ID / Social Credit</span></div>
+          </div>
+        </div>
+        <div id="instSliderNote" style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;"></div>
+        <table class="math-table">
+          <thead>
+            <tr><th>Calculation Stage</th><th>Orwell</th><th>Doom</th><th>Abundance</th></tr>
+          </thead>
+          <tbody id="instMathTbody"></tbody>
+        </table>
+      `;
 
-    els.inspectorBody.querySelectorAll("[data-mech]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const code = btn.getAttribute("data-mech");
+      els.inspectorBody.querySelectorAll("[data-mech]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const code = btn.getAttribute("data-mech");
+          const cur = effectiveRecord(baseRec);
+          const nextMechs = cur.mechanisms.includes(code)
+            ? cur.mechanisms.filter((m) => m !== code)
+            : [...cur.mechanisms, code];
+          state.overrides.set(baseRec.id, { ...cur, mechanisms: nextMechs });
+          render();
+        });
+      });
+
+      const hSlider = document.getElementById("instHorizon");
+      const gSlider = document.getElementById("instGating");
+      hSlider.addEventListener("input", () => {
         const cur = effectiveRecord(baseRec);
-        const nextMechs = cur.mechanisms.includes(code)
-          ? cur.mechanisms.filter((m) => m !== code)
-          : [...cur.mechanisms, code];
-        state.overrides.set(baseRec.id, { ...cur, mechanisms: nextMechs });
+        state.overrides.set(baseRec.id, { ...cur, horizon_years: Number(hSlider.value) });
         render();
       });
+      gSlider.addEventListener("input", () => {
+        const cur = effectiveRecord(baseRec);
+        state.overrides.set(baseRec.id, { ...cur, gating_index: Number(gSlider.value) });
+        render();
+      });
+
+      state.renderedInspectorId = baseRec.id;
+    }
+
+    // In-place live updates (never disrupts slider drag focus/pointer capture).
+    const leanPill = document.getElementById("instLeanPill");
+    leanPill.className = `lean-pill lean-${attr.dominant_lean}`;
+    leanPill.textContent = attr.dominant_lean;
+
+    els.inspectorBody.querySelectorAll("[data-mech]").forEach((btn) => {
+      const code = btn.getAttribute("data-mech");
+      btn.classList.toggle("off", !eff.mechanisms.includes(code));
     });
 
     const hSlider = document.getElementById("instHorizon");
     const gSlider = document.getElementById("instGating");
-    hSlider.addEventListener("input", () => {
-      const cur = effectiveRecord(baseRec);
-      state.overrides.set(baseRec.id, { ...cur, horizon_years: Number(hSlider.value) });
-      render();
-    });
-    gSlider.addEventListener("input", () => {
-      const cur = effectiveRecord(baseRec);
-      state.overrides.set(baseRec.id, { ...cur, gating_index: Number(gSlider.value) });
-      render();
-    });
+    if (document.activeElement !== hSlider) hSlider.value = String(eff.horizon_years);
+    if (document.activeElement !== gSlider) gSlider.value = String(eff.gating_index);
+    document.getElementById("instHorizonVal").textContent = `${eff.horizon_years.toFixed(1)} yr`;
+    document.getElementById("instGatingVal").textContent = eff.gating_index.toFixed(2);
+
+    const sliderNote = document.getElementById("instSliderNote");
+    if (!eff.mechanisms.length) {
+      sliderNote.textContent = "All mechanisms toggled off — this entry currently contributes zero shift.";
+    } else if (attr.raw_a_pos <= 0) {
+      sliderNote.textContent =
+        "No promised Abundance clause in this record — Horizon (T) and Gating (g) apply only to promised positive surplus.";
+    } else {
+      sliderNote.textContent = `Promised Abundance share (${fmtSigned(attr.raw_a_pos, 2)}) decays with T and transfers ${fmtPct(eff.gating_index)} into Orwell via β.`;
+    }
+
+    document.getElementById("instMathTbody").innerHTML = `
+      <tr><td>1. Clause Weight (&tau;=${attr.tier_multiplier.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.raw_o)}</td><td class="pole-d">${fmtSigned(attr.raw_d)}</td><td class="pole-a">${fmtSigned(attr.raw_a)}</td></tr>
+      <tr><td>2. Time Decay (d=${attr.temporal_discount_factor.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.timed_o)}</td><td class="pole-d">${fmtSigned(attr.timed_d)}</td><td class="pole-a">${fmtSigned(attr.timed_a)}</td></tr>
+      <tr><td>3. Gating Transfer (+${attr.gated_transfer_to_o.toFixed(3)}&rarr;O)</td><td class="pole-o">${fmtSigned(attr.eff_o)}</td><td class="pole-d">${fmtSigned(attr.eff_d)}</td><td class="pole-a">${fmtSigned(attr.eff_a)}</td></tr>
+      <tr><td>4. Cross-Effects (C)</td><td class="pole-o">${fmtSigned(attr.coupling_o)}</td><td class="pole-d">${fmtSigned(attr.coupling_d)}</td><td class="pole-a">${fmtSigned(attr.coupling_a)}</td></tr>
+      <tr style="font-weight:700; color:var(--text);"><td>Net Shift (&Delta;p)</td><td class="pole-o">${fmtSigned(attr.net_o)}</td><td class="pole-d">${fmtSigned(attr.net_d)}</td><td class="pole-a">${fmtSigned(attr.net_a)}</td></tr>
+    `;
   }
 
   function renderPlayers() {
@@ -708,6 +750,7 @@
       state.filterMode = "all";
       state.searchQuery = "";
       state.overrides.clear();
+      state.renderedInspectorId = null;
       state.enabledIds = defaultEnabledIds(state.records);
       els.searchInput.value = "";
       els.toggleSignals.checked = true;
@@ -726,6 +769,14 @@
     });
     els.closeScoutBtn.addEventListener("click", () => {
       els.scoutModal.classList.remove("open");
+    });
+    els.scoutModal.addEventListener("click", (ev) => {
+      if (ev.target === els.scoutModal) els.scoutModal.classList.remove("open");
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && els.scoutModal.classList.contains("open")) {
+        els.scoutModal.classList.remove("open");
+      }
     });
     els.ingestScoutBtn.addEventListener("click", () => {
       const lines = els.scoutTextarea.value
