@@ -2978,19 +2978,20 @@ input[type="range"]::-moz-range-thumb {
   .topbar-inner,
   .shell > .topbar {
     flex-wrap: wrap;
-    gap: 8px;
+    justify-content: space-between;
+    gap: 7px 8px;
     padding-top: 7px;
     padding-bottom: 7px;
   }
 
   .brand {
-    flex: 1 1 auto;
-    justify-content: space-between;
+    display: contents;
   }
 
   .view-tabs,
   .nav-tabs {
     order: 3;
+    flex: 1 1 100%;
     width: 100%;
     justify-content: stretch;
     overflow-x: auto;
