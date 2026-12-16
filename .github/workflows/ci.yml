@@ -44,6 +44,7 @@ jobs:
           diff -u web/data.json /tmp/data_check.json
           diff -u web/profiles.json /tmp/profiles.json
           node --check web/engine.js
+          node --check web/landscape.js
           node --check web/app.js
           node --check web/maths.js
 

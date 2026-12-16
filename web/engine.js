@@ -347,6 +347,143 @@
     };
   }
 
+  const SQRT3_HALF = Math.sqrt(3.0) * 0.5;
+  const WELL_A_AMP = 0.78;
+  const WELL_A_VAR = 0.72;
+  const WELL_O_AMP = 0.58;
+  const WELL_O_VAR = 0.88;
+  const WELL_D_AMP = 1.65;
+  const WELL_D_RAD = 0.44;
+  const WELL_D_POW = 2.2;
+
+  function ternaryToUV(tO, tD, tA) {
+    return {
+      u: SQRT3_HALF * (tD - tO),
+      v: tA - 0.5 * (tO + tD),
+    };
+  }
+
+  function potentialElevation(tO, tD, tA) {
+    const { u, v } = ternaryToUV(tO, tD, tA);
+    const dA2 = u * u + (v - 1.0) * (v - 1.0);
+    const dO2 = (u + SQRT3_HALF) * (u + SQRT3_HALF) + (v + 0.5) * (v + 0.5);
+    const dD2 = (u - SQRT3_HALF) * (u - SQRT3_HALF) + (v + 0.5) * (v + 0.5);
+    const dD = Math.sqrt(dD2);
+
+    const zA = WELL_A_AMP * Math.exp(-dA2 / WELL_A_VAR);
+    const zO = -WELL_O_AMP * Math.exp(-dO2 / WELL_O_VAR);
+    const zD = -WELL_D_AMP / (1.0 + Math.pow(dD / WELL_D_RAD, WELL_D_POW));
+    return zA + zO + zD;
+  }
+
+  function potentialGradientUV(tO, tD, tA) {
+    const { u, v } = ternaryToUV(tO, tD, tA);
+    const duA = u;
+    const dvA = v - 1.0;
+    const zA = WELL_A_AMP * Math.exp(-(duA * duA + dvA * dvA) / WELL_A_VAR);
+    const coeffA = (-2.0 / WELL_A_VAR) * zA;
+
+    const duO = u + SQRT3_HALF;
+    const dvO = v + 0.5;
+    const zO = -WELL_O_AMP * Math.exp(-(duO * duO + dvO * dvO) / WELL_O_VAR);
+    const coeffO = (-2.0 / WELL_O_VAR) * zO;
+
+    const duD = u - SQRT3_HALF;
+    const dvD = v + 0.5;
+    const dD = Math.sqrt(duD * duD + dvD * dvD);
+    let coeffD = 0.0;
+    if (dD > 1e-12) {
+      const q = dD / WELL_D_RAD;
+      const qp = Math.pow(q, WELL_D_POW);
+      const dzDd =
+        (WELL_D_AMP * WELL_D_POW * Math.pow(q, WELL_D_POW - 1.0)) /
+        (WELL_D_RAD * (1.0 + qp) * (1.0 + qp));
+      coeffD = dzDd / dD;
+    }
+
+    return {
+      gu: coeffA * duA + coeffO * duO + coeffD * duD,
+      gv: coeffA * dvA + coeffO * dvO + coeffD * dvD,
+    };
+  }
+
+  function localFieldMetrics(state, lens, options = {}) {
+    const enableCoupling = options.enableCoupling !== undefined ? Boolean(options.enableCoupling) : true;
+    const w = [state.cumulative_w_o, state.cumulative_w_d, state.cumulative_w_a];
+    const r2 = w[0] * w[0] + w[1] * w[1] + w[2] * w[2];
+    const r = Math.sqrt(r2);
+    const gain = lens.log_odds_gain;
+
+    let alpha = 1.0;
+    let gamma = 0.0;
+    if (r > 1e-12) {
+      const uCap = r / SIMPLEX_DAMPENING_CAP;
+      const th = Math.tanh(uCap);
+      alpha = (SIMPLEX_DAMPENING_CAP * th) / r;
+      const sech2 = 1.0 - th * th;
+      gamma = (sech2 - alpha) / r2;
+    }
+
+    const dMat = [0, 1, 2].map((k) =>
+      [0, 1, 2].map((j) => gain * ((k === j ? alpha : 0.0) + gamma * w[k] * w[j]))
+    );
+    const probs = [state.p_orwell, state.p_doom, state.p_abundance];
+    const sMat = [0, 1, 2].map((i) =>
+      [0, 1, 2].map((k) => probs[i] * ((i === k ? 1.0 : 0.0) - probs[k]))
+    );
+    const jMat = [0, 1, 2].map((i) =>
+      [0, 1, 2].map((j) => sMat[i][0] * dMat[0][j] + sMat[i][1] * dMat[1][j] + sMat[i][2] * dMat[2][j])
+    );
+
+    let frob2 = 0.0;
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        frob2 += jMat[i][j] * jMat[i][j];
+      }
+    }
+
+    const stepScale = 100.0 * 0.25;
+    const leveragePts = stepScale * Math.sqrt(frob2 / 3.0);
+    const marginalOPts = stepScale * jMat[0][0];
+    const marginalDPts = stepScale * jMat[1][1];
+    const marginalAPts = stepScale * jMat[2][2];
+
+    const elev = potentialElevation(state.ternary_o, state.ternary_d, state.ternary_a);
+    const { u, v } = ternaryToUV(state.ternary_o, state.ternary_d, state.ternary_a);
+    const dD = Math.sqrt((u - SQRT3_HALF) * (u - SQRT3_HALF) + (v + 0.5) * (v + 0.5));
+    const q = dD / WELL_D_RAD;
+    const qp = Math.pow(q, WELL_D_POW);
+    const doomPull = 1.0 / (1.0 + qp);
+    const doomRimSlope =
+      dD > 1e-12
+        ? (WELL_D_AMP * WELL_D_POW * Math.pow(q, WELL_D_POW - 1.0)) /
+          (WELL_D_RAD * (1.0 + qp) * (1.0 + qp))
+        : 0.0;
+
+    const couplingShear = enableCoupling ? lens.coupling_od * state.p_doom : 0.0;
+
+    let regime = "Contested Saddle";
+    if (state.p_doom >= 0.32) regime = "Doom Rim — Steep Gravity Pull";
+    else if (state.p_doom >= 0.16) regime = "Elevated Doom Rim Tension";
+    else if (state.p_orwell >= 0.40) regime = "Technocratic Trough (Orwell)";
+    else if (state.p_abundance >= 0.55) regime = "Abundance Ridge — Within Grasp";
+    else if (state.p_abundance >= 0.38 && state.p_abundance > state.p_orwell + 0.05) {
+      regime = "Climbing Toward Abundance";
+    }
+
+    return {
+      elevation: elev,
+      doom_well_pull: doomPull,
+      doom_rim_slope: doomRimSlope,
+      leverage_pts: leveragePts,
+      marginal_o_pts: marginalOPts,
+      marginal_d_pts: marginalDPts,
+      marginal_a_pts: marginalAPts,
+      coupling_shear_to_orwell: couplingShear,
+      regime_label: regime,
+    };
+  }
+
   return {
     MECHANISM_BASE_WEIGHTS,
     SIMPLEX_DAMPENING_CAP,
@@ -365,5 +502,9 @@
     scoreInstrument,
     computeSimplex,
     projectPortfolio,
+    ternaryToUV,
+    potentialElevation,
+    potentialGradientUV,
+    localFieldMetrics,
   };
 });

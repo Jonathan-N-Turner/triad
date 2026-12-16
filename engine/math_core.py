@@ -441,3 +441,181 @@ def project_portfolio(
         attributions=tuple(attributions),
         trajectory=tuple(trajectory),
     )
+
+
+# ---------------------------------------------------------------------------
+# Potential Surface (Abundance Ridge / Orwell Trough / Doom Gravity Well)
+# & Exact Analytic Softmax + Radial-Dampening Jacobian
+# ---------------------------------------------------------------------------
+
+_SQRT3_HALF = math.sqrt(3.0) * 0.5
+_WELL_A_AMP = 0.78
+_WELL_A_VAR = 0.72
+_WELL_O_AMP = 0.58
+_WELL_O_VAR = 0.88
+_WELL_D_AMP = 1.65
+_WELL_D_RAD = 0.44
+_WELL_D_POW = 2.2
+
+
+@dataclass(frozen=True)
+class FieldMetrics:
+    """Exact local Jacobian leverage and potential-surface metrics at a simplex state."""
+
+    elevation: float
+    doom_well_pull: float
+    doom_rim_slope: float
+    leverage_pts: float
+    marginal_o_pts: float
+    marginal_d_pts: float
+    marginal_a_pts: float
+    coupling_shear_to_orwell: float
+    regime_label: str
+
+
+def ternary_to_uv(t_o: float, t_d: float, t_a: float) -> tuple[float, float]:
+    """Map ternary barycentric coordinates onto canonical unit-circumradius triangle (u, v)."""
+    u = _SQRT3_HALF * (t_d - t_o)
+    v = t_a - 0.5 * (t_o + t_d)
+    return u, v
+
+
+def potential_elevation(t_o: float, t_d: float, t_a: float) -> float:
+    """Asymmetric potential terrain height Z(t_O, t_D, t_A).
+
+    Abundance rises into an elevated plateau (+0.78), Orwell dips into a wide sticky valley (-0.58),
+    and Doom plunges into a steep absorbing gravity well (-1.65).
+    """
+    u, v = ternary_to_uv(t_o, t_d, t_a)
+    d_a2 = u * u + (v - 1.0) * (v - 1.0)
+    d_o2 = (u + _SQRT3_HALF) * (u + _SQRT3_HALF) + (v + 0.5) * (v + 0.5)
+    d_d2 = (u - _SQRT3_HALF) * (u - _SQRT3_HALF) + (v + 0.5) * (v + 0.5)
+    d_d = math.sqrt(d_d2)
+
+    z_a = _WELL_A_AMP * math.exp(-d_a2 / _WELL_A_VAR)
+    z_o = -_WELL_O_AMP * math.exp(-d_o2 / _WELL_O_VAR)
+    z_d = -_WELL_D_AMP / (1.0 + ((d_d / _WELL_D_RAD) ** _WELL_D_POW))
+    return float(z_a + z_o + z_d)
+
+
+def potential_gradient_uv(t_o: float, t_d: float, t_a: float) -> tuple[float, float]:
+    """Exact analytic gradient (dZ/du, dZ/dv) of the potential surface in canonical (u, v) space."""
+    u, v = ternary_to_uv(t_o, t_d, t_a)
+    du_a = u
+    dv_a = v - 1.0
+    d_a2 = du_a * du_a + dv_a * dv_a
+    z_a = _WELL_A_AMP * math.exp(-d_a2 / _WELL_A_VAR)
+    coeff_a = (-2.0 / _WELL_A_VAR) * z_a
+
+    du_o = u + _SQRT3_HALF
+    dv_o = v + 0.5
+    d_o2 = du_o * du_o + dv_o * dv_o
+    z_o = -_WELL_O_AMP * math.exp(-d_o2 / _WELL_O_VAR)
+    coeff_o = (-2.0 / _WELL_O_VAR) * z_o
+
+    du_d = u - _SQRT3_HALF
+    dv_d = v + 0.5
+    d_d2 = du_d * du_d + dv_d * dv_d
+    d_d = math.sqrt(d_d2)
+    if d_d > 1e-12:
+        q = d_d / _WELL_D_RAD
+        qp = q ** _WELL_D_POW
+        dz_dd = (_WELL_D_AMP * _WELL_D_POW * (q ** (_WELL_D_POW - 1.0))) / (
+            _WELL_D_RAD * (1.0 + qp) * (1.0 + qp)
+        )
+        coeff_d = dz_dd / d_d
+    else:
+        coeff_d = 0.0
+
+    gz_u = coeff_a * du_a + coeff_o * du_o + coeff_d * du_d
+    gz_v = coeff_a * dv_a + coeff_o * dv_o + coeff_d * dv_d
+    return float(gz_u), float(gz_v)
+
+
+def local_field_metrics(
+    state: SimplexState,
+    lens: LensConfig = DEFAULT_LENS,
+    *,
+    enable_coupling: bool = True,
+) -> FieldMetrics:
+    """Compute exact closed-form softmax + radial-dampening Jacobian leverage & Doom well pull."""
+    w = (state.cumulative_w_o, state.cumulative_w_d, state.cumulative_w_a)
+    r2 = w[0] * w[0] + w[1] * w[1] + w[2] * w[2]
+    r = math.sqrt(r2)
+    gain = lens.log_odds_gain
+
+    if r > 1e-12:
+        u_cap = r / SIMPLEX_DAMPENING_CAP
+        th = math.tanh(u_cap)
+        alpha = (SIMPLEX_DAMPENING_CAP * th) / r
+        sech2 = 1.0 - th * th
+        gamma = (sech2 - alpha) / r2
+    else:
+        alpha = 1.0
+        gamma = 0.0
+
+    # D[k][j] = d(gain * W_tilde_k) / d(W_j)
+    d_mat = [
+        [gain * ((alpha if k == j else 0.0) + gamma * w[k] * w[j]) for j in range(3)]
+        for k in range(3)
+    ]
+
+    # S[i][k] = d(p_i) / d(z_k) = p_i * (delta_ik - p_k)
+    probs = (state.p_orwell, state.p_doom, state.p_abundance)
+    s_mat = [
+        [probs[i] * ((1.0 if i == k else 0.0) - probs[k]) for k in range(3)]
+        for i in range(3)
+    ]
+
+    # Exact 3x3 Jacobian J = S * D
+    j_mat = [
+        [sum(s_mat[i][k] * d_mat[k][j] for k in range(3)) for j in range(3)]
+        for i in range(3)
+    ]
+
+    frob2 = sum(j_mat[i][j] * j_mat[i][j] for i in range(3) for j in range(3))
+    step_scale = 100.0 * 0.25  # percentage-point shift for a standard +0.25 policy shock
+    leverage_pts = step_scale * math.sqrt(frob2 / 3.0)
+    marginal_o_pts = step_scale * j_mat[0][0]
+    marginal_d_pts = step_scale * j_mat[1][1]
+    marginal_a_pts = step_scale * j_mat[2][2]
+
+    elev = potential_elevation(state.ternary_o, state.ternary_d, state.ternary_a)
+    u, v = ternary_to_uv(state.ternary_o, state.ternary_d, state.ternary_a)
+    d_d = math.sqrt((u - _SQRT3_HALF) ** 2 + (v + 0.5) ** 2)
+    q = d_d / _WELL_D_RAD
+    qp = q ** _WELL_D_POW
+    doom_pull = 1.0 / (1.0 + qp)
+    doom_rim_slope = (
+        (_WELL_D_AMP * _WELL_D_POW * (q ** (_WELL_D_POW - 1.0))) / (_WELL_D_RAD * (1.0 + qp) * (1.0 + qp))
+        if d_d > 1e-12
+        else 0.0
+    )
+
+    coupling_shear = lens.coupling_od * state.p_doom if enable_coupling else 0.0
+
+    if state.p_doom >= 0.32:
+        regime = "Doom Rim — Steep Gravity Pull"
+    elif state.p_doom >= 0.16:
+        regime = "Elevated Doom Rim Tension"
+    elif state.p_orwell >= 0.40:
+        regime = "Technocratic Trough (Orwell)"
+    elif state.p_abundance >= 0.55:
+        regime = "Abundance Ridge — Within Grasp"
+    elif state.p_abundance >= 0.38 and state.p_abundance > state.p_orwell + 0.05:
+        regime = "Climbing Toward Abundance"
+    else:
+        regime = "Contested Saddle"
+
+    return FieldMetrics(
+        elevation=elev,
+        doom_well_pull=doom_pull,
+        doom_rim_slope=doom_rim_slope,
+        leverage_pts=leverage_pts,
+        marginal_o_pts=marginal_o_pts,
+        marginal_d_pts=marginal_d_pts,
+        marginal_a_pts=marginal_a_pts,
+        coupling_shear_to_orwell=coupling_shear,
+        regime_label=regime,
+    )
+
