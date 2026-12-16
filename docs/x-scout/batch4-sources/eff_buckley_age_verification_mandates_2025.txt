@@ -1,0 +1,786 @@
+source_url: https://www.eff.org/press/releases/eff-launches-age-verification-hub-resource-against-misguided-laws
+fetched: 2026-12-16
+note: HTTP 200 HTML.
+
+
+
+  
+  
+  
+  
+  
+  
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  EFF Launches Age Verification Hub as Resource Against Misguided Laws | Electronic Frontier Foundation
+  
+
+
+  
+
+
+
+
+
+
+
+
+  Skip to main content
+    
+
+  
+    
+            AboutContact
+
+Press
+
+People
+
+Opportunities
+
+
+
+IssuesFree Speech
+
+Privacy
+
+Creativity and Innovation
+
+Transparency
+
+International
+
+Security
+
+Artificial Intelligence
+
+
+
+Our WorkDeeplinks Blog
+
+Press Releases
+
+Events
+
+Legal Cases
+
+Whitepapers
+
+Podcasts
+
+Annual Reports
+
+
+
+Take ActionAction Center
+
+Volunteer
+
+Follow EFF
+
+
+
+ToolsJust the Links
+
+Privacy Badger
+
+Surveillance Self-Defense
+
+Certbot
+
+Atlas of Surveillance
+
+Cover Your Tracks
+
+Street Level Surveillance
+
+apkeep
+
+
+
+Shop
+
+DonateDonate to EFF
+
+Shop
+
+Giving Societies
+
+Sponsorships
+
+Other Ways to Give
+
+Membership FAQ
+
+
+
+    
+  
+  
+  
+    Email updates on news, actions,
+
+    and events in your area.
+  
+  
+    Join EFF Lists
+  
+  
+    
+            Copyright (CC BY)
+
+Trademark
+
+Privacy Policy
+
+Thanks
+
+    
+  
+
+
+
+  
+    
+      
+            Electronic Frontier Foundation    
+    
+
+    
+
+    
+      Donate
+    
+  
+
+
+
+  
+    If you use technology, this fight is yours.Donate today
+  
+  
+
+
+
+  
+            Tell Your AI - Dec 14: You already know AI is watching. desktop
+    
+
+
+
+  
+    
+      
+        
+          
+            Electronic Frontier Foundation    
+        
+        
+          
+            
+            AboutContact
+
+Press
+
+People
+
+Opportunities
+
+
+
+IssuesFree Speech
+
+Privacy
+
+Creativity and Innovation
+
+Transparency
+
+International
+
+Security
+
+Artificial Intelligence
+
+
+
+Our WorkDeeplinks Blog
+
+Press Releases
+
+Events
+
+Legal Cases
+
+Whitepapers
+
+Podcasts
+
+Annual Reports
+
+
+
+Take ActionAction Center
+
+Volunteer
+
+Follow EFF
+
+
+
+ToolsJust the Links
+
+Privacy Badger
+
+Surveillance Self-Defense
+
+Certbot
+
+Atlas of Surveillance
+
+Cover Your Tracks
+
+Street Level Surveillance
+
+apkeep
+
+
+
+Shop
+
+DonateDonate to EFF
+
+Shop
+
+Giving Societies
+
+Sponsorships
+
+Other Ways to Give
+
+Membership FAQ
+
+
+
+    
+          
+          
+                      
+        
+      
+    
+  
+
+
+
+
+
+  
+    
+            EFF Launches Age Verification Hub as Resource Against Misguided Laws
+
+    
+
+            EFF Also Will Host a Reddit AMA and a Livestreamed Panel Discussion    
+
+            PRESS RELEASE    
+
+            Press ReleaseDecember 10, 2025    
+  
+
+
+  
+    
+                
+  
+
+  
+    
+          
+
+          
+            
+            EFF Launches Age Verification Hub as Resource Against Misguided Laws
+
+    
+
+            
+
+    
+      
+            
+  Share It
+  
+  Share on Mastodon
+  Share on Bluesky
+  Share on Facebook
+  Copy link
+  
+    
+    
+
+    
+      
+                
+    
+
+    
+      
+        
+                
+
+            
+
+  
+  SAN FRANCISCO—With ill-advised and dangerous age verification laws proliferating across the United States and around the world, creating surveillance and censorship regimes that will be used to harm both youth and adults, the Electronic Frontier Foundation has launched a new resource hub that will sort through the mess and help people fight back. 
+
+To mark the hub's launch, EFF will host a Reddit AMA (“Ask Me Anything”) next week and a free livestreamed panel discussion on January 15 highlighting the dangers of these misguided laws. 
+
+“These restrictive mandates strike at the foundation of the free and open internet,” said EFF Activist Molly Buckley. “While they are wrapped in the legitimate concern about children's safety, they operate as tools of censorship, used to block people young and old from viewing or sharing information that the government deems ‘harmful’ or ‘offensive.’ They also create surveillance systems that critically undermine online privacy, and chill access to vital online communities and resources. Our new resource hub is a one-stop shop for information that people can use to fight back and redirect lawmakers to things that will actually help young people, like a comprehensive privacy law.” 
+
+Half of U.S. states have enacted some sort of online age verification law. At the federal level, a House Energy and Commerce subcommittee last week held a hearing on “Legislative Solutions to Protect Children and Teens Online.” While many of the 19 bills on that hearing’s agenda involve age verification, none would truly protect children and teens. Instead, they threaten to make it harder to access content that can be crucial, even lifesaving, for some kids. 
+
+It’s not just in the U.S.  Effective this week, a new Australian law requires social media platforms to take reasonable steps to prevent Australians under the age of 16 from creating or keeping an account. 
+
+We all want young people to be safe online. However, age verification is not the panacea that regulators and corporations claim it to be; in fact, it could undermine the safety of many. 
+
+Age verification laws generally require online services to check, estimate, or verify all users’ ages—often through invasive tools like government ID checks, biometric scans, or other dubious “age estimation” methods—before granting them access to certain online content or services. These methods are often inaccurate and always privacy-invasive, demanding that users hand over sensitive and immutable personal information that links their offline identity to their online activity. Once that valuable data is collected, it can easily be leaked, hacked, or misused.  
+
+To truly protect everyone online, including children, EFF advocates for a comprehensive data privacy law. 
+
+EFF will host a Reddit AMA on r/privacy from Monday, Dec. 15 at 12 p.m. PT through Wednesday, Dec. 17 at 5 p.m. PT, with EFF attorneys, technologists, and activists answering questions about age verification on all three days. 
+
+EFF will host a free livestream panel discussion about age verification at 12 p.m. PDT on Thursday, Jan. 15. Panelists will include Cynthia Conti-Cook, Director of Research and Policy at the Collaborative Research Center for Resilience; a representative of Gen Z for Change; EFF Director of Engineering Alexis Hancock; and EFF Associate Director of State Affairs Rindala Alajaji. RSVP at https://www.eff.org/livestream-age. 
+
+For the age verification resource hub: https://www.eff.org/age 
+
+For the Reddit AMA: https://www.reddit.com/r/privacy/  
+
+For the Jan. 15 livestream: https://www.eff.org/livestream-age  
+
+ 
+
+
+
+
+    
+
+          Related Issues
+
+        Age Verification and Age Gating: Resource HubPrivacy    
+
+          Tags
+
+        age verificationage estimationage gating    
+
+            
+  Share It
+  
+  Share on Mastodon
+  Share on Bluesky
+  Share on Facebook
+  Copy link
+  
+    
+      
+
+      
+              
+    
+
+    
+      
+            Join Our Newsletter!
+
+
+
+ 
+
+
+
+    
+
+          Related Updates
+
+        
+        
+  
+  
+      
+        
+    
+      
+      Deeplinks Blog
+ by Rindala Alajaji
+ | November 24, 2026
+              New York and California Age Gating Rules Go Into Effect in the New Year
+
+            
+    
+  
+  
+  
+    Come January 2027, everyday social media browsing in two of the country's largest states will look noticeably different. In California, AB 1709 (2026), AB 1043 (2025), and SB 976 (2024) are slated to take effect on January 1, 2027. Meanwhile, state attorney general regulations for ...
+  
+
+          
+  
+  
+    
+      
+      Deeplinks Blog
+ by Paige Collings
+ | October 29, 2026
+              Tech Tips for Parents this Digital Parenting Week
+
+            
+    
+  
+  
+  
+    This Digital Parent Week, we’re sharing easy tips on how parents and their children can work together to co-curate a digital safety plan that helps all members of the family enjoy the benefits of technology while protecting their online privacy and safety.  
+
+          
+  
+  
+    
+      
+      Deeplinks Blog
+ by Joe Mullin
+ | October 23, 2026
+              Two States Can Now Restrict Social Media Access—Here’s What To Do Next 
+
+            
+    
+  
+  
+  
+    Last week, two federal appeals courts issued opinions that will allow Florida and Georgia to start enforcing laws that will age-gate and block young people from accessing social media. The laws do not adequately respect minors’ rights to play, speak, and learn online. More fundamentally, these laws don’t...
+  
+
+          
+  
+  
+    
+      
+      Deeplinks Blog
+ by Veridiana Alimonti
+ | October 21, 2026
+              EFF to Brazil’s ANPD: Data Privacy and Free Expression Must Underpin Platform Regulations 
+
+            
+    
+  
+  
+  
+    The Brazilian National Data Protection Agency (ANPD) plays a pivotal role in the regulation of digital platforms according to new legislation approved in Brazil. Throughout this year, EFF has presented comments, filed submissions, and met with the agency to emphasize crucial guardrails that the enforcement of new regulations should ensure....
+  
+
+          
+  
+  
+    
+      
+      Deeplinks Blog
+ by Chao Liu, Rindala Alajaji
+ | September 11, 2026
+              Governor Newsom Signs Student-Backed Digital Literacy Bills Alongside Misguided Bans
+
+            
+    
+  
+  
+  
+    Governor Newsom signed a package of 12 bills yesterday aimed at “protecting children” online. One of them was AB 1709, which EFF has opposed this legislative session and serves as a functional ban on young people under 16 using social media. However, EFF supported two of the bills signed...
+  
+
+          
+  
+  
+    
+      
+      Press Release
+ | September 10, 2026
+              We All Deserve a Better Internet, Not A Smaller One  
+
+            
+    
+  
+  
+  
+    SAN FRANCISCO - Technology and the laws that regulate it should support and empower young people. California’s AB 1709 - signed into law today by Gov. Gavin Newsom - falls far short of this goal, say the Electronic Frontier Foundation (EFF) and its allies. Using technology is how we learn...
+  
+
+          
+  
+  
+    
+      
+      Deeplinks Blog
+ by Rindala Alajaji
+ | August 31, 2026
+              EFF to Governor Newsom: Veto California’s AB 1709
+
+            
+    
+  
+  
+  
+    The California legislature passed Assembly Bill 1709 (A.B. 1709) today, which functions as a sweeping ban on social media use for young people under the age of 16. This well-intentioned, but deeply flawed piece of legislation, cuts young people off from essential information and experiences, particularly harming vulnerable youth...
+  
+
+          
+  
+  
+    
+      
+      Deeplinks Blog
+ by David Greene
+ | August 26, 2026
+              EFF Statement on Meta Settlement
+
+            
+    
+  
+  
+  
+    The settlement enshrines Meta's harmful surveillance into law, and it will compromise users' privacy and anonymity while increasing their exposure to data breaches and government data requests.  
+
+          
+  
+  
+    
+      
+      Deeplinks Blog
+ by Paige Collings
+ | August 26, 2026
+              French Top Court Gets It Right, Strikes Down Social Media Ban For Youths
+
+            
+    
+  
+  
+  
+    In a welcome win for free expression, France’s top court has struck down the country’s legislation that banned social media use for people under 15 years old, which had been scheduled to take effect in January 2027.  
+
+          
+  
+  
+    
+      
+      Deeplinks Blog
+ by Daly Barnett
+ | August 18, 2026
+              Zero-Knowledge Proofs Aren’t Age Verification Silver Bullets
+
+            
+    
+  
+  
+  
+    Age verification (laws and regulations requiring platforms and websites to assure or estimate that a user seeking to use an online service is of a certain age) is everywhere. At the time of writing, about half the states in the US have some internet age verification law in...
+  
+
+          
+  
+    
+  
+  
+  
+  
+  
+  
+    
+    
+
+
+    
+      
+
+      
+
+    
+    
+    Back to top
+
+
+  
+
+
+  
+    
+                
+
+          Follow EFF:
+
+        
+  mastodon
+
+facebook
+
+instagram
+
+Blue Sky
+
+youtube
+
+flicker
+
+linkedin
+
+tiktok
+
+threads
+
+
+    
+
+            Check out our 4-star rating on Charity Navigator.
+
+
+    
+
+          Contact
+
+        General
+
+Legal
+
+Security
+
+Membership
+
+Press
+
+    
+
+          About
+
+        Calendar
+
+Volunteer
+
+Victories
+
+History
+
+Internships
+
+Jobs
+
+Staff
+
+Diversity & Inclusion
+
+    
+
+          Issues
+
+        Free Speech
+
+Privacy
+
+Creativity & Innovation
+
+Transparency
+
+International
+
+Security
+
+    
+
+          Updates
+
+        Blog
+
+Press Releases
+
+Events
+
+Legal Cases
+
+Whitepapers
+
+EFFector Newsletter
+
+    
+
+          Press
+
+        Press Contact
+
+    
+
+          Donate
+
+        Join or Renew Membership Online
+
+One-Time Donation Online
+
+Giving Societies
+
+Corporate Giving and Sponsorship
+
+Shop
+
+Other Ways to Give
+
+    
+  
+  
+    
+            Copyright (CC BY)
+
+Trademark
+
+Privacy Policy
+
+Thanks
+
+    
+  
+  JavaScript license information
+
+
+
