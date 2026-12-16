@@ -1,5 +1,5 @@
 /**
- * Pure JavaScript mirror of engine/math_core.py.
+ * Pure JavaScript mirror of engine/math_core.py + shared UI vocabulary/helpers.
  * Verified for floating-point parity (<1e-9) against Python in CI via tests/test_js_python_parity.py.
  * Works in both browser (window.TriadEngine) and Node.js (module.exports).
  */
@@ -13,41 +13,112 @@
   "use strict";
 
   const MECHANISM_BASE_WEIGHTS = Object.freeze({
-    mandatory_id_kyc: [0.38, -0.04, -0.18],
-    central_licensing_gate: [0.42, -0.08, -0.24],
+    mandatory_id_kyc: [0.44, -0.03, -0.16],
+    central_licensing_gate: [0.46, -0.08, -0.24],
     open_weight_restriction: [0.34, -0.06, -0.32],
-    open_weight_release: [-0.28, 0.06, 0.36],
+    open_weight_release: [-0.12, 0.06, 0.24],
     compute_reporting_threshold: [0.18, -0.05, -0.06],
     state_patchwork_preemption: [0.08, 0.02, 0.16],
     energy_permitting_expansion: [-0.04, 0.0, 0.34],
     conditional_benefit_gating: [0.4, 0.0, -0.25],
     safety_eval_transparency: [0.04, -0.08, 0.0],
-    local_hardware_capability: [-0.3, 0.04, 0.38],
+    local_hardware_capability: [-0.12, 0.03, 0.26],
     export_compute_control: [0.22, -0.06, -0.16],
     liability_safe_harbor: [-0.18, 0.04, 0.26],
     anti_surveillance_sovereignty: [-0.32, 0.02, 0.18],
+    autonomous_frontier_capability: [-0.04, 0.3, 0.2],
+    frontier_compute_monoculture: [0.28, 0.24, -0.14],
   });
 
-  const SIMPLEX_DAMPENING_CAP = 3.2;
+  const SIMPLEX_DAMPENING_CAP = 2.6;
 
   const TIER_MULTIPLIERS = Object.freeze({
     enacted_law: 1.0,
     executive_action: 0.75,
-    technical_release: 0.65,
+    technical_release: 0.55,
     proposed_bill: 0.45,
     actor_signal: 0.25,
+  });
+
+  const TIER_LABELS = Object.freeze({
+    enacted_law: "Enacted Law",
+    executive_action: "Executive Action",
+    technical_release: "Tech Release",
+    proposed_bill: "Proposed Bill",
+    actor_signal: "Public Signal",
+  });
+
+  const STATUS_LABELS = Object.freeze({
+    active: "Active",
+    superseded: "Superseded",
+    vetoed: "Vetoed",
+    benchmark: "Stress Benchmark",
+  });
+
+  const MECHANISM_LABELS = Object.freeze({
+    mandatory_id_kyc: "Mandatory ID / KYC",
+    central_licensing_gate: "Central Licensing Gate",
+    open_weight_restriction: "Open-Weight Restriction",
+    open_weight_release: "Open-Weight Release",
+    compute_reporting_threshold: "Compute Reporting",
+    state_patchwork_preemption: "Federal Preemption",
+    energy_permitting_expansion: "Energy & Grid Permitting",
+    conditional_benefit_gating: "Conditional Benefit Gating",
+    safety_eval_transparency: "Safety Eval Transparency",
+    local_hardware_capability: "Local Hardware Capability",
+    export_compute_control: "Compute Export Control",
+    liability_safe_harbor: "Liability Safe Harbor",
+    anti_surveillance_sovereignty: "Anti-Surveillance & Sovereignty",
+    autonomous_frontier_capability: "Autonomous Frontier Capability",
+    frontier_compute_monoculture: "Frontier Compute Monoculture",
   });
 
   function clamp(value, lo, hi) {
     return Math.max(lo, Math.min(hi, Number(value)));
   }
 
-  // Code-unit order, matching Python's default str sort. localeCompare follows
-  // locale collation and disagrees when ids mix digits and underscores.
+  // Code-unit order, matching Python's default str sort.
   function cmpOrdinal(left, right) {
     if (left < right) return -1;
     if (left > right) return 1;
     return 0;
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(value) {
+    const raw = String(value || "").trim();
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return "#";
+  }
+
+  function fmtPct(v) {
+    return `${(Number(v) * 100).toFixed(1)}%`;
+  }
+
+  function fmtSigned(v, digits = 3) {
+    return `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(digits)}`;
+  }
+
+  function isDefaultActiveRecord(rec) {
+    const status = rec.status || "active";
+    return status === "active" && rec.notes !== "opt_in_benchmark";
+  }
+
+  function classifyJurisdictionGroup(jur) {
+    const j = String(jur || "").toUpperCase();
+    if (j === "US-FED") return "US-FED";
+    if (j.startsWith("US-")) return "US-STATES";
+    if (j === "EU") return "EU";
+    if (j === "GLOBAL") return "GLOBAL";
+    return "INTL";
   }
 
   function temporalDiscount(horizonYears, halfLifeYears, reliability) {
@@ -85,6 +156,13 @@
     if (Number.isNaN(reliability) || reliability <= 0.0 || reliability > 1.0) {
       throw new Error("delivery_reliability must be in (0.0, 1.0]");
     }
+    const effScale =
+      instrument.effect_scale === undefined || instrument.effect_scale === null
+        ? 1.0
+        : Number(instrument.effect_scale);
+    if (Number.isNaN(effScale) || effScale < -1.0 || effScale > 1.0) {
+      throw new Error("effect_scale must be in [-1.0, 1.0]");
+    }
 
     const tierMult =
       assumeEnacted && instrument.tier === "proposed_bill"
@@ -98,12 +176,15 @@
     for (const code of instrument.mechanisms) {
       const weights = MECHANISM_BASE_WEIGHTS[code];
       if (!weights) throw new Error(`Unknown mechanism code '${code}'`);
-      sumO += weights[0];
-      sumD += weights[1];
-      if (weights[2] >= 0.0) {
-        sumAPos += weights[2];
+      const eso = effScale * weights[0];
+      const esd = effScale * weights[1];
+      const esa = effScale * weights[2];
+      sumO += eso;
+      sumD += esd;
+      if (esa >= 0.0) {
+        sumAPos += esa;
       } else {
-        sumANeg += weights[2];
+        sumANeg += esa;
       }
     }
 
@@ -155,6 +236,7 @@
       date: instrument.date,
       tier: instrument.tier,
       tier_multiplier: tierMult,
+      effect_scale: effScale,
       raw_o: rawO,
       raw_d: rawD,
       raw_a: rawA,
@@ -269,6 +351,16 @@
     MECHANISM_BASE_WEIGHTS,
     SIMPLEX_DAMPENING_CAP,
     TIER_MULTIPLIERS,
+    TIER_LABELS,
+    STATUS_LABELS,
+    MECHANISM_LABELS,
+    cmpOrdinal,
+    escapeHtml,
+    safeUrl,
+    fmtPct,
+    fmtSigned,
+    isDefaultActiveRecord,
+    classifyJurisdictionGroup,
     temporalDiscount,
     scoreInstrument,
     computeSimplex,

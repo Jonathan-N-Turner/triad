@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Maths — TRIAD p(Orwell) / p(doom) / p(Abundance) Attribution Engine</title>
   <meta name="description" content="Interactive mathematical specification for TRIAD: asymmetric temporal discounting, Gated-Abundance transfer, 3x3 worldview coupling matrix, and 4-pole log-odds simplex projection." />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=5" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=6" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div class="shell editorial">
     <header class="topbar">
       <div class="brand">
         <a class="brand-mark" href="./">
-          <img class="brand-logo" src="./favicon.svg?v=5" alt="" width="30" height="30" />
+          <img class="brand-logo" src="./favicon.svg?v=6" alt="" width="30" height="30" />
           <span class="brand-title">TRIAD</span>
         </a>
         <nav class="nav-tabs" aria-label="Primary navigation">
@@ -98,7 +98,7 @@
           <div>
             <strong>Stage 5 &mdash; Global 4-Pole Damped Log-Odds Softmax:</strong><br />
             r = &Vert;&Sigma;<strong>w</strong>&Vert;<sub>2</sub>, &nbsp;
-            &alpha;(r) = (C<sub>max</sub> / r) &middot; tanh(r / C<sub>max</sub>) &nbsp;(C<sub>max</sub> = 3.2)<br />
+            &alpha;(r) = (C<sub>max</sub> / r) &middot; tanh(r / C<sub>max</sub>) &nbsp;(C<sub>max</sub> = 2.6)<br />
             z<sub>k</sub> = ln(p<sub>0,k</sub>) + &gamma; &middot; &alpha;(r) &middot; &Sigma;<sub>i</sub> &Delta;w<sub>k,i</sub>
             &nbsp;&nbsp;for k &isin; {<span class="pole-o">Orwell</span>, <span class="pole-d">Doom</span>, <span class="pole-a">Abundance</span>},
             &nbsp;&nbsp;z<sub>S</sub> = ln(p<sub>0,S</sub>),
@@ -281,7 +281,7 @@
               </h3>
               <div class="toggle-line" style="margin: 6px 0 14px;">
                 <label><input type="checkbox" id="cmpCoupling" checked /> Cross-Pole Coupling (C) ON</label>
-                <label><input type="checkbox" id="cmpStress" /> Include Opt-in Stress Case</label>
+                <label><input type="checkbox" id="cmpStress" /> Include Counterfactuals &amp; Stress Case</label>
               </div>
               <div id="lensComparisonBars"></div>
             </div>
@@ -301,7 +301,7 @@
         <span class="badge">Zero Hidden Constants</span>
       </div>
       <div class="intuition-callout">
-        <strong>In plain English</strong>Every single number in the scoring engine is printed right here. Stacking redundant clauses smoothly saturates via <code>tanh</code> so no single omnibus bill can break the scale.
+        <strong>In plain English</strong>Every single number in the scoring engine is printed right here. Stacking redundant clauses smoothly saturates via <code>tanh</code>, and repeals or formal postponements flip direction via signed polarity <code>s &isin; [&minus;1, +1]</code>.
       </div>
       <p class="section-prose">
         Each entry in the ledger maps to 1&ndash;4 verifiable mechanisms below, weighted by its Evidence Tier
@@ -337,7 +337,7 @@
         <span class="badge">Test Any Hypothetical Against the Real Ledger</span>
       </div>
       <div class="intuition-callout">
-        <strong>In plain English</strong>Draft any hypothetical law, executive order, or open-hardware breakthrough and watch how enacting it moves the real-world global probabilities.
+        <strong>In plain English</strong>Draft any hypothetical law, repeal, executive order, or frontier breakthrough—then send it straight onto the live Explorer Simplex in one click.
       </div>
 
       <div class="card">
@@ -352,14 +352,14 @@
               <select id="compTier" class="select-input" aria-label="Evidence tier">
                 <option value="enacted_law">Enacted Law (&tau; = 1.00)</option>
                 <option value="executive_action">Executive Action (&tau; = 0.75)</option>
-                <option value="technical_release">Tech Release (&tau; = 0.65)</option>
+                <option value="technical_release">Tech Release (&tau; = 0.55)</option>
                 <option value="proposed_bill">Proposed Bill (&tau; = 0.45)</option>
                 <option value="actor_signal">Public Signal (&tau; = 0.25)</option>
               </select>
               <select id="compLens" class="select-input" aria-label="Worldview lens"></select>
             </div>
 
-            <div class="sliders" style="border-top: none; padding-top: 4px; grid-template-columns: repeat(3, 1fr);">
+            <div class="sliders" style="border-top: none; padding-top: 4px; grid-template-columns: repeat(2, 1fr);">
               <div class="slider-box">
                 <label><span>Horizon (T)</span><span id="compTVal">1.0 yr</span></label>
                 <input type="range" id="compTSlider" min="0" max="15" step="0.5" value="1" />
@@ -375,6 +375,16 @@
                 <input type="range" id="compRSlider" min="0.1" max="1" step="0.05" value="0.85" />
                 <div class="slider-hint"><span>Low</span><span>Proven</span></div>
               </div>
+              <div class="slider-box">
+                <label><span>Polarity (s)</span><span id="compSVal">+1.00&times;</span></label>
+                <input type="range" id="compSSlider" min="-1" max="1" step="0.05" value="1" />
+                <div class="slider-hint"><span>-1 Repeal</span><span>+1 Impose</span></div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;">
+              <a class="btn primary" id="openInExplorerBtn" href="./">Test in Live Explorer &rarr;</a>
+              <button class="btn" id="copyComposerJsonlBtn" type="button">Copy JSONL</button>
             </div>
           </div>
 
@@ -413,7 +423,7 @@
     </footer>
   </div>
 
-  <script src="./engine.js?v=5"></script>
-  <script src="./maths.js?v=5"></script>
+  <script src="./engine.js?v=6"></script>
+  <script src="./maths.js?v=6"></script>
 </body>
 </html>

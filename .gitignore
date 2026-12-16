@@ -9,3 +9,7 @@ venv/
 .mypy_cache/
 .DS_Store
 *.lock
+
+# Raw binary PDF / full HTML scrapes (keep extracted .txt/.md quote proofs + SHA256SUMS in git)
+docs/x-scout/*-sources/*.pdf
+docs/x-scout/*-sources/*.html

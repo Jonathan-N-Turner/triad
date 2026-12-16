@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TRIAD — p(Orwell) / p(doom) / p(Abundance) Attribution Engine</title>
   <meta name="description" content="Fact-first interactive attribution engine measuring how real laws, executive orders, technical releases, and verified actor signals shift p(Orwell), p(doom), and p(Abundance)." />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=5" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=6" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div class="shell">
     <header class="topbar">
       <div class="brand">
         <a class="brand-mark" href="./">
-          <img class="brand-logo" src="./favicon.svg?v=5" alt="" width="30" height="30" />
+          <img class="brand-logo" src="./favicon.svg?v=6" alt="" width="30" height="30" />
           <h1>TRIAD</h1>
         </a>
         <nav class="nav-tabs" aria-label="Primary navigation">
@@ -27,6 +27,7 @@
         <span class="badge" id="datasetDigest">ledger: loading...</span>
       </div>
       <div class="topbar-links">
+        <button class="btn" id="shareViewBtn" type="button">Share View</button>
         <button class="btn primary" id="openScoutBtn" type="button">+ Paste X Scout JSONL</button>
         <button class="btn" id="resetAllBtn" type="button">Reset Defaults</button>
         <a class="btn" href="https://github.com/Jonathan-N-Turner/triad" target="_blank" rel="noopener">GitHub &nearr;</a>
@@ -41,31 +42,41 @@
 
     <div class="guide-strip" aria-label="How to explore TRIAD">
       <div class="guide-item">
-        <span class="guide-num">01</span><strong>Same facts, three worldviews</strong> &mdash; Switch lenses below to see how priors change the reading of identical laws.
+        <span class="guide-num">01</span><strong>Slice by worldview or region</strong> &mdash; Compare identical facts across 3 lenses or isolate US, EU, and Global trajectories.
       </div>
       <div class="guide-item">
-        <span class="guide-num">02</span><strong>Toggle any event or clause</strong> &mdash; Turn bills ON/OFF or slide time-to-delivery and ID gating to stress-test the outcome.
+        <span class="guide-num">02</span><strong>Toggle any event or clause</strong> &mdash; Sort by biggest movers, test revoked/vetoed counterfactuals, or slide delay &amp; ID gating.
       </div>
       <div class="guide-item">
-        <span class="guide-num">03</span><strong>Audit every source &amp; equation</strong> &mdash; Every row cites primary text; open <a href="./maths.html">The Maths</a> for every weight and curve.
+        <span class="guide-num">03</span><strong>Audit every source &amp; equation</strong> &mdash; Every row cites primary text; open <a href="./maths.html">The Maths</a> for all 15 mechanism weights.
       </div>
+    </div>
+
+    <div class="jur-strip" id="jurButtons" aria-label="Jurisdiction trajectory slice">
+      <span class="jur-label">Jurisdiction Slice:</span>
+      <button class="btn active" data-jur="ALL" type="button">All Global</button>
+      <button class="btn" data-jur="US-FED" type="button">US Federal</button>
+      <button class="btn" data-jur="US-STATES" type="button">US States</button>
+      <button class="btn" data-jur="EU" type="button">European Union</button>
+      <button class="btn" data-jur="INTL" type="button">UK / AU / Asia / Intl</button>
+      <button class="btn" data-jur="GLOBAL" type="button">Global Tech &amp; Science</button>
     </div>
 
     <section class="kpi-grid" aria-label="Current simplex probabilities">
       <div class="kpi orwell">
-        <div class="kpi-label"><span>p(Orwell)</span><span id="deltaO">+0.0%</span></div>
+        <div class="kpi-label"><span>p(Orwell)</span><span id="deltaO">+0.0 pts</span></div>
         <div class="kpi-value" id="valO">--%</div>
         <div class="kpi-def">Centralized surveillance, licensing gates, &amp; behavioral control</div>
         <div class="kpi-sub" id="cumO">Net shift: 0.000</div>
       </div>
       <div class="kpi doom">
-        <div class="kpi-label"><span>p(doom)</span><span id="deltaD">+0.0%</span></div>
+        <div class="kpi-label"><span>p(doom)</span><span id="deltaD">+0.0 pts</span></div>
         <div class="kpi-value" id="valD">--%</div>
         <div class="kpi-def">Catastrophic or irreversible loss of human control</div>
         <div class="kpi-sub" id="cumD">Net shift: 0.000</div>
       </div>
       <div class="kpi abundance">
-        <div class="kpi-label"><span>p(Abundance)</span><span id="deltaA">+0.0%</span></div>
+        <div class="kpi-label"><span>p(Abundance)</span><span id="deltaA">+0.0 pts</span></div>
         <div class="kpi-value" id="valA">--%</div>
         <div class="kpi-def">Broad material &amp; cognitive surplus with sovereignty intact</div>
         <div class="kpi-sub" id="cumA">Net shift: 0.000</div>
@@ -90,17 +101,20 @@
           </div>
           <div class="chart-legend" style="margin-top: 2px;">
             <span class="legend-item"><span class="legend-dot" style="background:#090c12; border:2px solid #94a3b8;"></span>Starting Prior</span>
-            <span class="legend-item"><span class="legend-dot" style="background:#cbd5e1;"></span>Chronological Event (click to inspect)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#cbd5e1;"></span>Event Milestone (click to inspect)</span>
             <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Current State</span>
           </div>
         </section>
 
         <section class="card">
           <h2 class="card-title">
-            <span>How Probabilities Shifted Over Time</span>
-            <span class="badge">Prior &rarr; Active Ledger</span>
+            <span>Calendar Probability Trajectory</span>
+            <span class="badge">Hover or Click Any Point</span>
           </h2>
-          <svg id="timelineSvg" class="timeline-svg" viewBox="0 0 600 190" role="img" aria-label="Timeline trajectory"></svg>
+          <svg id="timelineSvg" class="timeline-svg" viewBox="0 0 600 190" role="img" aria-label="Calendar timeline trajectory"></svg>
+          <div class="timeline-readout" id="timelineReadout">
+            <span>Hover or click along the timeline to inspect how individual events moved the probabilities.</span>
+          </div>
           <div class="chart-legend">
             <span class="legend-item"><span class="legend-dot" style="background:var(--orwell);"></span>p(Orwell)</span>
             <span class="legend-item"><span class="legend-dot" style="background:var(--doom);"></span>p(doom)</span>
@@ -145,9 +159,20 @@
           </h2>
           <div class="filter-bar">
             <input id="searchInput" class="search-input" type="search" placeholder="Search law, actor, country, quote, or mechanism..." />
-            <button class="btn active" data-filter="all" type="button">All</button>
+            <select id="sortSelect" class="select-input sort-select" aria-label="Sort ledger entries">
+              <option value="newest">Sort: Newest First</option>
+              <option value="impact">Sort: Highest Net Impact</option>
+              <option value="orwell">Sort: Biggest Orwell Push</option>
+              <option value="doom">Sort: Biggest Doom Push</option>
+              <option value="abundance">Sort: Biggest Abundance Push</option>
+              <option value="oldest">Sort: Chronological (Oldest)</option>
+            </select>
+          </div>
+          <div class="filter-bar" style="margin-top: -4px;">
+            <button class="btn active" data-filter="all" type="button">All Tiers</button>
             <button class="btn" data-filter="hard" type="button">Laws &amp; Releases</button>
             <button class="btn" data-filter="signals" type="button">Public Signals</button>
+            <button class="btn" data-filter="inactive" type="button">Counterfactuals / Superseded</button>
           </div>
           <div class="active-filter-bar" id="activeFilterBar">
             <span id="activeFilterText"></span>
@@ -162,7 +187,7 @@
             <span class="badge" id="inspectorTier">Select an entry</span>
           </h2>
           <div id="inspectorBody" style="font-size: 0.85rem; color: var(--muted);">
-            Click any law, release, or public signal in the ledger to inspect its primary source, toggle individual mechanisms ON/OFF, test delivery delay or ID gating, and inspect all 4 calculation stages.
+            Click any law, release, or public signal in the ledger to inspect its primary source, toggle individual mechanisms ON/OFF, test delivery delay, ID gating, or repeal polarity, and inspect all 4 calculation stages.
           </div>
           <div class="inspector-footer">
             <span>Want to explore the full equations, decay curves, coupling matrix &amp; bill composer?</span>
@@ -200,7 +225,7 @@
       <p style="margin: 0; font-size: 0.82rem; color: var(--muted);">
         Paste one or more JSONL objects from Grok X Scout matching <code>prompts/x_scout_ingest.md</code>. Valid records score immediately in your browser—nothing is uploaded.
       </p>
-      <textarea id="scoutTextarea" placeholder='{"id":"example_bill_2026","date":"2026-12-15","title":"...","tier":"proposed_bill","jurisdiction":"US-FED","actors":["Congress"],"source_url":"https://...","section_or_quote":"...","mechanisms":["energy_permitting_expansion"],"horizon_years":2.0,"gating_index":0.0,"delivery_reliability":0.8,"falsifiable_12m_indicator":"..."}'></textarea>
+      <textarea id="scoutTextarea" placeholder='{"id":"example_bill_2026","date":"2026-12-15","title":"...","tier":"proposed_bill","jurisdiction":"US-FED","actors":["Congress"],"source_url":"https://...","section_or_quote":"...","mechanisms":["energy_permitting_expansion"],"horizon_years":2.0,"gating_index":0.0,"delivery_reliability":0.8,"effect_scale":1.0,"falsifiable_12m_indicator":"..."}'></textarea>
       <div style="display: flex; gap: 8px; align-items: center;">
         <button class="btn primary" id="ingestScoutBtn" type="button">Validate &amp; Inject Into Live Simplex</button>
         <span id="scoutStatus"></span>
@@ -208,7 +233,7 @@
     </div>
   </div>
 
-  <script src="./engine.js?v=5"></script>
-  <script src="./app.js?v=5"></script>
+  <script src="./engine.js?v=6"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>

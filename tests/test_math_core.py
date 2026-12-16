@@ -198,3 +198,60 @@ def test_radial_dampening_preserves_monotonicity_and_prevents_collapse_on_large_
     assert math.isclose(s10.p_orwell + s10.p_doom + s10.p_abundance + s10.p_stasis, 1.0, abs_tol=1e-12)
 
 
+def test_effect_scale_polarity_scores_repeals_and_postponements_properly() -> None:
+    """Negative effect_scale reverses mechanism direction for injunctions (-1.0) and postponements (-0.45)."""
+    enacted_kyc = InstrumentInput(
+        id="kyc_enacted",
+        date="2025-03-31",
+        tier="enacted_law",
+        mechanisms=("mandatory_id_kyc",),
+        effect_scale=1.0,
+    )
+    enjoined_kyc = InstrumentInput(
+        id="kyc_enjoined",
+        date="2025-03-31",
+        tier="enacted_law",
+        mechanisms=("mandatory_id_kyc",),
+        effect_scale=-1.0,
+    )
+    omnibus_delay = InstrumentInput(
+        id="omnibus_delay",
+        date="2026-06-18",
+        tier="enacted_law",
+        mechanisms=("central_licensing_gate",),
+        effect_scale=-0.45,
+    )
+    r_on = score_instrument(enacted_kyc, DEFAULT_LENS, enable_coupling=False)
+    r_off = score_instrument(enjoined_kyc, DEFAULT_LENS, enable_coupling=False)
+    r_delay = score_instrument(omnibus_delay, DEFAULT_LENS, enable_coupling=False)
+
+    assert r_on.net_o > 0.35
+    assert r_off.net_o < -0.35
+    assert r_off.net_a > 0.10
+    assert r_delay.net_o < -0.15
+    assert r_delay.net_a > 0.05
+
+    with pytest.raises(ValueError):
+        score_instrument(
+            InstrumentInput("bad_scale", "2026-01-01", "enacted_law", ("mandatory_id_kyc",), effect_scale=1.5)
+        )
+
+
+def test_positive_doom_mechanisms_make_p_doom_genuinely_two_sided() -> None:
+    """Autonomous frontier capability leaps and compute monoculture push p(doom) upward."""
+    frontier_leap = InstrumentInput(
+        id="frontier_leap",
+        date="2025-05-22",
+        tier="technical_release",
+        mechanisms=("autonomous_frontier_capability", "frontier_compute_monoculture"),
+        horizon_years=0.0,
+        gating_index=0.0,
+        delivery_reliability=0.95,
+    )
+    out = score_instrument(frontier_leap, DEFAULT_LENS, enable_coupling=True)
+    assert out.raw_d > 0.25
+    assert out.net_d > 0.20
+    assert out.dominant_lean == "Doom"
+
+
+

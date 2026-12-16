@@ -11,6 +11,7 @@ from pathlib import Path
 from engine.ledger import (
     compute_dataset_digest,
     export_web_bundle,
+    is_default_active,
     lens_to_config,
     load_all_records,
     load_jsonl_file,
@@ -98,6 +99,8 @@ def _cmd_score(args: argparse.Namespace) -> int:
         return 2
 
     records = load_all_records(data_dir)
+    if not args.include_inactive:
+        records = [r for r in records if is_default_active(r)]
     if not args.include_signals:
         records = [r for r in records if r.tier.value != "actor_signal"]
 
@@ -135,6 +138,8 @@ def _cmd_export_web(args: argparse.Namespace) -> int:
                 {
                     "output": args.out,
                     "record_count": bundle["record_count"],
+                    "active_default_count": bundle["active_default_count"],
+                    "profile_count": bundle["profile_count"],
                     "dataset_sha256": bundle["dataset_sha256"],
                 },
                 indent=2,
@@ -142,7 +147,8 @@ def _cmd_export_web(args: argparse.Namespace) -> int:
         )
     else:
         print(
-            f"Exported {bundle['record_count']} records to {args.out} "
+            f"Exported {bundle['record_count']} records ({bundle['active_default_count']} active) "
+            f"+ {bundle['profile_count']} profiles via {args.out} "
             f"(sha256={str(bundle['dataset_sha256'])[:16]}...)."
         )
     return 0
@@ -176,6 +182,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_score.add_argument("--data-dir", default="data")
     p_score.add_argument("--lens", default="balanced")
     p_score.add_argument("--include-signals", action="store_true")
+    p_score.add_argument("--include-inactive", action="store_true")
     p_score.add_argument("--assume-enacted", action="store_true")
     p_score.add_argument("--no-coupling", action="store_true")
     p_score.add_argument("--json", action="store_true")

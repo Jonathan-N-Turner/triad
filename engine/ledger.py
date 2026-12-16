@@ -1,4 +1,4 @@
-"""Data ledger loader, X Scout JSONL validator, and web data bundle exporter."""
+"""Data ledger loader, X Scout JSONL validator, and split web bundle exporter."""
 
 from __future__ import annotations
 
@@ -10,12 +10,18 @@ from typing import Any
 
 from engine.math_core import (
     MECHANISM_BASE_WEIGHTS,
+    SIMPLEX_DAMPENING_CAP,
     TIER_MULTIPLIERS,
     InstrumentInput,
     LensConfig,
     project_portfolio,
 )
-from engine.schemas import InstrumentRecord, WorldviewLensModel
+from engine.schemas import InstrumentRecord, RecordStatus, WorldviewLensModel
+
+
+def is_default_active(record: InstrumentRecord) -> bool:
+    """Return True if a record belongs in the default live real-world portfolio."""
+    return record.status == RecordStatus.ACTIVE and record.notes != "opt_in_benchmark"
 
 
 def load_lenses(path: str | Path) -> list[WorldviewLensModel]:
@@ -63,6 +69,7 @@ def record_to_input(record: InstrumentRecord) -> InstrumentInput:
         horizon_years=record.horizon_years,
         gating_index=record.gating_index,
         delivery_reliability=record.delivery_reliability,
+        effect_scale=record.effect_scale,
     )
 
 
@@ -138,7 +145,7 @@ def load_profiles(data_dir: str | Path) -> tuple[list[dict[str, Any]], str]:
         raw = json.loads(file_path.read_text(encoding="utf-8"))
         if isinstance(raw, dict):
             file_note = raw.get("note")
-            if isinstance(file_note, str) and file_note.strip():
+            if isinstance(file_note, str) and file_note.strip() and file_note.strip() not in notes:
                 notes.append(file_note.strip())
             items = raw.get("profiles", [])
         elif isinstance(raw, list):
@@ -164,24 +171,27 @@ def load_profiles(data_dir: str | Path) -> tuple[list[dict[str, Any]], str]:
 def export_web_bundle(
     data_dir: str | Path,
     output_path: str | Path,
+    profiles_output_path: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Compile validated instruments, signals, profiles, lenses, and defaults for web/."""
+    """Compile lean core web/data.json plus split web/profiles.json for fast page loads."""
     root = Path(data_dir)
     lenses = load_lenses(root / "lenses.json")
     records = load_all_records(root)
     profiles, profiles_note = load_profiles(root)
     digest = compute_dataset_digest(records)
 
-    default_inputs = [record_to_input(r) for r in records if r.notes != "opt_in_benchmark"]
+    default_inputs = [record_to_input(r) for r in records if is_default_active(r)]
     default_lens = lens_to_config(lenses[0])
     default_portfolio = project_portfolio(default_inputs, default_lens)
 
     bundle: dict[str, Any] = {
-        "schema_version": "0.2.0",
+        "schema_version": "0.3.0",
         "dataset_sha256": digest,
         "record_count": len(records),
+        "active_default_count": len(default_inputs),
         "profile_count": len(profiles),
         "profiles_note": profiles_note,
+        "simplex_dampening_cap": SIMPLEX_DAMPENING_CAP,
         "mechanism_weights": {
             code: {"o": w[0], "d": w[1], "a": w[2]}
             for code, w in MECHANISM_BASE_WEIGHTS.items()
@@ -189,11 +199,20 @@ def export_web_bundle(
         "tier_multipliers": dict(TIER_MULTIPLIERS),
         "lenses": [lens.model_dump(mode="json") for lens in lenses],
         "records": [rec.model_dump(mode="json") for rec in records],
-        "profiles": profiles,
         "reference_balanced_final": asdict(default_portfolio.final),
     }
 
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(bundle, indent=2) + "\n", encoding="utf-8")
+
+    prof_out = Path(profiles_output_path) if profiles_output_path else (out.parent / "profiles.json")
+    prof_out.parent.mkdir(parents=True, exist_ok=True)
+    prof_payload = {
+        "schema_version": "0.3.0",
+        "profile_count": len(profiles),
+        "profiles_note": profiles_note,
+        "profiles": profiles,
+    }
+    prof_out.write_text(json.dumps(prof_payload, indent=2) + "\n", encoding="utf-8")
     return bundle

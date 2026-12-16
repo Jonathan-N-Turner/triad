@@ -2,30 +2,17 @@
   "use strict";
 
   const Engine = window.TriadEngine;
-
-  const TIER_LABELS = {
-    enacted_law: "Enacted Law",
-    executive_action: "Executive Action",
-    technical_release: "Tech Release",
-    proposed_bill: "Proposed Bill",
-    actor_signal: "Public Signal",
-  };
-
-  const MECHANISM_LABELS = {
-    mandatory_id_kyc: "Mandatory ID / KYC",
-    central_licensing_gate: "Central Licensing Gate",
-    open_weight_restriction: "Open-Weight Restriction",
-    open_weight_release: "Open-Weight Release",
-    compute_reporting_threshold: "Compute Reporting",
-    state_patchwork_preemption: "Federal Preemption",
-    energy_permitting_expansion: "Energy & Grid Permitting",
-    conditional_benefit_gating: "Conditional Benefit Gating",
-    safety_eval_transparency: "Safety Eval Transparency",
-    local_hardware_capability: "Local Hardware Capability",
-    export_compute_control: "Compute Export Control",
-    liability_safe_harbor: "Liability Safe Harbor",
-    anti_surveillance_sovereignty: "Anti-Surveillance & Sovereignty",
-  };
+  const {
+    TIER_LABELS,
+    MECHANISM_LABELS,
+    cmpOrdinal,
+    escapeHtml,
+    safeUrl,
+    fmtPct,
+    fmtSigned,
+    isDefaultActiveRecord,
+    classifyJurisdictionGroup,
+  } = Engine;
 
   function tierLabel(code) {
     return TIER_LABELS[code] || code;
@@ -35,32 +22,8 @@
     return MECHANISM_LABELS[code] || code;
   }
 
-  // Same code-unit order as engine/math_core.py and web/engine.js.
-  function cmpOrdinal(left, right) {
-    if (left < right) return -1;
-    if (left > right) return 1;
-    return 0;
-  }
-
-  function escapeHtml(value) {
-    return String(value == null ? "" : value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  function safeUrl(value) {
-    const raw = String(value || "").trim();
-    if (/^https?:\/\//i.test(raw)) return raw;
-    return "#";
-  }
-
   function defaultEnabledIds(records) {
-    return new Set(
-      records.filter((r) => r.notes !== "opt_in_benchmark").map((r) => r.id)
-    );
+    return new Set(records.filter(isDefaultActiveRecord).map((r) => r.id));
   }
 
   function actorSearchToken(profile) {
@@ -85,10 +48,22 @@
     return "Balanced";
   }
 
+  function fmtDeltaPts(now, prior) {
+    const d = (now - prior) * 100;
+    return `${d >= 0 ? "+" : ""}${d.toFixed(1)} pts`;
+  }
+
+  function parseDayMs(dateStr) {
+    const t = Date.parse(`${dateStr}T00:00:00Z`);
+    return Number.isNaN(t) ? 0 : t;
+  }
+
   const state = {
     bundle: null,
     lenses: [],
     activeLensId: "balanced",
+    jurisdictionSlice: "ALL",
+    sortMode: "newest",
     halfLifeOverride: null,
     betaOverride: null,
     includeSignals: true,
@@ -99,10 +74,9 @@
     records: [],
     enabledIds: new Set(),
     selectedId: null,
+    hoveredTimelineId: null,
     renderedInspectorId: null,
-    // Per-instrument live what-if overrides (mechanisms, horizon_years, gating_index)
     overrides: new Map(),
-    // Players & Companies directory state
     profiles: [],
     profileGroup: "All",
     profileQuery: "",
@@ -112,6 +86,8 @@
   const els = {
     datasetDigest: document.getElementById("datasetDigest"),
     topProfileCount: document.getElementById("topProfileCount"),
+    shareViewBtn: document.getElementById("shareViewBtn"),
+    jurButtons: document.getElementById("jurButtons"),
     valO: document.getElementById("valO"),
     valD: document.getElementById("valD"),
     valA: document.getElementById("valA"),
@@ -129,6 +105,7 @@
     lensButtons: document.getElementById("lensButtons"),
     simplexSvg: document.getElementById("simplexSvg"),
     timelineSvg: document.getElementById("timelineSvg"),
+    timelineReadout: document.getElementById("timelineReadout"),
     toggleSignals: document.getElementById("toggleSignals"),
     toggleCoupling: document.getElementById("toggleCoupling"),
     toggleAssumeEnacted: document.getElementById("toggleAssumeEnacted"),
@@ -137,6 +114,7 @@
     betaSlider: document.getElementById("betaSlider"),
     betaVal: document.getElementById("betaVal"),
     searchInput: document.getElementById("searchInput"),
+    sortSelect: document.getElementById("sortSelect"),
     activeFilterBar: document.getElementById("activeFilterBar"),
     activeFilterText: document.getElementById("activeFilterText"),
     clearFilterBtn: document.getElementById("clearFilterBtn"),
@@ -160,19 +138,6 @@
     scoutStatus: document.getElementById("scoutStatus"),
   };
 
-  function fmtPct(v) {
-    return `${(v * 100).toFixed(1)}%`;
-  }
-
-  function fmtSigned(v, digits = 3) {
-    return `${v >= 0 ? "+" : ""}${v.toFixed(digits)}`;
-  }
-
-  function fmtDeltaPct(now, prior) {
-    const d = (now - prior) * 100;
-    return `${d >= 0 ? "+" : ""}${d.toFixed(1)} pts`;
-  }
-
   function currentLens() {
     const base = state.lenses.find((l) => l.id === state.activeLensId) || state.lenses[0];
     return {
@@ -189,15 +154,120 @@
     return ov ? { ...rec, ...ov } : rec;
   }
 
+  function matchesJurisdictionSlice(rec) {
+    if (state.jurisdictionSlice === "ALL") return true;
+    return classifyJurisdictionGroup(rec.jurisdiction) === state.jurisdictionSlice;
+  }
+
   function activeRecords() {
     return state.records
       .filter((r) => state.enabledIds.has(r.id))
       .filter((r) => state.includeSignals || r.tier !== "actor_signal")
+      .filter(matchesJurisdictionSlice)
       .map(effectiveRecord);
   }
 
+  function syncUrlParams() {
+    const params = new URLSearchParams();
+    if (state.activeLensId !== "balanced") params.set("lens", state.activeLensId);
+    if (state.jurisdictionSlice !== "ALL") params.set("jur", state.jurisdictionSlice);
+    if (state.sortMode !== "newest") params.set("sort", state.sortMode);
+    if (state.filterMode !== "all") params.set("filter", state.filterMode);
+    if (state.searchQuery.trim()) params.set("q", state.searchQuery.trim());
+    if (!state.includeSignals) params.set("signals", "0");
+    if (!state.enableCoupling) params.set("coupling", "0");
+    if (state.assumeEnacted) params.set("enacted", "1");
+    if (state.selectedId) params.set("inst", state.selectedId);
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`;
+    window.history.replaceState(null, "", nextUrl);
+  }
+
+  function applyUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    const lens = params.get("lens");
+    if (lens && state.lenses.some((l) => l.id === lens)) state.activeLensId = lens;
+
+    const jur = params.get("jur");
+    if (jur && ["ALL", "US-FED", "US-STATES", "EU", "INTL", "GLOBAL"].includes(jur)) {
+      state.jurisdictionSlice = jur;
+    }
+
+    const sort = params.get("sort");
+    if (sort && ["newest", "impact", "orwell", "doom", "abundance", "oldest"].includes(sort)) {
+      state.sortMode = sort;
+      if (els.sortSelect) els.sortSelect.value = sort;
+    }
+
+    const filter = params.get("filter");
+    if (filter && ["all", "hard", "signals", "inactive"].includes(filter)) {
+      state.filterMode = filter;
+    }
+
+    const q = params.get("q");
+    if (q) {
+      state.searchQuery = q;
+      if (els.searchInput) els.searchInput.value = q;
+    }
+
+    if (params.get("signals") === "0") {
+      state.includeSignals = false;
+      els.toggleSignals.checked = false;
+    }
+    if (params.get("coupling") === "0") {
+      state.enableCoupling = false;
+      els.toggleCoupling.checked = false;
+    }
+    if (params.get("enacted") === "1") {
+      state.assumeEnacted = true;
+      els.toggleAssumeEnacted.checked = true;
+    }
+
+    const inst = params.get("inst");
+    if (inst && state.records.some((r) => r.id === inst)) {
+      state.selectedId = inst;
+    }
+
+    // Bridge from Maths Bill Composer (?custom=<encoded JSON>)
+    const customRaw = params.get("custom");
+    if (customRaw) {
+      try {
+        const obj = JSON.parse(customRaw);
+        if (obj && obj.id && Array.isArray(obj.mechanisms) && obj.mechanisms.length) {
+          const customRec = {
+            id: String(obj.id).replace(/[^a-z0-9_-]/gi, "_").toLowerCase(),
+            date: String(obj.date || "2026-12-16"),
+            title: String(obj.title || "Custom Policy Scenario (From Maths Lab)"),
+            tier: String(obj.tier || "proposed_bill"),
+            jurisdiction: String(obj.jurisdiction || "GLOBAL"),
+            actors: ["Maths Lab Composer"],
+            source_url: "https://solstream.us/triad/maths.html#composer",
+            section_or_quote: "Hypothetical policy composed in TRIAD Maths Lab.",
+            mechanisms: obj.mechanisms,
+            horizon_years: Number(obj.horizon_years || 0),
+            gating_index: Number(obj.gating_index || 0),
+            delivery_reliability: Number(obj.delivery_reliability || 0.85),
+            effect_scale: obj.effect_scale !== undefined ? Number(obj.effect_scale) : 1.0,
+            status: "active",
+            falsifiable_12m_indicator: "Live user-composed scenario.",
+          };
+          Engine.scoreInstrument(customRec, currentLens());
+          if (!state.records.some((r) => r.id === customRec.id)) {
+            state.records.push(customRec);
+            state.records.sort((a, b) =>
+              a.date !== b.date ? cmpOrdinal(a.date, b.date) : cmpOrdinal(a.id, b.id)
+            );
+          }
+          state.enabledIds.add(customRec.id);
+          state.selectedId = customRec.id;
+        }
+      } catch (_err) {
+        // Ignore malformed query param cleanly.
+      }
+    }
+  }
+
   function renderSimplex(portfolio) {
-    // Triangle vertices: Abundance (top), Orwell (bottom-left), Doom (bottom-right)
     const vA = { x: 230, y: 38 };
     const vO = { x: 58, y: 334 };
     const vD = { x: 402, y: 334 };
@@ -230,7 +300,6 @@
     const polyStr = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
     parts.push(`<polyline points="${polyStr}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.78" />`);
 
-    // Prior marker + subtle label
     parts.push(
       `<circle cx="${pts[0].x.toFixed(1)}" cy="${pts[0].y.toFixed(1)}" r="5" fill="#090c12" stroke="#94a3b8" stroke-width="2"><title>Starting prior state</title></circle>`
     );
@@ -238,14 +307,15 @@
       `<text x="${(pts[0].x + 9).toFixed(1)}" y="${(pts[0].y + 4).toFixed(1)}" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">Start</text>`
     );
 
+    const highlightId = state.hoveredTimelineId || state.selectedId;
     portfolio.trajectory.forEach((step, idx) => {
       const p = pts[idx + 1];
-      const isSelected = step.instrument_id === state.selectedId;
+      const isHighlighted = step.instrument_id === highlightId;
       const isFinal = idx === portfolio.trajectory.length - 1;
       if (isFinal) return;
       const tipTitle = titleById.get(step.instrument_id) || step.instrument_id;
       parts.push(
-        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isSelected ? 6 : 3.6}" fill="${isSelected ? "#38bdf8" : "#cbd5e1"}" opacity="0.9" style="cursor:pointer" data-inst="${escapeHtml(step.instrument_id)}"><title>${escapeHtml(step.date)}: ${escapeHtml(tipTitle)}</title></circle>`
+        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isHighlighted ? 6.5 : 3.6}" fill="${isHighlighted ? "#38bdf8" : "#cbd5e1"}" stroke="${isHighlighted ? "#ffffff" : "none"}" stroke-width="1.4" opacity="0.92" style="cursor:pointer" data-inst="${escapeHtml(step.instrument_id)}"><title>${escapeHtml(step.date)}: ${escapeHtml(tipTitle)}</title></circle>`
       );
     });
 
@@ -274,15 +344,38 @@
     const W = 600;
     const H = 190;
     const padL = 38;
-    const padR = 14;
+    const padR = 16;
     const padT = 14;
     const padB = 26;
     const innerW = W - padL - padR;
     const innerH = H - padT - padB;
 
+    const titleById = new Map(state.records.map((r) => [r.id, r.title]));
+    const traj = portfolio.trajectory;
+
+    // True calendar-time X positioning (with gentle 5% lead-in from Prior to first event).
+    let minMs = 0;
+    let maxMs = 1;
+    if (traj.length > 0) {
+      minMs = parseDayMs(traj[0].date);
+      maxMs = parseDayMs(traj[traj.length - 1].date);
+      if (maxMs <= minMs) maxMs = minMs + 86400000;
+    }
+
     const states = [
-      { label: "Prior", state: portfolio.prior },
-      ...portfolio.trajectory.map((t) => ({ label: t.date.slice(0, 7), state: t.state })),
+      { x: padL, label: "Prior", date: "Prior", id: null, state: portfolio.prior },
+      ...traj.map((t) => {
+        const frac = (parseDayMs(t.date) - minMs) / (maxMs - minMs);
+        const x = padL + innerW * (0.06 + 0.94 * frac);
+        return {
+          x,
+          label: t.date.slice(0, 7),
+          date: t.date,
+          id: t.instrument_id,
+          title: titleById.get(t.instrument_id) || t.instrument_id,
+          state: t.state,
+        };
+      }),
     ];
 
     const parts = [];
@@ -292,7 +385,6 @@
       parts.push(`<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">${Math.round(pct * 100)}%</text>`);
     }
 
-    const denom = Math.max(1, states.length - 1);
     const series = [
       { key: "p_orwell", color: "#f43f5e" },
       { key: "p_doom", color: "#f59e0b" },
@@ -302,63 +394,188 @@
 
     for (const s of series) {
       const coords = states
-        .map((pt, i) => {
-          const x = padL + (innerW * i) / denom;
+        .map((pt) => {
           const y = padT + innerH * (1 - pt.state[s.key]);
-          return `${x.toFixed(1)},${y.toFixed(1)}`;
+          return `${pt.x.toFixed(1)},${y.toFixed(1)}`;
         })
         .join(" ");
       parts.push(`<polyline points="${coords}" fill="none" stroke="${s.color}" stroke-width="2.2" />`);
     }
 
-    const idxs = Array.from(new Set([0, Math.floor(denom / 2), denom]));
-    for (const i of idxs) {
-      const x = padL + (innerW * i) / denom;
-      parts.push(`<text x="${x}" y="${H - 6}" text-anchor="middle" fill="#8b9bb4" font-size="10" font-family="JetBrains Mono, monospace">${escapeHtml(states[i].label)}</text>`);
+    // Calendar year ticks + Prior/Latest markers
+    if (traj.length > 0) {
+      const startYear = Number(traj[0].date.slice(0, 4));
+      const endYear = Number(traj[traj.length - 1].date.slice(0, 4));
+      parts.push(`<text x="${padL}" y="${H - 6}" text-anchor="start" fill="#8b9bb4" font-size="10" font-family="JetBrains Mono, monospace">Prior</text>`);
+      for (let yr = startYear; yr <= endYear; yr++) {
+        const ms = parseDayMs(`${yr}-01-01`);
+        if (ms >= minMs && ms <= maxMs) {
+          const x = padL + innerW * (0.06 + 0.94 * ((ms - minMs) / (maxMs - minMs)));
+          parts.push(`<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H - padB}" stroke="#172033" stroke-width="1" stroke-dasharray="3 3" />`);
+          parts.push(`<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#8b9bb4" font-size="10" font-family="JetBrains Mono, monospace">${yr}</text>`);
+        }
+      }
+      parts.push(`<text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="#8b9bb4" font-size="10" font-family="JetBrains Mono, monospace">${escapeHtml(traj[traj.length - 1].date.slice(0, 7))}</text>`);
     }
 
+    // Highlight crosshair for selected or hovered event
+    const focusId = state.hoveredTimelineId || state.selectedId;
+    const focusPt = states.find((pt) => pt.id && pt.id === focusId);
+    if (focusPt) {
+      parts.push(`<line x1="${focusPt.x.toFixed(1)}" y1="${padT}" x2="${focusPt.x.toFixed(1)}" y2="${H - padB}" stroke="rgba(56,189,248,0.6)" stroke-width="1.4" stroke-dasharray="3 2" />`);
+      for (const s of series.slice(0, 3)) {
+        const y = padT + innerH * (1 - focusPt.state[s.key]);
+        parts.push(`<circle cx="${focusPt.x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="${s.color}" stroke="#eef3fb" stroke-width="1.2" />`);
+      }
+    }
+
+    // Transparent hover/click scrub targets
+    parts.push(`<rect id="timelineHitBox" x="${padL}" y="${padT}" width="${innerW}" height="${innerH}" fill="transparent" style="cursor:crosshair" />`);
+
     els.timelineSvg.innerHTML = parts.join("");
+
+    if (els.timelineReadout) {
+      if (focusPt) {
+        const st = focusPt.state;
+        els.timelineReadout.innerHTML = `
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:65%;"><strong>${escapeHtml(focusPt.date)}</strong> &middot; ${escapeHtml(focusPt.title)}</span>
+          <span><span class="pole-o">O ${fmtPct(st.p_orwell)}</span> &middot; <span class="pole-d">D ${fmtPct(st.p_doom)}</span> &middot; <span class="pole-a">A ${fmtPct(st.p_abundance)}</span></span>
+        `;
+      } else {
+        els.timelineReadout.innerHTML = `<span>Hover or click along the timeline to inspect how individual events moved the probabilities.</span>`;
+      }
+    }
+
+    const hitBox = document.getElementById("timelineHitBox");
+    if (hitBox && states.length > 1) {
+      const nearestEvent = (clientX) => {
+        const rect = els.timelineSvg.getBoundingClientRect();
+        if (!rect.width) return null;
+        const svgX = ((clientX - rect.left) / rect.width) * W;
+        let best = null;
+        let bestDist = Infinity;
+        for (let i = 1; i < states.length; i++) {
+          const d = Math.abs(states[i].x - svgX);
+          if (d < bestDist) {
+            bestDist = d;
+            best = states[i];
+          }
+        }
+        return best;
+      };
+
+      hitBox.addEventListener("mousemove", (ev) => {
+        const pt = nearestEvent(ev.clientX);
+        if (pt && pt.id !== state.hoveredTimelineId) {
+          state.hoveredTimelineId = pt.id;
+          renderSimplex(portfolio);
+          renderTimeline(portfolio);
+        }
+      });
+      hitBox.addEventListener("mouseleave", () => {
+        if (state.hoveredTimelineId !== null) {
+          state.hoveredTimelineId = null;
+          renderSimplex(portfolio);
+          renderTimeline(portfolio);
+        }
+      });
+      hitBox.addEventListener("click", (ev) => {
+        const pt = nearestEvent(ev.clientX);
+        if (pt && pt.id) {
+          state.selectedId = pt.id;
+          state.hoveredTimelineId = null;
+          render();
+        }
+      });
+    }
   }
 
-  function renderLedger(lens, options) {
+  function statusBadgeHtml(rec) {
+    const st = rec.status || (rec.notes === "opt_in_benchmark" ? "benchmark" : "active");
+    if (st === "superseded") return '<span class="status-tag status-superseded">Superseded</span>';
+    if (st === "vetoed") return '<span class="status-tag status-vetoed">Vetoed</span>';
+    if (st === "benchmark") return '<span class="status-tag status-benchmark">Stress Case</span>';
+    return "";
+  }
+
+  function polarityBadgeHtml(rec) {
+    const s = rec.effect_scale === undefined || rec.effect_scale === null ? 1.0 : Number(rec.effect_scale);
+    if (s <= -0.85) return `<span class="polarity-tag">Repeal / Block (${s.toFixed(2)}&times;)</span>`;
+    if (s < 0) return `<span class="polarity-tag">Delay / Relief (${s.toFixed(2)}&times;)</span>`;
+    return "";
+  }
+
+  function renderLedger(lens, options, attrById) {
     const query = state.searchQuery.trim().toLowerCase();
     const visible = state.records.filter((r) => {
+      if (!matchesJurisdictionSlice(r)) return false;
+      const isInactiveKind = !isDefaultActiveRecord(r);
       if (state.filterMode === "hard" && r.tier === "actor_signal") return false;
       if (state.filterMode === "signals" && r.tier !== "actor_signal") return false;
+      if (state.filterMode === "inactive" && !isInactiveKind) return false;
       if (!query) return true;
       const mechWords = r.mechanisms.map(mechLabel).join(" ");
       const hay = `${r.title} ${r.id} ${r.jurisdiction} ${tierLabel(r.tier)} ${r.actors.join(" ")} ${r.mechanisms.join(" ")} ${mechWords} ${r.section_or_quote}`.toLowerCase();
       return hay.includes(query);
     });
 
+    const getAttr = (rec) => {
+      const cached = attrById.get(rec.id);
+      if (cached) return cached;
+      const a = Engine.scoreInstrument(effectiveRecord(rec), lens, options);
+      attrById.set(rec.id, a);
+      return a;
+    };
+
+    visible.sort((a, b) => {
+      if (state.sortMode === "oldest") {
+        return a.date !== b.date ? cmpOrdinal(a.date, b.date) : cmpOrdinal(a.id, b.id);
+      }
+      if (state.sortMode === "newest") {
+        return a.date !== b.date ? cmpOrdinal(b.date, a.date) : cmpOrdinal(a.id, b.id);
+      }
+      const aa = getAttr(a);
+      const ab = getAttr(b);
+      if (state.sortMode === "orwell") return ab.net_o - aa.net_o || cmpOrdinal(b.date, a.date);
+      if (state.sortMode === "doom") return ab.net_d - aa.net_d || cmpOrdinal(b.date, a.date);
+      if (state.sortMode === "abundance") return ab.net_a - aa.net_a || cmpOrdinal(b.date, a.date);
+      // impact: Euclidean norm of net attribution vector
+      const na = Math.hypot(aa.net_o, aa.net_d, aa.net_a);
+      const nb = Math.hypot(ab.net_o, ab.net_d, ab.net_a);
+      return nb - na || cmpOrdinal(b.date, a.date);
+    });
+
     if (els.activeFilterBar && els.activeFilterText) {
-      if (query) {
+      if (query || state.jurisdictionSlice !== "ALL") {
         els.activeFilterBar.classList.add("visible");
-        els.activeFilterText.textContent = `Showing ${visible.length} match(es) for "${state.searchQuery.trim()}"`;
+        const parts = [];
+        if (state.jurisdictionSlice !== "ALL") parts.push(`slice: ${state.jurisdictionSlice}`);
+        if (query) parts.push(`query: "${state.searchQuery.trim()}"`);
+        els.activeFilterText.textContent = `Showing ${visible.length} match(es) (${parts.join(" · ")})`;
       } else {
         els.activeFilterBar.classList.remove("visible");
       }
     }
 
+    const sliceTotal = state.records.filter(matchesJurisdictionSlice).length;
     const activeTotal = activeRecords().length;
-    els.ledgerStats.textContent = `${activeTotal} active / ${state.records.length} total`;
+    els.ledgerStats.textContent = `${activeTotal} active / ${sliceTotal} in slice`;
 
     els.ledgerList.innerHTML = visible.length
       ? visible
           .map((rec) => {
             const eff = effectiveRecord(rec);
-            const attr = Engine.scoreInstrument(eff, lens, options);
-            const checked = state.enabledIds.has(rec.id) && (state.includeSignals || rec.tier !== "actor_signal");
+            const attr = getAttr(rec);
+            const checked =
+              state.enabledIds.has(rec.id) &&
+              (state.includeSignals || rec.tier !== "actor_signal") &&
+              matchesJurisdictionSlice(rec);
             const selected = rec.id === state.selectedId;
-            const optInBadge =
-              rec.notes === "opt_in_benchmark"
-                ? '<span class="optin-tag">OPT-IN STRESS CASE</span>'
-                : "";
             return `
               <div class="inst-row ${selected ? "selected" : ""} ${checked ? "" : "inactive"}" data-row="${escapeHtml(rec.id)}">
                 <input type="checkbox" data-check="${escapeHtml(rec.id)}" ${state.enabledIds.has(rec.id) ? "checked" : ""} aria-label="Toggle ${escapeHtml(rec.title)}" />
                 <div>
-                  <div class="inst-title">${escapeHtml(rec.title)}${optInBadge}</div>
+                  <div class="inst-title">${escapeHtml(rec.title)}${statusBadgeHtml(rec)}${polarityBadgeHtml(eff)}</div>
                   <div class="inst-meta">
                     <span>${escapeHtml(rec.date)}</span>
                     <span>${escapeHtml(rec.jurisdiction)}</span>
@@ -371,7 +588,7 @@
             `;
           })
           .join("")
-      : `<div style="color:var(--muted); font-size:0.84rem; padding:14px;">No ledger entries match that filter. Click <strong>Clear</strong> above to see all records.</div>`;
+      : `<div style="color:var(--muted); font-size:0.84rem; padding:14px;">No ledger entries match that filter. Click <strong>Clear</strong> above to reset filters.</div>`;
 
     els.ledgerList.querySelectorAll("[data-check]").forEach((cb) => {
       cb.addEventListener("click", (ev) => {
@@ -391,7 +608,7 @@
     });
   }
 
-  function renderInspector(lens, options) {
+  function renderInspector(lens, options, attrById) {
     const baseRec = state.records.find((r) => r.id === state.selectedId);
     if (!baseRec) {
       els.inspectorTier.textContent = "Select an entry";
@@ -400,10 +617,9 @@
     }
 
     const eff = effectiveRecord(baseRec);
-    const attr = Engine.scoreInstrument(eff, lens, options);
+    const attr = attrById.get(baseRec.id) || Engine.scoreInstrument(eff, lens, options);
     els.inspectorTier.textContent = `${tierLabel(baseRec.tier)} · ${baseRec.jurisdiction}`;
 
-    // Rebuild skeleton only when switching selected record (keeps range sliders alive mid-drag!).
     if (state.renderedInspectorId !== baseRec.id || !document.getElementById("instHorizon")) {
       const mechButtons = baseRec.mechanisms
         .map(
@@ -412,9 +628,15 @@
         )
         .join("");
 
+      const supersededNote = baseRec.superseded_by
+        ? `<div style="font-size:0.76rem; color:#fcd34d; margin-top:4px;">Superseded by <code>${escapeHtml(baseRec.superseded_by)}</code> (unchecked by default; toggle ON to test counterfactual).</div>`
+        : "";
+
+      const curScale = eff.effect_scale === undefined || eff.effect_scale === null ? 1.0 : Number(eff.effect_scale);
+
       els.inspectorBody.innerHTML = `
         <div style="display:flex; justify-content:space-between; gap:8px; align-items:start;">
-          <strong style="color:var(--text); font-size:0.95rem;">${escapeHtml(baseRec.title)}</strong>
+          <strong style="color:var(--text); font-size:0.95rem;">${escapeHtml(baseRec.title)}${statusBadgeHtml(baseRec)}</strong>
           <span class="lean-pill" id="instLeanPill"></span>
         </div>
         <div class="inst-meta" style="margin-top:5px;">
@@ -422,24 +644,30 @@
           <span>Actors: ${escapeHtml(baseRec.actors.join(", "))}</span>
           <a href="${escapeHtml(safeUrl(baseRec.source_url))}" target="_blank" rel="noopener">Primary Source &nearr;</a>
         </div>
+        ${supersededNote}
         <div class="quote-box">&ldquo;${escapeHtml(baseRec.section_or_quote)}&rdquo;</div>
         <div style="font-size:0.79rem; color:var(--text-soft); margin-bottom:4px;">
           <strong>12-month falsifiable check:</strong> ${escapeHtml(baseRec.falsifiable_12m_indicator)}
         </div>
         <div style="font-size:0.76rem; color:var(--muted); margin-top:11px;">
-          Toggle individual mechanisms below to test what-if scenarios:
+          Toggle individual mechanisms or adjust what-if sliders below:
         </div>
         <div class="mech-pills" id="instMechPills">${mechButtons}</div>
-        <div class="sliders" style="border-top:none; padding-top:4px; margin-bottom:6px;">
+        <div class="sliders" style="border-top:none; padding-top:4px; margin-bottom:6px; grid-template-columns: repeat(3, 1fr);">
           <div class="slider-box">
-            <label><span>Delivery Horizon (T)</span><span id="instHorizonVal"></span></label>
+            <label><span>Horizon (T)</span><span id="instHorizonVal"></span></label>
             <input type="range" id="instHorizon" min="0" max="15" step="0.5" value="${eff.horizon_years}" />
-            <div class="slider-hint"><span>Day 1</span><span>15 yrs away</span></div>
+            <div class="slider-hint"><span>Day 1</span><span>15 yrs</span></div>
           </div>
           <div class="slider-box">
-            <label><span>ID / Compliance Gating (g)</span><span id="instGatingVal"></span></label>
+            <label><span>ID Gating (g)</span><span id="instGatingVal"></span></label>
             <input type="range" id="instGating" min="0" max="1" step="0.05" value="${eff.gating_index}" />
-            <div class="slider-hint"><span>Permissionless</span><span>ID / Social Credit</span></div>
+            <div class="slider-hint"><span>Open</span><span>ID Gate</span></div>
+          </div>
+          <div class="slider-box">
+            <label><span>Polarity (s)</span><span id="instScaleVal"></span></label>
+            <input type="range" id="instScale" min="-1" max="1" step="0.05" value="${curScale}" />
+            <div class="slider-hint"><span>-1 Repeal</span><span>+1 Impose</span></div>
           </div>
         </div>
         <div id="instSliderNote" style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;"></div>
@@ -465,6 +693,7 @@
 
       const hSlider = document.getElementById("instHorizon");
       const gSlider = document.getElementById("instGating");
+      const sSlider = document.getElementById("instScale");
       hSlider.addEventListener("input", () => {
         const cur = effectiveRecord(baseRec);
         state.overrides.set(baseRec.id, { ...cur, horizon_years: Number(hSlider.value) });
@@ -475,11 +704,15 @@
         state.overrides.set(baseRec.id, { ...cur, gating_index: Number(gSlider.value) });
         render();
       });
+      sSlider.addEventListener("input", () => {
+        const cur = effectiveRecord(baseRec);
+        state.overrides.set(baseRec.id, { ...cur, effect_scale: Number(sSlider.value) });
+        render();
+      });
 
       state.renderedInspectorId = baseRec.id;
     }
 
-    // In-place live updates (never disrupts slider drag focus/pointer capture).
     const leanPill = document.getElementById("instLeanPill");
     leanPill.className = `lean-pill lean-${attr.dominant_lean}`;
     leanPill.textContent = attr.dominant_lean;
@@ -489,25 +722,29 @@
       btn.classList.toggle("off", !eff.mechanisms.includes(code));
     });
 
+    const effScaleVal = eff.effect_scale === undefined || eff.effect_scale === null ? 1.0 : Number(eff.effect_scale);
     const hSlider = document.getElementById("instHorizon");
     const gSlider = document.getElementById("instGating");
+    const sSlider = document.getElementById("instScale");
     if (document.activeElement !== hSlider) hSlider.value = String(eff.horizon_years);
     if (document.activeElement !== gSlider) gSlider.value = String(eff.gating_index);
+    if (document.activeElement !== sSlider) sSlider.value = String(effScaleVal);
     document.getElementById("instHorizonVal").textContent = `${eff.horizon_years.toFixed(1)} yr`;
     document.getElementById("instGatingVal").textContent = eff.gating_index.toFixed(2);
+    document.getElementById("instScaleVal").textContent = `${fmtSigned(effScaleVal, 2)}×`;
 
     const sliderNote = document.getElementById("instSliderNote");
-    if (!eff.mechanisms.length) {
-      sliderNote.textContent = "All mechanisms toggled off — this entry currently contributes zero shift.";
+    if (!eff.mechanisms.length || effScaleVal === 0) {
+      sliderNote.textContent = "Zero active weight — toggle a mechanism ON or move Polarity (s) away from 0.";
     } else if (attr.raw_a_pos <= 0) {
       sliderNote.textContent =
-        "No promised Abundance clause in this record — Horizon (T) and Gating (g) apply only to promised positive surplus.";
+        "No positive promised Abundance share at current polarity — Horizon (T) and ID Gating (g) apply only to promised surplus.";
     } else {
-      sliderNote.textContent = `Promised Abundance share (${fmtSigned(attr.raw_a_pos, 2)}) decays with T and transfers ${fmtPct(eff.gating_index)} into Orwell via β.`;
+      sliderNote.textContent = `Positive Abundance share (${fmtSigned(attr.raw_a_pos, 2)}) decays with T and transfers ${fmtPct(eff.gating_index)} into Orwell via β.`;
     }
 
     document.getElementById("instMathTbody").innerHTML = `
-      <tr><td>1. Clause Weight (&tau;=${attr.tier_multiplier.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.raw_o)}</td><td class="pole-d">${fmtSigned(attr.raw_d)}</td><td class="pole-a">${fmtSigned(attr.raw_a)}</td></tr>
+      <tr><td>1. Clause Weight (&tau;=${attr.tier_multiplier.toFixed(2)}, s=${fmtSigned(attr.effect_scale, 2)})</td><td class="pole-o">${fmtSigned(attr.raw_o)}</td><td class="pole-d">${fmtSigned(attr.raw_d)}</td><td class="pole-a">${fmtSigned(attr.raw_a)}</td></tr>
       <tr><td>2. Time Decay (d=${attr.temporal_discount_factor.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.timed_o)}</td><td class="pole-d">${fmtSigned(attr.timed_d)}</td><td class="pole-a">${fmtSigned(attr.timed_a)}</td></tr>
       <tr><td>3. Gating Transfer (+${attr.gated_transfer_to_o.toFixed(3)}&rarr;O)</td><td class="pole-o">${fmtSigned(attr.eff_o)}</td><td class="pole-d">${fmtSigned(attr.eff_d)}</td><td class="pole-a">${fmtSigned(attr.eff_a)}</td></tr>
       <tr><td>4. Cross-Effects (C)</td><td class="pole-o">${fmtSigned(attr.coupling_o)}</td><td class="pole-d">${fmtSigned(attr.coupling_d)}</td><td class="pole-a">${fmtSigned(attr.coupling_a)}</td></tr>
@@ -638,11 +875,9 @@
     if (filterBtn) {
       filterBtn.addEventListener("click", () => {
         state.searchQuery = token;
+        state.jurisdictionSlice = "ALL";
         state.filterMode = "all";
         els.searchInput.value = token;
-        document.querySelectorAll("[data-filter]").forEach((b) =>
-          b.classList.toggle("active", b.getAttribute("data-filter") === "all")
-        );
         render();
         if (els.ledgerSection) {
           els.ledgerSection.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -660,6 +895,9 @@
     };
     const active = activeRecords();
     const portfolio = Engine.projectPortfolio(active, lens, options);
+    // O(1) attribution cache — avoids re-scoring every active record in renderLedger/renderInspector
+    const attrById = new Map(portfolio.attributions.map((a) => [a.id, a]));
+
     const f = portfolio.final;
     const p0 = portfolio.prior;
 
@@ -667,15 +905,15 @@
     els.valD.textContent = fmtPct(f.p_doom);
     els.valA.textContent = fmtPct(f.p_abundance);
     els.valS.textContent = fmtPct(f.p_stasis);
-    els.deltaO.textContent = fmtDeltaPct(f.p_orwell, p0.p_orwell);
-    els.deltaD.textContent = fmtDeltaPct(f.p_doom, p0.p_doom);
-    els.deltaA.textContent = fmtDeltaPct(f.p_abundance, p0.p_abundance);
+    els.deltaO.textContent = fmtDeltaPts(f.p_orwell, p0.p_orwell);
+    els.deltaD.textContent = fmtDeltaPts(f.p_doom, p0.p_doom);
+    els.deltaA.textContent = fmtDeltaPts(f.p_abundance, p0.p_abundance);
     els.cumO.textContent = `Net shift ${fmtSigned(f.cumulative_w_o)} · prior ${fmtPct(p0.p_orwell)}`;
     els.cumD.textContent = `Net shift ${fmtSigned(f.cumulative_w_d)} · prior ${fmtPct(p0.p_doom)}`;
     els.cumA.textContent = `Net shift ${fmtSigned(f.cumulative_w_a)} · prior ${fmtPct(p0.p_abundance)}`;
     els.dominantBadge.textContent = `Leaning ${f.dominant_pole}`;
     els.activeCount.textContent = `${active.length} active · prior ${fmtPct(p0.p_stasis)}`;
-    els.lensLabel.textContent = `Lens: ${lens.name}`;
+    els.lensLabel.textContent = `Lens: ${lens.name}${state.jurisdictionSlice !== "ALL" ? ` · ${state.jurisdictionSlice}` : ""}`;
     els.lensDesc.textContent = lens.description || "";
     els.halfLifeVal.textContent = `${lens.half_life_years.toFixed(1)} yr`;
     els.betaVal.textContent = lens.gated_transfer_beta.toFixed(2);
@@ -685,11 +923,20 @@
     els.lensButtons.querySelectorAll("button").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-lens") === state.activeLensId);
     });
+    if (els.jurButtons) {
+      els.jurButtons.querySelectorAll("[data-jur]").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-jur") === state.jurisdictionSlice);
+      });
+    }
+    document.querySelectorAll("[data-filter]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-filter") === state.filterMode);
+    });
 
+    syncUrlParams();
     renderSimplex(portfolio);
     renderTimeline(portfolio);
-    renderLedger(lens, options);
-    renderInspector(lens, options);
+    renderLedger(lens, options, attrById);
+    renderInspector(lens, options, attrById);
     renderPlayers();
   }
 
@@ -718,9 +965,38 @@
       state.searchQuery = els.searchInput.value;
       render();
     });
+    if (els.sortSelect) {
+      els.sortSelect.addEventListener("change", () => {
+        state.sortMode = els.sortSelect.value;
+        render();
+      });
+    }
+    if (els.jurButtons) {
+      els.jurButtons.querySelectorAll("[data-jur]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.jurisdictionSlice = btn.getAttribute("data-jur");
+          render();
+        });
+      });
+    }
+    if (els.shareViewBtn) {
+      els.shareViewBtn.addEventListener("click", async () => {
+        syncUrlParams();
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          els.shareViewBtn.textContent = "Copied Link \u2713";
+        } catch (_e) {
+          els.shareViewBtn.textContent = "URL Updated \u2713";
+        }
+        setTimeout(() => {
+          els.shareViewBtn.textContent = "Share View";
+        }, 1800);
+      });
+    }
     if (els.clearFilterBtn) {
       els.clearFilterBtn.addEventListener("click", () => {
         state.searchQuery = "";
+        state.jurisdictionSlice = "ALL";
         els.searchInput.value = "";
         render();
       });
@@ -734,14 +1010,13 @@
     document.querySelectorAll("[data-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.filterMode = btn.getAttribute("data-filter");
-        document.querySelectorAll("[data-filter]").forEach((b) =>
-          b.classList.toggle("active", b === btn)
-        );
         render();
       });
     });
     els.resetAllBtn.addEventListener("click", () => {
       state.activeLensId = "balanced";
+      state.jurisdictionSlice = "ALL";
+      state.sortMode = "newest";
       state.halfLifeOverride = null;
       state.betaOverride = null;
       state.includeSignals = true;
@@ -753,12 +1028,10 @@
       state.renderedInspectorId = null;
       state.enabledIds = defaultEnabledIds(state.records);
       els.searchInput.value = "";
+      if (els.sortSelect) els.sortSelect.value = "newest";
       els.toggleSignals.checked = true;
       els.toggleCoupling.checked = true;
       els.toggleAssumeEnacted.checked = false;
-      document.querySelectorAll("[data-filter]").forEach((b) =>
-        b.classList.toggle("active", b.getAttribute("data-filter") === "all")
-      );
       render();
     });
 
@@ -795,6 +1068,7 @@
           if (!obj.id || !obj.title || !obj.tier || !Array.isArray(obj.mechanisms) || !obj.mechanisms.length) {
             throw new Error("Missing required fields (id, title, tier, mechanisms).");
           }
+          const effScale = obj.effect_scale !== undefined ? Number(obj.effect_scale) : 1.0;
           Engine.scoreInstrument(
             {
               id: obj.id,
@@ -804,6 +1078,7 @@
               horizon_years: Number(obj.horizon_years || 0),
               gating_index: Number(obj.gating_index || 0),
               delivery_reliability: Number(obj.delivery_reliability || 0.8),
+              effect_scale: effScale,
             },
             currentLens()
           );
@@ -820,6 +1095,8 @@
             horizon_years: Number(obj.horizon_years || 0),
             gating_index: Number(obj.gating_index || 0),
             delivery_reliability: Number(obj.delivery_reliability || 0.8),
+            effect_scale: effScale,
+            status: obj.status ? String(obj.status) : "active",
             falsifiable_12m_indicator: String(obj.falsifiable_12m_indicator || "Pending checkpoint"),
             notes: obj.notes ? String(obj.notes) : null,
           });
@@ -850,13 +1127,23 @@
 
   async function init() {
     wireControls();
-    const res = await fetch("./data.json");
-    if (!res.ok) throw new Error(`Failed to load ./data.json (${res.status})`);
-    const bundle = await res.json();
+    const [dataRes, profRes] = await Promise.all([
+      fetch("./data.json"),
+      fetch("./profiles.json").catch(() => null),
+    ]);
+    if (!dataRes.ok) throw new Error(`Failed to load ./data.json (${dataRes.status})`);
+    const bundle = await dataRes.json();
+    let profData = null;
+    if (profRes && profRes.ok) {
+      profData = await profRes.json();
+    }
+
     state.bundle = bundle;
     state.lenses = bundle.lenses;
     state.records = bundle.records;
-    state.profiles = Array.isArray(bundle.profiles) ? bundle.profiles : [];
+    state.profiles =
+      (profData && Array.isArray(profData.profiles) ? profData.profiles : null) ||
+      (Array.isArray(bundle.profiles) ? bundle.profiles : []);
     state.enabledIds = defaultEnabledIds(bundle.records);
     state.selectedId = bundle.records.length ? bundle.records[bundle.records.length - 1].id : null;
     state.selectedProfileId = state.profiles.length ? state.profiles[0].id : null;
@@ -864,7 +1151,10 @@
     els.datasetDigest.textContent = `sha256: ${bundle.dataset_sha256.slice(0, 12)}`;
     if (els.topProfileCount) els.topProfileCount.textContent = String(state.profiles.length);
     if (els.profileCountBadge) els.profileCountBadge.textContent = String(state.profiles.length);
-    if (els.profilesNote) els.profilesNote.textContent = bundle.profiles_note || "";
+    if (els.profilesNote) {
+      els.profilesNote.textContent =
+        (profData && profData.profiles_note) || bundle.profiles_note || "";
+    }
 
     els.lensButtons.innerHTML = state.lenses
       .map((l) => `<button type="button" class="btn" data-lens="${escapeHtml(l.id)}">${escapeHtml(l.name)}</button>`)
@@ -897,6 +1187,7 @@
       });
     }
 
+    applyUrlParams();
     render();
   }
 

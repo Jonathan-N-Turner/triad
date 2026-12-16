@@ -19,7 +19,7 @@ def test_seed_dataset_and_lenses_validate_cleanly() -> None:
     lenses = load_lenses(DATA_DIR / "lenses.json")
     assert len(lenses) == 3
     records = load_all_records(DATA_DIR)
-    assert len(records) >= 20
+    assert len(records) >= 63
     ids = {r.id for r in records}
     assert "ca_sb_53_transparency_2025" not in ids
     assert "x_sacks_porwell_2026_12_10" not in ids
@@ -27,9 +27,10 @@ def test_seed_dataset_and_lenses_validate_cleanly() -> None:
     assert "david_sacks_p_orwell_vs_p_doom" in ids
     assert any(r.tier.value == "actor_signal" for r in records)
     assert any(r.tier.value == "enacted_law" for r in records)
+    assert any(r.status.value == "superseded" for r in records)
 
     profiles, note = load_profiles(DATA_DIR)
-    assert len(profiles) >= 44
+    assert len(profiles) >= 50
     assert "verbatim" in note.lower()
 
 
@@ -104,7 +105,7 @@ def test_cli_validate_score_ingest_and_export_web(
     assert ing_dup["added"] == 0
     assert ing_dup["skipped_duplicates"] == 1
 
-    # Score under sovereignty lens and export web bundle.
+    # Default score excludes superseded/vetoed/benchmark records unless --include-inactive is passed.
     assert (
         cli_main(
             [
@@ -119,10 +120,29 @@ def test_cli_validate_score_ingest_and_export_web(
         )
         == 0
     )
-    score_out = json.loads(capsys.readouterr().out)
-    assert len(score_out["attributions"]) == initial_total + 1
+    score_active = json.loads(capsys.readouterr().out)
+    assert len(score_active["attributions"]) < initial_total + 1
+
+    assert (
+        cli_main(
+            [
+                "score",
+                "--data-dir",
+                str(work_data),
+                "--lens",
+                "sovereignty",
+                "--include-signals",
+                "--include-inactive",
+                "--json",
+            ]
+        )
+        == 0
+    )
+    score_all = json.loads(capsys.readouterr().out)
+    assert len(score_all["attributions"]) == initial_total + 1
 
     web_out = tmp_path / "web" / "data.json"
+    profiles_out = tmp_path / "web" / "profiles.json"
     assert (
         cli_main(
             [
@@ -139,6 +159,9 @@ def test_cli_validate_score_ingest_and_export_web(
     exp_out = json.loads(capsys.readouterr().out)
     assert exp_out["record_count"] == initial_total + 1
     assert web_out.exists()
+    assert profiles_out.exists()
     exported_bundle = json.loads(web_out.read_text(encoding="utf-8"))
-    assert exported_bundle["profile_count"] >= 44
-    assert len(exported_bundle["profiles"]) == exported_bundle["profile_count"]
+    profiles_bundle = json.loads(profiles_out.read_text(encoding="utf-8"))
+    assert "profiles" not in exported_bundle
+    assert exported_bundle["profile_count"] >= 50
+    assert len(profiles_bundle["profiles"]) == exported_bundle["profile_count"]
