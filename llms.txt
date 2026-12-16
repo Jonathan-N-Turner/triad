@@ -1,11 +1,11 @@
-# triad (triad-oda v0.1)
+# triad (triad-oda v0.3)
 
-> Interactive, fact-first attribution engine for p(Orwell) / p(doom) / p(Abundance) with temporal horizon discounting and Gated-Abundance transfer. MIT Licensed. Mounts at solstream.us/triad.
+> Interactive, fact-first attribution engine for p(Orwell) / p(doom) / p(Abundance) with signed effect_scale polarity, temporal horizon discounting, and Gated-Abundance transfer. MIT Licensed. Live at https://solstream.us/triad/ and https://solstream.us/triad/maths.html.
 
 - Repository: https://github.com/Jonathan-N-Turner/triad
 - Agent Spec: [AGENTS.md](AGENTS.md)
 - X Scout Harvest Prompt: [prompts/x_scout_ingest.md](prompts/x_scout_ingest.md)
 - Pure-stdlib Python Engine: `engine/math_core.py`
 - Parity JS Browser Engine: `web/engine.js`
-- Fuel Ledger: `data/instruments/*.jsonl`, `data/signals/*.jsonl`, `data/lenses.json`
+- Fuel Ledger: `data/instruments/*.jsonl`, `data/signals/*.jsonl`, `data/profiles/*.json`, `data/lenses.json`
 - CLI: `triad validate | ingest | score | export-web`

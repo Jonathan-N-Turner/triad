@@ -1,0 +1,185 @@
+{
+  "title": "AI Policy Players: Wave 3 Profiles",
+  "created": "2026-12-16",
+  "profiles": [
+    {
+      "id": "apple",
+      "name": "Apple",
+      "type": "company",
+      "group": "Companies",
+      "role": "Consumer hardware, silicon, and software company; John Ternus is CEO and Tim Cook is Executive Chair",
+      "role_source": "https://www.apple.com/leadership/",
+      "summary": "Ships high-unified-memory Apple silicon desktops (Mac Studio up to 512GB) capable of running 600B+ parameter LLMs locally, and pairs on-device Apple Intelligence with verifiable, zero-retention Private Cloud Compute.",
+      "quotes": [
+        {
+          "text": "Mac Studio is a powerhouse for AI, capable of running large language models (LLMs) with over 600 billion parameters entirely in memory, thanks to its advanced GPU and up to 512GB of unified memory with M3 Ultra — the most ever in a personal computer.",
+          "url": "https://www.apple.com/newsroom/2025/03/apple-unveils-new-mac-studio-the-most-powerful-mac-ever/",
+          "date": "2025-03-05",
+          "label": "FACT"
+        },
+        {
+          "text": "Private Cloud Compute uses your data only to fulfill your request, and never stores it, making sure it's never accessible to anyone, including Apple. And we've designed the system so that independent experts can verify these protections.",
+          "url": "https://www.apple.com/newsroom/2024/06/apple-extends-its-privacy-leadership-with-new-updates-across-its-platforms/",
+          "date": "2024-06-10",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.apple.com",
+        "privacy": "https://www.apple.com/privacy/"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "amd",
+      "name": "AMD",
+      "type": "company",
+      "group": "Companies",
+      "role": "Semiconductor and AI computing company; Dr. Lisa Su is Chair and Chief Executive Officer",
+      "role_source": "https://www.amd.com/en/corporate/leadership/lisa-su.html",
+      "summary": "Develops the open-source ROCm AI software stack alongside Instinct data-center GPUs and Ryzen AI Max client processors supporting up to 128GB of unified memory for local large-model inference.",
+      "quotes": [
+        {
+          "text": "AMD is partnering across the ecosystem to deliver leadership compute and open platforms that give customers the performance, flexibility and choice to scale AI from the data center to the edge.",
+          "url": "https://ir.amd.com/news-events/press-releases/detail/1294/aai-2026-amd-delivers-full-stack-compute-for-the-agentic-ai-era",
+          "date": "2026-07-23",
+          "label": "FACT"
+        },
+        {
+          "text": "Featuring up to 128GB of unified memory with up to 96GB available for graphics, systems powered by Ryzen AI Max for seamless and reliable multitasking, with the ability to support incredibly large AI models.",
+          "url": "https://ir.amd.com/news-events/press-releases/detail/1232/amd-announces-expanded-consumer-and-commercial-ai-pc-portfolio-at-ces",
+          "date": "2025-01-06",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.amd.com",
+        "newsroom": "https://ir.amd.com"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "huggingface",
+      "name": "Hugging Face",
+      "type": "company",
+      "group": "Open-weight & advocacy",
+      "role": "Open-source AI collaboration platform and model/dataset hub",
+      "role_source": "https://huggingface.co/",
+      "summary": "Operates the central public hub for open-weight models, open datasets, and open-source ML libraries (Transformers, Safetensors, Diffusers), hosting over three million public models and one million datasets by late 2026.",
+      "quotes": [
+        {
+          "text": "The platform where the machine learning community collaborates on models, datasets, and applications.",
+          "url": "https://huggingface.co/",
+          "date": "undated page",
+          "label": "FACT"
+        },
+        {
+          "text": "The Hub now hosts over three million public models, one million datasets, and one and half million spaces, with estimated repository growth this year being approximately two million repositories in ten months.",
+          "url": "https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026",
+          "date": "2026-11-30",
+          "label": "FACT"
+        },
+        {
+          "text": "The open source ecosystem remains central to conversations around digital sovereignty and sovereign AI.",
+          "url": "https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026",
+          "date": "2026-11-30",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://huggingface.co",
+        "blog": "https://huggingface.co/blog"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "eff",
+      "name": "Electronic Frontier Foundation (EFF)",
+      "type": "advocacy",
+      "group": "Open-weight & advocacy",
+      "role": "Nonprofit digital civil liberties organization founded in 1990",
+      "role_source": "https://www.eff.org/about",
+      "summary": "Defends online anonymity, encryption, open-source software, and free expression through litigation and policy advocacy, opposing state and federal age-verification ID mandates and mass surveillance.",
+      "quotes": [
+        {
+          "text": "The Electronic Frontier Foundation is the leading nonprofit organization defending civil liberties in the digital world. Founded in 1990, EFF champions user privacy, free expression, and innovation through impact litigation, policy analysis, grassroots activism, and technology development.",
+          "url": "https://www.eff.org/about",
+          "date": "undated page",
+          "label": "FACT"
+        },
+        {
+          "text": "Our comments in both states warn that these rules risk entrenching invasive age verification systems and normalizing surveillance as a prerequisite for online participation.",
+          "url": "https://www.eff.org/deeplinks/2025/12/year-states-chose-surveillance-over-safety-2025-review",
+          "date": "2026-01-01",
+          "label": "FACT"
+        },
+        {
+          "text": "The SCREEN Act creates onerous age-verification rules that will block adults from accessing lawful speech, curtail their ability to be anonymous, and jeopardize the data security and privacy of all internet users.",
+          "url": "https://www.eff.org/deeplinks/2026/07/screen-act-threatens-privacy-far-beyond-adult-websites",
+          "date": "2026-07-31",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://www.eff.org"
+      },
+      "lean_estimate": "Orwell-concern / civil liberties (editorial estimate)"
+    },
+    {
+      "id": "signal",
+      "name": "Signal Foundation",
+      "type": "advocacy",
+      "group": "Open-weight & advocacy",
+      "role": "501(c)(3) nonprofit supporting Signal Messenger and open-source privacy technology; Meredith Whittaker is President",
+      "role_source": "https://signalfoundation.org/",
+      "summary": "Develops the open-source end-to-end encrypted Signal protocol and messenger, opposing EU 'Chat Control' client-side scanning backdoors and blocking OS-level AI agents from capturing private screen data.",
+      "quotes": [
+        {
+          "text": "If we were given a choice between building a surveillance machine into Signal or leaving the market, we would leave the market.",
+          "url": "https://signal.org/blog/pdfs/germany-chat-control.pdf",
+          "date": "2025-10-03",
+          "label": "FACT"
+        },
+        {
+          "text": "We all need to recognize that the current integration of AI agents into the operating system, without these common-sense remedies, represents an existential threat to privacy at the application layer, and the ability of independent developers like Signal to protect your sensitive data.",
+          "url": "https://signal.org/blog/protecting-your-privacy/",
+          "date": "2026-11-20",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://signal.org",
+        "foundation": "https://signalfoundation.org"
+      },
+      "lean_estimate": "Orwell-concern / encryption & anti-surveillance (editorial estimate)"
+    },
+    {
+      "id": "yoshua_bengio",
+      "name": "Yoshua Bengio",
+      "type": "person",
+      "group": "Leaders",
+      "role": "Professor of Computer Science, Université de Montréal; Chair, International AI Safety Report; President & Scientific Director, LawZero; 2018 A.M. Turing Award recipient",
+      "role_source": "https://yoshuabengio.org/en",
+      "summary": "Chairs the International AI Safety Report and leads nonprofit safety lab LawZero; warned the UN Security Council in September 2026 about loss-of-control and catastrophic frontier AI risks, calling for licensing and liability insurance.",
+      "quotes": [
+        {
+          "text": "We must agree collectively that no one, no company and no country, should develop an AI system that could cause large-scale harm. Developers must demonstrate to independent experts that a system is safe to train and safe to deploy.",
+          "url": "https://yoshuabengio.org/en/blog/professor-yoshua-bengios-speech-un-security-council",
+          "date": "2026-09-23",
+          "label": "FACT"
+        },
+        {
+          "text": "Frontier AI should be licensed like other critical technologies; medicine, aviation, and nuclear energy, to incentivize safe development.",
+          "url": "https://yoshuabengio.org/en/blog/professor-yoshua-bengios-speech-un-security-council",
+          "date": "2026-09-23",
+          "label": "FACT"
+        }
+      ],
+      "links": {
+        "site": "https://yoshuabengio.org/en",
+        "report": "https://internationalaisafetyreport.org"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    }
+  ]
+}

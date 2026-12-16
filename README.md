@@ -56,7 +56,7 @@ Or paste X Scout JSONL directly into the live **"+ Paste X Scout JSONL"** sandbo
 
 ## Mounting at `solstream.us/triad`
 
-`web/` is a **zero-build, relative-path static bundle** (`index.html`, `styles.css`, `engine.js`, `app.js`, `data.json`). Copy or serve the contents of `web/` at `/triad/` inside your host app (such as `primeforge` on Railway) — no Node build step or backend server required.
+`web/` is a **zero-build, relative-path static bundle** (`index.html`, `maths.html`, `styles.css`, `engine.js`, `app.js`, `maths.js`, `data.json`, `profiles.json`, `favicon.svg`). Copy or serve the contents of `web/` at `/triad/` — no Node build step or backend server required.
 
 ---
 
@@ -67,16 +67,17 @@ triad/
 ├── AGENTS.md / llms.txt             # Single-shot AI agent assimilation specs
 ├── engine/
 │   ├── math_core.py                 # 100% pure-stdlib attribution math (Python ↔ JS parity tested)
-│   ├── schemas.py                   # Pydantic v2 contracts (12 mechanisms, 5 evidence tiers)
-│   ├── ledger.py                    # Multi-file JSONL discovery, validation & web/data.json exporter
+│   ├── schemas.py                   # Pydantic v2 contracts (15 mechanisms, 5 evidence tiers, effect_scale, RecordStatus)
+│   ├── ledger.py                    # Multi-file JSONL discovery, validation & split data.json / profiles.json exporter
 │   └── cli.py                       # `triad validate | ingest | score | export-web`
 ├── data/
 │   ├── lenses.json                  # Balanced, Sovereignty, Catastrophic-Risk worldview lenses
-│   ├── instruments/                 # Tier A: Enacted laws, bills, EOs, technical releases
-│   └── signals/                     # Tier B: X Scout actor/company signals (toggleable ON/OFF)
+│   ├── instruments/                 # Tier A: Enacted laws, bills, EOs, court injunctions, technical releases
+│   ├── signals/                     # Tier B: X Scout actor/company signals (toggleable ON/OFF)
+│   └── profiles/                    # Verbatim primary-source player & organization quote profiles
 ├── prompts/
-│   └── x_scout_ingest.md            # Canonical prompt for Grok X Scout JSONL drops
-├── web/                             # Static interactive explorer for solstream.us/triad
+│   └── x_scout_ingest.md            # Canonical v0.3 prompt for Grok X Scout JSONL drops
+├── web/                             # Static interactive explorer + Maths Lab for solstream.us/triad
 └── tests/                           # Math invariants, CLI/ingest tests, Python↔JS Node parity test
 ```
 

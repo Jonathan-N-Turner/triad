@@ -18,8 +18,17 @@ class EvidenceTier(str, Enum):
     ACTOR_SIGNAL = "actor_signal"
 
 
+class RecordStatus(str, Enum):
+    """Lifecycle status controlling whether an entry is active by default or an opt-in counterfactual."""
+
+    ACTIVE = "active"
+    SUPERSEDED = "superseded"
+    VETOED = "vetoed"
+    BENCHMARK = "benchmark"
+
+
 class MechanismCode(str, Enum):
-    """Closed vocabulary of verifiable statutory or technical mechanisms."""
+    """Closed vocabulary of verifiable statutory, technical, or risk-surface mechanisms."""
 
     MANDATORY_ID_KYC = "mandatory_id_kyc"
     CENTRAL_LICENSING_GATE = "central_licensing_gate"
@@ -34,6 +43,8 @@ class MechanismCode(str, Enum):
     EXPORT_COMPUTE_CONTROL = "export_compute_control"
     LIABILITY_SAFE_HARBOR = "liability_safe_harbor"
     ANTI_SURVEILLANCE_SOVEREIGNTY = "anti_surveillance_sovereignty"
+    AUTONOMOUS_FRONTIER_CAPABILITY = "autonomous_frontier_capability"
+    FRONTIER_COMPUTE_MONOCULTURE = "frontier_compute_monoculture"
 
 
 class InstrumentRecord(BaseModel):
@@ -56,11 +67,24 @@ class InstrumentRecord(BaseModel):
         ge=0.0,
         le=1.0,
         description=(
-            "Incremental conditionality above current baseline required to access "
-            "promised benefits (0.0 = permissionless, 1.0 = full registration/social-credit gate)."
+            "Incremental citizen/end-user identity, registration, or behavioral compliance "
+            "required above baseline to access promised benefits (0.0 = permissionless or "
+            "non-user rule; 1.0 = full digital-ID / social-credit gate)."
         ),
     )
     delivery_reliability: float = Field(default=0.85, gt=0.0, le=1.0)
+    effect_scale: float = Field(
+        default=1.0,
+        ge=-1.0,
+        le=1.0,
+        description=(
+            "Signed polarity and magnitude multiplier on mechanisms: +1.0 = impose/ship, "
+            "-0.5 = formal statutory postponement/relaxation, -1.0 = repeal/enjoin/withdraw."
+        ),
+    )
+    status: RecordStatus = Field(default=RecordStatus.ACTIVE)
+    superseded_by: str | None = Field(default=None, max_length=120)
+    target_effective_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     falsifiable_12m_indicator: str = Field(..., min_length=10, max_length=400)
     notes: str | None = Field(default=None, max_length=500)
 

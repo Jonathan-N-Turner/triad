@@ -1,13 +1,16 @@
 """Pure-stdlib deterministic math core for Triad: p(Orwell) / p(doom) / p(Abundance).
 
 Pipeline per instrument (all steps exposed transparently in AttributionOutput):
-  1. Raw clause attribution from closed mechanism vocabulary (saturated via tanh).
+  1. Signed clause attribution from closed 15-mechanism vocabulary (scaled by effect_scale
+     for repeals/postponements, decomposed into promised Abundance vs immediate drag,
+     and saturated via tanh).
   2. Asymmetric temporal horizon discounting (immediate control bears full weight;
      promised future surplus decays as r * 2^(-T / H)).
-  3. Gated-Abundance transfer (conditionality / social-credit gating above baseline
-     reduces effective Abundance by (1 - g) and transfers beta * g * w_A into Orwell).
+  3. Gated-Abundance transfer (citizen/end-user conditionality above baseline
+     reduces effective Abundance by (1 - g) and transfers beta * g * w_A_pos into Orwell).
   4. Toggleable second-order coupling matrix C over [O, D, A].
-  5. Log-odds softmax projection onto the 4-pole simplex (Orwell, Doom, Abundance, Stasis).
+  5. Radially damped log-odds softmax projection onto the 4-pole simplex
+     (Orwell, Doom, Abundance, Stasis).
 
 Zero third-party dependencies — guaranteed bit-exact parity with web/engine.js.
 """
@@ -23,28 +26,30 @@ LeanLiteral = Literal["Orwell", "Doom", "Abundance", "Balanced"]
 
 # (w_O, w_D, w_A) base loadings per verifiable mechanism code.
 MECHANISM_BASE_WEIGHTS: dict[str, tuple[float, float, float]] = {
-    "mandatory_id_kyc": (0.38, -0.04, -0.18),
-    "central_licensing_gate": (0.42, -0.08, -0.24),
+    "mandatory_id_kyc": (0.44, -0.03, -0.16),
+    "central_licensing_gate": (0.46, -0.08, -0.24),
     "open_weight_restriction": (0.34, -0.06, -0.32),
-    "open_weight_release": (-0.28, 0.06, 0.36),
+    "open_weight_release": (-0.12, 0.06, 0.24),
     "compute_reporting_threshold": (0.18, -0.05, -0.06),
     "state_patchwork_preemption": (0.08, 0.02, 0.16),
     "energy_permitting_expansion": (-0.04, 0.00, 0.34),
     "conditional_benefit_gating": (0.40, 0.00, -0.25),
     "safety_eval_transparency": (0.04, -0.08, 0.00),
-    "local_hardware_capability": (-0.30, 0.04, 0.38),
+    "local_hardware_capability": (-0.12, 0.03, 0.26),
     "export_compute_control": (0.22, -0.06, -0.16),
     "liability_safe_harbor": (-0.18, 0.04, 0.26),
     "anti_surveillance_sovereignty": (-0.32, 0.02, 0.18),
+    "autonomous_frontier_capability": (-0.04, 0.30, 0.20),
+    "frontier_compute_monoculture": (0.28, 0.24, -0.14),
 }
 
 # Direction-preserving radial log-odds cap preventing probability collapse as ledgers grow.
-SIMPLEX_DAMPENING_CAP: float = 3.2
+SIMPLEX_DAMPENING_CAP: float = 2.6
 
 TIER_MULTIPLIERS: dict[str, float] = {
     "enacted_law": 1.00,
     "executive_action": 0.75,
-    "technical_release": 0.65,
+    "technical_release": 0.55,
     "proposed_bill": 0.45,
     "actor_signal": 0.25,
 }
@@ -112,6 +117,7 @@ class InstrumentInput:
     horizon_years: float = 0.0
     gating_index: float = 0.0
     delivery_reliability: float = 0.85
+    effect_scale: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -122,6 +128,7 @@ class AttributionOutput:
     date: str
     tier: str
     tier_multiplier: float
+    effect_scale: float
     # Step 1: raw saturated clause sum
     raw_o: float
     raw_d: float
@@ -224,12 +231,15 @@ def score_instrument(
         raise ValueError("gating_index must be in [0.0, 1.0]")
     if not 0.0 < instrument.delivery_reliability <= 1.0:
         raise ValueError("delivery_reliability must be in (0.0, 1.0]")
+    if not -1.0 <= instrument.effect_scale <= 1.0:
+        raise ValueError("effect_scale must be in [-1.0, 1.0]")
 
     tier_mult = (
         1.0
         if (assume_enacted and instrument.tier == "proposed_bill")
         else TIER_MULTIPLIERS[instrument.tier]
     )
+    eff_scale = float(instrument.effect_scale)
 
     sum_o = 0.0
     sum_d = 0.0
@@ -239,12 +249,15 @@ def score_instrument(
         if code not in MECHANISM_BASE_WEIGHTS:
             raise ValueError(f"Unknown mechanism code '{code}'")
         bo, bd, ba = MECHANISM_BASE_WEIGHTS[code]
-        sum_o += bo
-        sum_d += bd
-        if ba >= 0.0:
-            sum_a_pos += ba
+        eso = eff_scale * bo
+        esd = eff_scale * bd
+        esa = eff_scale * ba
+        sum_o += eso
+        sum_d += esd
+        if esa >= 0.0:
+            sum_a_pos += esa
         else:
-            sum_a_neg += ba
+            sum_a_neg += esa
 
     # Step 1: Raw saturated clause attribution (decompose promised Abundance vs immediate drag).
     raw_o = math.tanh(tier_mult * lens.scale_orwell * sum_o)
@@ -296,6 +309,7 @@ def score_instrument(
         date=instrument.date,
         tier=instrument.tier,
         tier_multiplier=tier_mult,
+        effect_scale=eff_scale,
         raw_o=raw_o,
         raw_d=raw_d,
         raw_a=raw_a,

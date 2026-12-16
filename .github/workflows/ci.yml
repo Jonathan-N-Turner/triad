@@ -37,11 +37,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Validate data ledger and verify web/data.json is up to date
+      - name: Validate data ledger and verify web bundles are up to date
         run: |
           triad validate --json
           triad export-web --out /tmp/data_check.json
           diff -u web/data.json /tmp/data_check.json
+          diff -u web/profiles.json /tmp/profiles.json
+          node --check web/engine.js
+          node --check web/app.js
+          node --check web/maths.js
 
       - name: Run pytest suite (including Python-JS parity)
         run: pytest

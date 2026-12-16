@@ -2,52 +2,19 @@
   "use strict";
 
   const Engine = window.TriadEngine;
-
-  function escapeHtml(value) {
-    return String(value == null ? "" : value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  function fmtSigned(v, digits = 3) {
-    return `${v >= 0 ? "+" : ""}${Number(v).toFixed(digits)}`;
-  }
-
-  function fmtPct(v) {
-    return `${(Number(v) * 100).toFixed(1)}%`;
-  }
+  const {
+    TIER_LABELS,
+    MECHANISM_LABELS,
+    escapeHtml,
+    fmtSigned,
+    fmtPct,
+    isDefaultActiveRecord,
+  } = Engine;
 
   function fmtDeltaPct(after, before) {
     const d = (after - before) * 100;
     return `${d >= 0 ? "+" : ""}${d.toFixed(2)}%`;
   }
-
-  const TIER_LABELS = {
-    enacted_law: "Enacted Law",
-    technical_release: "Tech Release",
-    executive_action: "Executive Action",
-    proposed_bill: "Proposed Bill",
-    actor_signal: "Public Signal",
-  };
-
-  const MECHANISM_LABELS = {
-    mandatory_id_kyc: "Mandatory ID / KYC",
-    central_licensing_gate: "Central Licensing Gate",
-    open_weight_restriction: "Open-Weight Restriction",
-    open_weight_release: "Open-Weight Release",
-    compute_reporting_threshold: "Compute Reporting",
-    state_patchwork_preemption: "Federal Preemption",
-    energy_permitting_expansion: "Energy & Grid Permitting",
-    conditional_benefit_gating: "Conditional Benefit Gating",
-    safety_eval_transparency: "Safety Eval Transparency",
-    local_hardware_capability: "Local Hardware Capability",
-    export_compute_control: "Compute Export Control",
-    liability_safe_harbor: "Liability Safe Harbor",
-    anti_surveillance_sovereignty: "Anti-Surveillance & Sovereignty",
-  };
 
   const MECHANISM_DESCRIPTIONS = {
     mandatory_id_kyc: "Compulsory identity verification, biometric ID, or KYC for model/compute access.",
@@ -56,19 +23,21 @@
     open_weight_release: "Permissive, downloadable frontier or reasoning weights enabling independent self-hosting.",
     compute_reporting_threshold: "Mandatory reporting of training runs, FLOP thresholds, or cluster telemetry to state bodies.",
     state_patchwork_preemption: "Federal preemption overriding conflicting sub-national AI compliance regimes.",
-    energy_permitting_expansion: "Expedited power generation, grid interconnect, or datacenter permitting expansion.",
+    energy_permitting_expansion: "Expedited power generation, nuclear/grid interconnect, or datacenter permitting expansion.",
     conditional_benefit_gating: "Tying funding, compute access, or public benefits to policy compliance or behavioral conditions.",
     safety_eval_transparency: "Published frontier safety frameworks, red-team evals, incident reporting, or whistleblower protection.",
     local_hardware_capability: "Consumer or edge hardware breakthroughs shrinking the gap between local and cloud inference.",
     export_compute_control: "Cross-border semiconductor export caps, country tiers, or remote cloud-compute licensing.",
     liability_safe_harbor: "Explicit statutory protection shielding developers/deployers from strict or open-ended liability.",
-    anti_surveillance_sovereignty: "Explicit pushback against state surveillance, centralized control, or doomer-driven capability capture.",
+    anti_surveillance_sovereignty: "Explicit pushback against state surveillance, encryption backdoors, or centralized capability capture.",
+    autonomous_frontier_capability: "Shipped frontier autonomous execution, CBRN/cyber threshold crossings, or recursive automated AI R&D.",
+    frontier_compute_monoculture: "Single-point-of-failure compute/cloud/software monoculture raising correlated systemic tail risk.",
   };
 
   const TIER_DESCRIPTIONS = {
     enacted_law: "Binding legislation signed into force across a jurisdiction.",
-    technical_release: "Shipped open weights, hardware, or deployed technical capability.",
-    executive_action: "Presidential executive orders, BIS interim rules, or agency directives.",
+    executive_action: "Presidential executive orders, BIS interim rules, court injunctions, or agency directives.",
+    technical_release: "Shipped open weights, frontier systems, hardware, or deployed power/compute infrastructure.",
     proposed_bill: "Introduced legislation or discussion drafts not yet enacted.",
     actor_signal: "Verified public policy posture or discourse signal from key players (Tier B).",
   };
@@ -87,9 +56,9 @@
 
   const PRESET_IDS = [
     { id: "eu_ai_act_2024", label: "EU AI Act" },
+    { id: "eu_reg_2026_1744_digital_omnibus_ai", label: "EU Delay (-0.45×)" },
     { id: "deepseek_r1_open_weights_2025", label: "DeepSeek-R1" },
     { id: "hypothetical_gated_ubi_compute_2026", label: "Digital-ID Gated Dividend" },
-    { id: "david_sacks_p_orwell_vs_p_doom", label: "David Sacks Signal" },
   ];
 
   const state = {
@@ -104,6 +73,7 @@
     composerMechs: new Set(["energy_permitting_expansion", "mandatory_id_kyc"]),
     composerTier: "proposed_bill",
     composerLensId: "balanced",
+    latestCustomJson: null,
   };
 
   function getLens(id) {
@@ -132,7 +102,7 @@
       </div>
       <div class="inst-meta">
         <span>${escapeHtml(rec.date)}</span>
-        <span class="tier-chip">${escapeHtml(TIER_LABELS[rec.tier] || rec.tier)} (&tau;=${attr.tier_multiplier.toFixed(2)})</span>
+        <span class="tier-chip">${escapeHtml(TIER_LABELS[rec.tier] || rec.tier)} (&tau;=${attr.tier_multiplier.toFixed(2)}, s=${fmtSigned(attr.effect_scale, 2)})</span>
         <span>Horizon T=${Number(rec.horizon_years).toFixed(1)}yr</span>
         <span>Gating g=${Number(rec.gating_index).toFixed(2)}</span>
         <span>Reliability r=${Number(rec.delivery_reliability).toFixed(2)}</span>
@@ -143,8 +113,8 @@
     const stages = [
       {
         num: "Stage 1",
-        name: "Raw Clause Sum",
-        formula: `tanh(\u03c4=${attr.tier_multiplier.toFixed(2)} \u00b7 s \u00b7 \u03a3b)`,
+        name: "Signed Clause Sum",
+        formula: `tanh(\u03c4=${attr.tier_multiplier.toFixed(2)} \u00b7 s=${fmtSigned(attr.effect_scale, 2)} \u00b7 \u03a3b)`,
         o: attr.raw_o,
         d: attr.raw_d,
         a: attr.raw_a,
@@ -229,24 +199,20 @@
     const yOf = (val) => padT + (1 - val) * ih;
 
     const parts = [];
-    // Horizontal grid lines
     for (const v of [0, 0.25, 0.5, 0.75, 1.0]) {
       const y = yOf(v);
       parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1c2538" stroke-width="1" />`);
       parts.push(`<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#7c8da8" font-size="10.5" font-family="JetBrains Mono, monospace">${Math.round(v * 100)}%</text>`);
     }
-    // Vertical grid lines
     for (const t of [0, 3, 6, 9, 12, 15]) {
       const x = xOf(t);
       parts.push(`<line x1="${x}" y1="${padT}" x2="${x}" y2="${Hsvg - padB}" stroke="#151d2e" stroke-width="1" />`);
       parts.push(`<text x="${x}" y="${Hsvg - 14}" text-anchor="middle" fill="#7c8da8" font-size="10.5" font-family="JetBrains Mono, monospace">${t}y</text>`);
     }
 
-    // Immediate Orwell Control flat line at 100%
     parts.push(`<line x1="${padL}" y1="${yOf(1.0)}" x2="${W - padR}" y2="${yOf(1.0)}" stroke="#f43f5e" stroke-width="2" stroke-dasharray="6 4" />`);
     parts.push(`<text x="${W - padR - 4}" y="${yOf(1.0) - 6}" text-anchor="end" fill="#fda4af" font-size="10.5" font-family="JetBrains Mono, monospace">Orwell Control (100% Day 1)</text>`);
 
-    // Abundance decay curve + shaded fill
     const pts = [];
     for (let i = 0; i <= 60; i++) {
       const t = (i / 60) * maxT;
@@ -258,7 +224,6 @@
     parts.push(`<polygon points="${areaStr}" fill="rgba(16,185,129,0.12)" />`);
     parts.push(`<polyline points="${lineStr}" fill="none" stroke="#10b981" stroke-width="2.6" />`);
 
-    // Active T marker
     const cx = xOf(T);
     const cy = yOf(dNow);
     parts.push(`<line x1="${cx.toFixed(1)}" y1="${yOf(1.0)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="rgba(244,63,94,0.45)" stroke-width="1.5" stroke-dasharray="3 3" />`);
@@ -323,7 +288,6 @@
       parts.push(`<text x="${x}" y="${Hsvg - 14}" text-anchor="middle" fill="#7c8da8" font-size="10.5" font-family="JetBrains Mono, monospace">g=${gv.toFixed(2)}</text>`);
     }
 
-    // Shaded Orwell-dominant region (g > gStar)
     if (gStar <= 1) {
       const xs = xOf(gStar);
       parts.push(`<rect x="${xs.toFixed(1)}" y="${padT}" width="${(W - padR - xs).toFixed(1)}" height="${ih}" fill="rgba(244,63,94,0.06)" />`);
@@ -331,9 +295,7 @@
       parts.push(`<text x="${Math.min(W - padR - 4, xs + 6).toFixed(1)}" y="${padT + 13}" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono, monospace">flip g*=${gStar.toFixed(2)}</text>`);
     }
 
-    // Abundance line: (0, wa) -> (1, 0)
     parts.push(`<line x1="${xOf(0)}" y1="${yOf(wa).toFixed(1)}" x2="${xOf(1)}" y2="${yOf(0).toFixed(1)}" stroke="#10b981" stroke-width="2.6" />`);
-    // Orwell transfer curve: clamped at 1
     const oPts = [];
     for (let i = 0; i <= 40; i++) {
       const gv = i / 40;
@@ -341,13 +303,11 @@
     }
     parts.push(`<polyline points="${oPts.join(" ")}" fill="none" stroke="#f43f5e" stroke-width="2.6" />`);
 
-    // Current g markers
     const gx = xOf(g);
     parts.push(`<line x1="${gx.toFixed(1)}" y1="${padT}" x2="${gx.toFixed(1)}" y2="${Hsvg - padB}" stroke="rgba(56,189,248,0.45)" stroke-width="1.4" />`);
     parts.push(`<circle cx="${gx.toFixed(1)}" cy="${yOf(effA).toFixed(1)}" r="5" fill="#10b981" stroke="#eef3fb" stroke-width="1.6" />`);
     parts.push(`<circle cx="${gx.toFixed(1)}" cy="${yOf(effO).toFixed(1)}" r="5" fill="#f43f5e" stroke="#eef3fb" stroke-width="1.6" />`);
 
-    // Legend
     parts.push(`<text x="${padL + 8}" y="${padT + 14}" fill="#6ee7b7" font-size="10.5" font-family="JetBrains Mono, monospace">&mdash; w_A eff</text>`);
     parts.push(`<text x="${padL + 92}" y="${padT + 14}" fill="#fda4af" font-size="10.5" font-family="JetBrains Mono, monospace">&mdash; w_O transfer</text>`);
 
@@ -422,7 +382,6 @@
       ${escapeHtml(MATRIX_EXPLANATIONS[state.selectedMatrixKey] || "")}
     `;
 
-    // 3-lens live comparison
     const enableCoupling = document.getElementById("cmpCoupling").checked;
     const includeStress = document.getElementById("cmpStress").checked;
     const active = includeStress ? state.records : state.realRecords;
@@ -464,7 +423,7 @@
   /* ── 05: Complete Mechanism Weights & Evidence Tiers ──────────── */
 
   function divergingBar(val, color) {
-    const pct = Math.min(50, Math.abs(val) * 100); // max weight ~0.45 -> up to 45% half-track
+    const pct = Math.min(50, Math.abs(val) * 100);
     const left = val >= 0 ? 50 : 50 - pct;
     return `
       <div class="bar-cell">
@@ -518,10 +477,12 @@
     const T = Number(document.getElementById("compTSlider").value);
     const g = Number(document.getElementById("compGSlider").value);
     const r = Number(document.getElementById("compRSlider").value);
+    const s = Number(document.getElementById("compSSlider").value);
 
     document.getElementById("compTVal").textContent = `${T.toFixed(1)} yr`;
     document.getElementById("compGVal").textContent = g.toFixed(2);
     document.getElementById("compRVal").textContent = r.toFixed(2);
+    document.getElementById("compSVal").textContent = `${fmtSigned(s, 2)}×`;
 
     document.querySelectorAll("[data-cmech]").forEach((btn) => {
       const code = btn.getAttribute("data-cmech");
@@ -532,24 +493,43 @@
     const leanEl = document.getElementById("compLean");
     const tbody = document.getElementById("compTableBody");
     const deltaEl = document.getElementById("compSimplexDelta");
+    const openBtn = document.getElementById("openInExplorerBtn");
 
     if (!selectedMechs.length) {
       leanEl.className = "lean-pill lean-Balanced";
       leanEl.textContent = "Select >= 1 mechanism";
       tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Toggle at least one mechanism above.</td></tr>`;
       deltaEl.innerHTML = "";
+      state.latestCustomJson = null;
+      if (openBtn) openBtn.setAttribute("href", "./");
       return;
     }
 
     const customInst = {
-      id: "zzz_custom_sandbox_instrument",
+      id: "custom_maths_lab_scenario",
       date: "2026-12-16",
+      title: "Custom Scenario (Composed in Maths Lab)",
       tier: state.composerTier,
+      jurisdiction: "GLOBAL",
+      actors: ["Maths Lab Composer"],
+      source_url: "https://solstream.us/triad/maths.html#composer",
+      section_or_quote: "User-composed policy scenario testing clause combinations and polarity.",
       mechanisms: selectedMechs,
       horizon_years: T,
       gating_index: g,
       delivery_reliability: r,
+      effect_scale: s,
+      status: "active",
+      falsifiable_12m_indicator: "Live sandbox verification.",
     };
+    state.latestCustomJson = JSON.stringify(customInst);
+
+    if (openBtn) {
+      const params = new URLSearchParams();
+      if (state.composerLensId !== "balanced") params.set("lens", state.composerLensId);
+      params.set("custom", state.latestCustomJson);
+      openBtn.setAttribute("href", `./?${params.toString()}`);
+    }
 
     const attr = Engine.scoreInstrument(customInst, lens, { assumeEnacted: false, enableCoupling: true });
     leanEl.className = `lean-pill lean-${attr.dominant_lean}`;
@@ -559,16 +539,16 @@
     if (noteEl) {
       noteEl.textContent =
         attr.raw_a_pos <= 0
-          ? "No promised Abundance mechanism selected — Horizon (T) and ID Gating (g) apply once a positive Abundance clause is toggled ON."
-          : `Promised Abundance share (${fmtSigned(attr.raw_a_pos, 2)}) decays with T and transfers ${(g * 100).toFixed(0)}% into Orwell.`;
+          ? "No positive promised Abundance share at current polarity — Horizon (T) and ID Gating (g) apply when a positive surplus share exists."
+          : `Positive Abundance share (${fmtSigned(attr.raw_a_pos, 2)}) decays with T and transfers ${(g * 100).toFixed(0)}% into Orwell.`;
     }
     const impHeading = document.getElementById("compImpactHeading");
     if (impHeading) {
-      impHeading.textContent = `Global Impact on Real-World Simplex (${state.realRecords.length} → ${state.realRecords.length + 1} records)`;
+      impHeading.textContent = `Global Impact on Active Simplex (${state.realRecords.length} → ${state.realRecords.length + 1} active records)`;
     }
 
     tbody.innerHTML = `
-      <tr><td>1. Raw (&tau;=${attr.tier_multiplier.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.raw_o)}</td><td class="pole-d">${fmtSigned(attr.raw_d)}</td><td class="pole-a">${fmtSigned(attr.raw_a)}</td></tr>
+      <tr><td>1. Raw (&tau;=${attr.tier_multiplier.toFixed(2)}, s=${fmtSigned(attr.effect_scale, 2)})</td><td class="pole-o">${fmtSigned(attr.raw_o)}</td><td class="pole-d">${fmtSigned(attr.raw_d)}</td><td class="pole-a">${fmtSigned(attr.raw_a)}</td></tr>
       <tr><td>2. Timed (d=${attr.temporal_discount_factor.toFixed(2)})</td><td class="pole-o">${fmtSigned(attr.timed_o)}</td><td class="pole-d">${fmtSigned(attr.timed_d)}</td><td class="pole-a">${fmtSigned(attr.timed_a)}</td></tr>
       <tr><td>3. Gated (+${attr.gated_transfer_to_o.toFixed(2)}&rarr;O)</td><td class="pole-o">${fmtSigned(attr.eff_o)}</td><td class="pole-d">${fmtSigned(attr.eff_d)}</td><td class="pole-a">${fmtSigned(attr.eff_a)}</td></tr>
       <tr><td>4. Coupling</td><td class="pole-o">${fmtSigned(attr.coupling_o)}</td><td class="pole-d">${fmtSigned(attr.coupling_d)}</td><td class="pole-a">${fmtSigned(attr.coupling_a)}</td></tr>
@@ -608,15 +588,13 @@
     state.bundle = bundle;
     state.lenses = bundle.lenses;
     state.records = bundle.records;
-    state.realRecords = bundle.records.filter((r) => r.notes !== "opt_in_benchmark");
+    state.realRecords = bundle.records.filter(isDefaultActiveRecord);
 
-    // Topbar & Hero stats
     document.getElementById("mathsDigest").textContent = `sha256: ${bundle.dataset_sha256.slice(0, 12)}`;
-    document.getElementById("navProfileCount").textContent = String(bundle.profile_count || (bundle.profiles || []).length);
+    document.getElementById("navProfileCount").textContent = String(bundle.profile_count || 0);
     document.getElementById("statRecords").textContent = `${bundle.record_count} records`;
     document.getElementById("statMechanisms").textContent = `${Object.keys(Engine.MECHANISM_BASE_WEIGHTS).length} mechanisms`;
 
-    // Populate Pipeline selectors & presets
     const pipeSelect = document.getElementById("pipeSelect");
     pipeSelect.innerHTML = state.records
       .map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.date)} &middot; ${escapeHtml(r.title)}</option>`)
@@ -653,17 +631,14 @@
       });
     });
 
-    // Temporal Lab sliders
     ["labTSlider", "labHSlider", "labRSlider"].forEach((id) => {
       document.getElementById(id).addEventListener("input", renderTemporalLab);
     });
 
-    // Gating Lab sliders
     ["labGSlider", "labBetaSlider", "labWaSlider"].forEach((id) => {
       document.getElementById(id).addEventListener("input", renderGatingLab);
     });
 
-    // Coupling Matrix lens buttons & toggles
     const mlb = document.getElementById("matrixLensButtons");
     mlb.innerHTML = state.lenses
       .map((l) => `<button type="button" class="btn" data-mlens="${escapeHtml(l.id)}">${escapeHtml(l.name)}</button>`)
@@ -677,7 +652,6 @@
     document.getElementById("cmpCoupling").addEventListener("change", renderCouplingSection);
     document.getElementById("cmpStress").addEventListener("change", renderCouplingSection);
 
-    // Composer mechanisms & controls
     const compMechsEl = document.getElementById("composerMechs");
     compMechsEl.innerHTML = Object.keys(Engine.MECHANISM_BASE_WEIGHTS)
       .map((code) => `<button type="button" class="mech-pill" data-cmech="${escapeHtml(code)}" title="Schema code: ${escapeHtml(code)}">${escapeHtml(MECHANISM_LABELS[code] || code)}</button>`)
@@ -705,11 +679,26 @@
       renderComposer();
     });
 
-    ["compTSlider", "compGSlider", "compRSlider"].forEach((id) => {
+    ["compTSlider", "compGSlider", "compRSlider", "compSSlider"].forEach((id) => {
       document.getElementById(id).addEventListener("input", renderComposer);
     });
 
-    // Initial full render
+    const copyBtn = document.getElementById("copyComposerJsonlBtn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        if (!state.latestCustomJson) return;
+        try {
+          await navigator.clipboard.writeText(state.latestCustomJson);
+          copyBtn.textContent = "Copied JSONL \u2713";
+        } catch (_e) {
+          copyBtn.textContent = "Ready in URL \u2713";
+        }
+        setTimeout(() => {
+          copyBtn.textContent = "Copy JSONL";
+        }, 1800);
+      });
+    }
+
     renderPipeline();
     renderTemporalLab();
     renderGatingLab();

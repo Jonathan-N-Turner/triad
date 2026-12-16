@@ -78,5 +78,5 @@ def test_js_and_python_engines_match_to_1e_9_across_all_lenses() -> None:
         for py_a, js_a in zip(py_port.attributions, js_port["attributions"]):
             assert py_a.id == js_a["id"]
             assert py_a.dominant_lean == js_a["dominant_lean"]
-            for k in ("raw_o", "raw_a", "raw_a_pos", "timed_a", "gated_transfer_to_o", "eff_o", "net_o", "net_d", "net_a"):
+            for k in ("effect_scale", "raw_o", "raw_a", "raw_a_pos", "timed_a", "gated_transfer_to_o", "eff_o", "net_o", "net_d", "net_a"):
                 assert math.isclose(getattr(py_a, k), float(js_a[k]), abs_tol=1e-9)
