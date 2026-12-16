@@ -3491,7 +3491,7 @@ input[type="range"]::-moz-range-thumb {
 
 .field-telemetry {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.78fr) minmax(0, 0.96fr);
   gap: 0;
   margin-top: 8px;
   border-top: 1px solid var(--hairline);
