@@ -1,0 +1,554 @@
+(function () {
+  "use strict";
+
+  const Engine = window.TriadEngine;
+
+  const state = {
+    bundle: null,
+    lenses: [],
+    activeLensId: "balanced",
+    halfLifeOverride: null,
+    betaOverride: null,
+    includeSignals: true,
+    enableCoupling: true,
+    assumeEnacted: false,
+    filterMode: "all",
+    searchQuery: "",
+    records: [],
+    enabledIds: new Set(),
+    selectedId: null,
+    // Per-instrument live what-if overrides (mechanisms, horizon_years, gating_index)
+    overrides: new Map(),
+  };
+
+  const els = {
+    datasetDigest: document.getElementById("datasetDigest"),
+    valO: document.getElementById("valO"),
+    valD: document.getElementById("valD"),
+    valA: document.getElementById("valA"),
+    valS: document.getElementById("valS"),
+    deltaO: document.getElementById("deltaO"),
+    deltaD: document.getElementById("deltaD"),
+    deltaA: document.getElementById("deltaA"),
+    cumO: document.getElementById("cumO"),
+    cumD: document.getElementById("cumD"),
+    cumA: document.getElementById("cumA"),
+    dominantBadge: document.getElementById("dominantBadge"),
+    activeCount: document.getElementById("activeCount"),
+    lensLabel: document.getElementById("lensLabel"),
+    lensDesc: document.getElementById("lensDesc"),
+    lensButtons: document.getElementById("lensButtons"),
+    simplexSvg: document.getElementById("simplexSvg"),
+    timelineSvg: document.getElementById("timelineSvg"),
+    toggleSignals: document.getElementById("toggleSignals"),
+    toggleCoupling: document.getElementById("toggleCoupling"),
+    toggleAssumeEnacted: document.getElementById("toggleAssumeEnacted"),
+    halfLifeSlider: document.getElementById("halfLifeSlider"),
+    halfLifeVal: document.getElementById("halfLifeVal"),
+    betaSlider: document.getElementById("betaSlider"),
+    betaVal: document.getElementById("betaVal"),
+    searchInput: document.getElementById("searchInput"),
+    ledgerList: document.getElementById("ledgerList"),
+    ledgerStats: document.getElementById("ledgerStats"),
+    inspectorTier: document.getElementById("inspectorTier"),
+    inspectorBody: document.getElementById("inspectorBody"),
+    resetAllBtn: document.getElementById("resetAllBtn"),
+    openScoutBtn: document.getElementById("openScoutBtn"),
+    closeScoutBtn: document.getElementById("closeScoutBtn"),
+    scoutModal: document.getElementById("scoutModal"),
+    scoutTextarea: document.getElementById("scoutTextarea"),
+    ingestScoutBtn: document.getElementById("ingestScoutBtn"),
+    scoutStatus: document.getElementById("scoutStatus"),
+  };
+
+  function fmtPct(v) {
+    return `${(v * 100).toFixed(1)}%`;
+  }
+
+  function fmtSigned(v, digits = 3) {
+    return `${v >= 0 ? "+" : ""}${v.toFixed(digits)}`;
+  }
+
+  function fmtDeltaPct(now, prior) {
+    const d = (now - prior) * 100;
+    return `${d >= 0 ? "+" : ""}${d.toFixed(1)}%`;
+  }
+
+  function currentLens() {
+    const base = state.lenses.find((l) => l.id === state.activeLensId) || state.lenses[0];
+    return {
+      ...base,
+      half_life_years:
+        state.halfLifeOverride !== null ? state.halfLifeOverride : base.half_life_years,
+      gated_transfer_beta:
+        state.betaOverride !== null ? state.betaOverride : base.gated_transfer_beta,
+    };
+  }
+
+  function effectiveRecord(rec) {
+    const ov = state.overrides.get(rec.id);
+    return ov ? { ...rec, ...ov } : rec;
+  }
+
+  function activeRecords() {
+    return state.records
+      .filter((r) => state.enabledIds.has(r.id))
+      .filter((r) => state.includeSignals || r.tier !== "actor_signal")
+      .map(effectiveRecord);
+  }
+
+  function renderSimplex(portfolio) {
+    // Triangle vertices: Abundance (top), Orwell (bottom-left), Doom (bottom-right)
+    const vA = { x: 230, y: 38 };
+    const vO = { x: 58, y: 334 };
+    const vD = { x: 402, y: 334 };
+
+    function toXY(s) {
+      return {
+        x: s.ternary_a * vA.x + s.ternary_o * vO.x + s.ternary_d * vD.x,
+        y: s.ternary_a * vA.y + s.ternary_o * vO.y + s.ternary_d * vD.y,
+      };
+    }
+
+    const parts = [];
+    // Grid lines (25%, 50%, 75%)
+    for (const frac of [0.25, 0.5, 0.75]) {
+      const p1 = { x: vO.x + frac * (vA.x - vO.x), y: vO.y + frac * (vA.y - vO.y) };
+      const p2 = { x: vD.x + frac * (vA.x - vD.x), y: vD.y + frac * (vA.y - vD.y) };
+      parts.push(`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#1f293d" stroke-width="1" />`);
+    }
+
+    // Main triangle
+    parts.push(
+      `<polygon points="${vA.x},${vA.y} ${vO.x},${vO.y} ${vD.x},${vD.y}" fill="rgba(17,22,34,0.65)" stroke="#334155" stroke-width="1.6" />`
+    );
+
+    // Vertex labels
+    parts.push(`<text x="${vA.x}" y="22" text-anchor="middle" fill="#10b981" font-size="13" font-weight="700" font-family="monospace">p(ABUNDANCE)</text>`);
+    parts.push(`<text x="${vO.x - 4}" y="358" text-anchor="start" fill="#f43f5e" font-size="13" font-weight="700" font-family="monospace">p(ORWELL)</text>`);
+    parts.push(`<text x="${vD.x + 4}" y="358" text-anchor="end" fill="#f59e0b" font-size="13" font-weight="700" font-family="monospace">p(DOOM)</text>`);
+
+    // Trajectory polyline
+    const pts = [toXY(portfolio.prior), ...portfolio.trajectory.map((t) => toXY(t.state))];
+    const polyStr = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    parts.push(`<polyline points="${polyStr}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.75" />`);
+
+    // Prior marker
+    parts.push(
+      `<circle cx="${pts[0].x.toFixed(1)}" cy="${pts[0].y.toFixed(1)}" r="5" fill="#090c12" stroke="#94a3b8" stroke-width="2"><title>Prior state</title></circle>`
+    );
+
+    // Intermediate milestone dots
+    portfolio.trajectory.forEach((step, idx) => {
+      const p = pts[idx + 1];
+      const isSelected = step.instrument_id === state.selectedId;
+      const isFinal = idx === portfolio.trajectory.length - 1;
+      if (isFinal) return;
+      parts.push(
+        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isSelected ? 6 : 3.6}" fill="${isSelected ? "#38bdf8" : "#cbd5e1"}" opacity="0.9" style="cursor:pointer" data-inst="${step.instrument_id}"><title>${step.date}: ${step.instrument_id}</title></circle>`
+      );
+    });
+
+    // Final point
+    const last = pts[pts.length - 1];
+    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="12" fill="rgba(56,189,248,0.18)" />`);
+    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.8"><title>Current Portfolio State</title></circle>`);
+
+    els.simplexSvg.innerHTML = parts.join("");
+    els.simplexSvg.querySelectorAll("[data-inst]").forEach((node) => {
+      node.addEventListener("click", () => {
+        state.selectedId = node.getAttribute("data-inst");
+        render();
+      });
+    });
+  }
+
+  function renderTimeline(portfolio) {
+    const W = 600;
+    const H = 190;
+    const padL = 38;
+    const padR = 14;
+    const padT = 14;
+    const padB = 26;
+    const innerW = W - padL - padR;
+    const innerH = H - padT - padB;
+
+    const states = [
+      { label: "Prior", state: portfolio.prior },
+      ...portfolio.trajectory.map((t) => ({ label: t.date.slice(0, 7), state: t.state })),
+    ];
+
+    const parts = [];
+    for (const pct of [0, 0.25, 0.5, 0.75, 1.0]) {
+      const y = padT + innerH * (1 - pct);
+      parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1f293d" stroke-width="1" />`);
+      parts.push(`<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10" font-family="monospace">${Math.round(pct * 100)}%</text>`);
+    }
+
+    const denom = Math.max(1, states.length - 1);
+    const series = [
+      { key: "p_orwell", color: "#f43f5e" },
+      { key: "p_doom", color: "#f59e0b" },
+      { key: "p_abundance", color: "#10b981" },
+      { key: "p_stasis", color: "#64748b" },
+    ];
+
+    for (const s of series) {
+      const coords = states
+        .map((pt, i) => {
+          const x = padL + (innerW * i) / denom;
+          const y = padT + innerH * (1 - pt.state[s.key]);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        })
+        .join(" ");
+      parts.push(`<polyline points="${coords}" fill="none" stroke="${s.color}" stroke-width="2.2" />`);
+    }
+
+    // X labels (first, middle, last)
+    const idxs = Array.from(new Set([0, Math.floor(denom / 2), denom]));
+    for (const i of idxs) {
+      const x = padL + (innerW * i) / denom;
+      parts.push(`<text x="${x}" y="${H - 6}" text-anchor="middle" fill="#8b9bb4" font-size="10" font-family="monospace">${states[i].label}</text>`);
+    }
+
+    els.timelineSvg.innerHTML = parts.join("");
+  }
+
+  function renderLedger(lens, options) {
+    const query = state.searchQuery.trim().toLowerCase();
+    const visible = state.records.filter((r) => {
+      if (state.filterMode === "hard" && r.tier === "actor_signal") return false;
+      if (state.filterMode === "signals" && r.tier !== "actor_signal") return false;
+      if (!query) return true;
+      const hay = `${r.title} ${r.id} ${r.jurisdiction} ${r.actors.join(" ")} ${r.mechanisms.join(" ")}`.toLowerCase();
+      return hay.includes(query);
+    });
+
+    const activeTotal = activeRecords().length;
+    els.ledgerStats.textContent = `${activeTotal} active / ${state.records.length} total`;
+
+    els.ledgerList.innerHTML = visible
+      .map((rec) => {
+        const eff = effectiveRecord(rec);
+        const attr = Engine.scoreInstrument(eff, lens, options);
+        const checked = state.enabledIds.has(rec.id) && (state.includeSignals || rec.tier !== "actor_signal");
+        const selected = rec.id === state.selectedId;
+        return `
+          <div class="inst-row ${selected ? "selected" : ""} ${checked ? "" : "inactive"}" data-row="${rec.id}">
+            <input type="checkbox" data-check="${rec.id}" ${state.enabledIds.has(rec.id) ? "checked" : ""} aria-label="Toggle ${rec.title}" />
+            <div>
+              <div class="inst-title">${rec.title}</div>
+              <div class="inst-meta">
+                <span>${rec.date}</span>
+                <span>${rec.jurisdiction}</span>
+                <span>${rec.tier}</span>
+                <span>O:${fmtSigned(attr.net_o, 2)} D:${fmtSigned(attr.net_d, 2)} A:${fmtSigned(attr.net_a, 2)}</span>
+              </div>
+            </div>
+            <span class="lean-pill lean-${attr.dominant_lean}">${attr.dominant_lean}</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    els.ledgerList.querySelectorAll("[data-check]").forEach((cb) => {
+      cb.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const id = cb.getAttribute("data-check");
+        if (cb.checked) state.enabledIds.add(id);
+        else state.enabledIds.delete(id);
+        render();
+      });
+    });
+
+    els.ledgerList.querySelectorAll("[data-row]").forEach((row) => {
+      row.addEventListener("click", () => {
+        state.selectedId = row.getAttribute("data-row");
+        render();
+      });
+    });
+  }
+
+  function renderInspector(lens, options) {
+    const baseRec = state.records.find((r) => r.id === state.selectedId);
+    if (!baseRec) {
+      els.inspectorTier.textContent = "Select an entry";
+      return;
+    }
+
+    const eff = effectiveRecord(baseRec);
+    const attr = Engine.scoreInstrument(eff, lens, options);
+    els.inspectorTier.textContent = `${baseRec.tier} · ${baseRec.jurisdiction}`;
+
+    const mechButtons = baseRec.mechanisms
+      .map((code) => {
+        const isOn = eff.mechanisms.includes(code);
+        return `<button type="button" class="mech-pill ${isOn ? "" : "off"}" data-mech="${code}">${code}</button>`;
+      })
+      .join("");
+
+    els.inspectorBody.innerHTML = `
+      <div style="display:flex; justify-content:space-between; gap:8px; align-items:start;">
+        <strong style="color:var(--text); font-size:0.95rem;">${baseRec.title}</strong>
+        <span class="lean-pill lean-${attr.dominant_lean}">${attr.dominant_lean}</span>
+      </div>
+      <div class="inst-meta" style="margin-top:4px;">
+        <span>${baseRec.date}</span>
+        <span>Actors: ${baseRec.actors.join(", ")}</span>
+        <a href="${baseRec.source_url}" target="_blank" rel="noopener">Primary Source &nearr;</a>
+      </div>
+      <div class="quote-box">${baseRec.section_or_quote}</div>
+      <div style="font-size:0.78rem; color:var(--muted); margin-bottom:4px;">
+        <strong>Falsifiable 12m indicator:</strong> ${baseRec.falsifiable_12m_indicator}
+      </div>
+      <div style="font-size:0.76rem; color:var(--muted); margin-top:10px;">
+        Toggle individual statutory/technical mechanisms (what-if):
+      </div>
+      <div class="mech-pills">${mechButtons}</div>
+      <div class="sliders" style="border-top:none; padding-top:4px; margin-bottom:6px;">
+        <div class="slider-box">
+          <label><span>Delivery Horizon (T)</span><span>${eff.horizon_years.toFixed(1)} yr</span></label>
+          <input type="range" id="instHorizon" min="0" max="15" step="0.5" value="${eff.horizon_years}" />
+        </div>
+        <div class="slider-box">
+          <label><span>Conditionality / Gating (g)</span><span>${eff.gating_index.toFixed(2)}</span></label>
+          <input type="range" id="instGating" min="0" max="1" step="0.05" value="${eff.gating_index}" />
+        </div>
+      </div>
+      <table class="math-table">
+        <thead>
+          <tr><th>Stage</th><th>w_O (Orwell)</th><th>w_D (Doom)</th><th>w_A (Abund.)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Raw Clause Sum (&tau;=${attr.tier_multiplier.toFixed(2)})</td><td>${fmtSigned(attr.raw_o)}</td><td>${fmtSigned(attr.raw_d)}</td><td>${fmtSigned(attr.raw_a)}</td></tr>
+          <tr><td>2. Temporal Discount (d=${attr.temporal_discount_factor.toFixed(2)})</td><td>${fmtSigned(attr.timed_o)}</td><td>${fmtSigned(attr.timed_d)}</td><td>${fmtSigned(attr.timed_a)}</td></tr>
+          <tr><td>3. Gated-Abundance (+${attr.gated_transfer_to_o.toFixed(3)}&rarr;O)</td><td>${fmtSigned(attr.eff_o)}</td><td>${fmtSigned(attr.eff_d)}</td><td>${fmtSigned(attr.eff_a)}</td></tr>
+          <tr><td>4. Coupling Delta (C &middot; w_eff)</td><td>${fmtSigned(attr.coupling_o)}</td><td>${fmtSigned(attr.coupling_d)}</td><td>${fmtSigned(attr.coupling_a)}</td></tr>
+          <tr style="font-weight:700; color:var(--text);"><td>Net Attribution (&Delta;p)</td><td>${fmtSigned(attr.net_o)}</td><td>${fmtSigned(attr.net_d)}</td><td>${fmtSigned(attr.net_a)}</td></tr>
+        </tbody>
+      </table>
+    `;
+
+    els.inspectorBody.querySelectorAll("[data-mech]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const code = btn.getAttribute("data-mech");
+        const cur = effectiveRecord(baseRec);
+        const nextMechs = cur.mechanisms.includes(code)
+          ? cur.mechanisms.filter((m) => m !== code)
+          : [...cur.mechanisms, code];
+        state.overrides.set(baseRec.id, { ...cur, mechanisms: nextMechs });
+        render();
+      });
+    });
+
+    const hSlider = document.getElementById("instHorizon");
+    const gSlider = document.getElementById("instGating");
+    hSlider.addEventListener("input", () => {
+      const cur = effectiveRecord(baseRec);
+      state.overrides.set(baseRec.id, { ...cur, horizon_years: Number(hSlider.value) });
+      render();
+    });
+    gSlider.addEventListener("input", () => {
+      const cur = effectiveRecord(baseRec);
+      state.overrides.set(baseRec.id, { ...cur, gating_index: Number(gSlider.value) });
+      render();
+    });
+  }
+
+  function render() {
+    if (!state.bundle) return;
+    const lens = currentLens();
+    const options = {
+      assumeEnacted: state.assumeEnacted,
+      enableCoupling: state.enableCoupling,
+    };
+    const active = activeRecords();
+    const portfolio = Engine.projectPortfolio(active, lens, options);
+    const f = portfolio.final;
+    const p0 = portfolio.prior;
+
+    els.valO.textContent = fmtPct(f.p_orwell);
+    els.valD.textContent = fmtPct(f.p_doom);
+    els.valA.textContent = fmtPct(f.p_abundance);
+    els.valS.textContent = fmtPct(f.p_stasis);
+    els.deltaO.textContent = fmtDeltaPct(f.p_orwell, p0.p_orwell);
+    els.deltaD.textContent = fmtDeltaPct(f.p_doom, p0.p_doom);
+    els.deltaA.textContent = fmtDeltaPct(f.p_abundance, p0.p_abundance);
+    els.cumO.textContent = `cum w_O = ${fmtSigned(f.cumulative_w_o)}`;
+    els.cumD.textContent = `cum w_D = ${fmtSigned(f.cumulative_w_d)}`;
+    els.cumA.textContent = `cum w_A = ${fmtSigned(f.cumulative_w_a)}`;
+    els.dominantBadge.textContent = `Lean: ${f.dominant_pole}`;
+    els.activeCount.textContent = `${active.length} active records`;
+    els.lensLabel.textContent = `Lens: ${lens.name}`;
+    els.lensDesc.textContent = lens.description || "";
+    els.halfLifeVal.textContent = `${lens.half_life_years.toFixed(1)} yr`;
+    els.betaVal.textContent = lens.gated_transfer_beta.toFixed(2);
+    els.halfLifeSlider.value = String(lens.half_life_years);
+    els.betaSlider.value = String(lens.gated_transfer_beta);
+
+    els.lensButtons.querySelectorAll("button").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-lens") === state.activeLensId);
+    });
+
+    renderSimplex(portfolio);
+    renderTimeline(portfolio);
+    renderLedger(lens, options);
+    renderInspector(lens, options);
+  }
+
+  function wireControls() {
+    els.toggleSignals.addEventListener("change", () => {
+      state.includeSignals = els.toggleSignals.checked;
+      render();
+    });
+    els.toggleCoupling.addEventListener("change", () => {
+      state.enableCoupling = els.toggleCoupling.checked;
+      render();
+    });
+    els.toggleAssumeEnacted.addEventListener("change", () => {
+      state.assumeEnacted = els.toggleAssumeEnacted.checked;
+      render();
+    });
+    els.halfLifeSlider.addEventListener("input", () => {
+      state.halfLifeOverride = Number(els.halfLifeSlider.value);
+      render();
+    });
+    els.betaSlider.addEventListener("input", () => {
+      state.betaOverride = Number(els.betaSlider.value);
+      render();
+    });
+    els.searchInput.addEventListener("input", () => {
+      state.searchQuery = els.searchInput.value;
+      render();
+    });
+    document.querySelectorAll("[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.filterMode = btn.getAttribute("data-filter");
+        document.querySelectorAll("[data-filter]").forEach((b) =>
+          b.classList.toggle("active", b === btn)
+        );
+        render();
+      });
+    });
+    els.resetAllBtn.addEventListener("click", () => {
+      state.activeLensId = "balanced";
+      state.halfLifeOverride = null;
+      state.betaOverride = null;
+      state.includeSignals = true;
+      state.enableCoupling = true;
+      state.assumeEnacted = false;
+      state.overrides.clear();
+      state.enabledIds = new Set(state.records.map((r) => r.id));
+      els.toggleSignals.checked = true;
+      els.toggleCoupling.checked = true;
+      els.toggleAssumeEnacted.checked = false;
+      render();
+    });
+
+    // X Scout JSONL modal
+    els.openScoutBtn.addEventListener("click", () => {
+      els.scoutModal.classList.add("open");
+      els.scoutStatus.textContent = "";
+    });
+    els.closeScoutBtn.addEventListener("click", () => {
+      els.scoutModal.classList.remove("open");
+    });
+    els.ingestScoutBtn.addEventListener("click", () => {
+      const lines = els.scoutTextarea.value
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l && !l.startsWith("#"));
+      if (!lines.length) {
+        els.scoutStatus.className = "error-msg";
+        els.scoutStatus.textContent = "Paste at least one JSONL line.";
+        return;
+      }
+      const parsed = [];
+      for (let i = 0; i < lines.length; i++) {
+        try {
+          const obj = JSON.parse(lines[i]);
+          if (!obj.id || !obj.title || !obj.tier || !Array.isArray(obj.mechanisms) || !obj.mechanisms.length) {
+            throw new Error("Missing required fields (id, title, tier, mechanisms).");
+          }
+          // Validate via engine scoring call before accepting.
+          Engine.scoreInstrument(
+            {
+              id: obj.id,
+              date: obj.date || "2026-12-15",
+              tier: obj.tier,
+              mechanisms: obj.mechanisms,
+              horizon_years: Number(obj.horizon_years || 0),
+              gating_index: Number(obj.gating_index || 0),
+              delivery_reliability: Number(obj.delivery_reliability || 0.8),
+            },
+            currentLens()
+          );
+          parsed.push({
+            id: String(obj.id),
+            date: String(obj.date || "2026-12-15"),
+            title: String(obj.title),
+            tier: String(obj.tier),
+            jurisdiction: String(obj.jurisdiction || "GLOBAL"),
+            actors: Array.isArray(obj.actors) ? obj.actors : ["X Scout"],
+            source_url: String(obj.source_url || "https://x.com"),
+            section_or_quote: String(obj.section_or_quote || ""),
+            mechanisms: obj.mechanisms,
+            horizon_years: Number(obj.horizon_years || 0),
+            gating_index: Number(obj.gating_index || 0),
+            delivery_reliability: Number(obj.delivery_reliability || 0.8),
+            falsifiable_12m_indicator: String(obj.falsifiable_12m_indicator || "Pending checkpoint"),
+          });
+        } catch (err) {
+          els.scoutStatus.className = "error-msg";
+          els.scoutStatus.textContent = `Line ${i + 1}: ${err.message}`;
+          return;
+        }
+      }
+
+      let added = 0;
+      for (const rec of parsed) {
+        if (!state.records.some((r) => r.id === rec.id)) {
+          state.records.push(rec);
+          state.enabledIds.add(rec.id);
+          state.selectedId = rec.id;
+          added++;
+        }
+      }
+      state.records.sort((a, b) => (a.date !== b.date ? a.date.localeCompare(b.date) : a.id.localeCompare(b.id)));
+      els.scoutStatus.className = "ok-msg";
+      els.scoutStatus.textContent = `Injected ${added} new record(s) into live simplex.`;
+      render();
+    });
+  }
+
+  async function init() {
+    wireControls();
+    const res = await fetch("./data.json");
+    if (!res.ok) throw new Error(`Failed to load ./data.json (${res.status})`);
+    const bundle = await res.json();
+    state.bundle = bundle;
+    state.lenses = bundle.lenses;
+    state.records = bundle.records;
+    state.enabledIds = new Set(bundle.records.map((r) => r.id));
+    state.selectedId = bundle.records.length ? bundle.records[bundle.records.length - 1].id : null;
+
+    els.datasetDigest.textContent = `sha256: ${bundle.dataset_sha256.slice(0, 12)}`;
+    els.lensButtons.innerHTML = state.lenses
+      .map((l) => `<button type="button" class="btn" data-lens="${l.id}">${l.name}</button>`)
+      .join("");
+    els.lensButtons.querySelectorAll("[data-lens]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeLensId = btn.getAttribute("data-lens");
+        state.halfLifeOverride = null;
+        state.betaOverride = null;
+        render();
+      });
+    });
+
+    render();
+  }
+
+  init().catch((err) => {
+    els.inspectorBody.innerHTML = `<div class="error-msg">Initialization error: ${err.message}</div>`;
+  });
+})();

@@ -1,0 +1,158 @@
+"""Data ledger loader, X Scout JSONL validator, and web data bundle exporter."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+from engine.math_core import (
+    MECHANISM_BASE_WEIGHTS,
+    TIER_MULTIPLIERS,
+    InstrumentInput,
+    LensConfig,
+    project_portfolio,
+)
+from engine.schemas import InstrumentRecord, WorldviewLensModel
+
+
+def load_lenses(path: str | Path) -> list[WorldviewLensModel]:
+    """Load and validate worldview lens definitions from JSON."""
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(raw, list) or not raw:
+        raise ValueError(f"Expected non-empty JSON list of lenses in {path}")
+    return [WorldviewLensModel.model_validate(item) for item in raw]
+
+
+def lens_to_config(model: WorldviewLensModel) -> LensConfig:
+    """Convert a validated Pydantic WorldviewLensModel to pure-stdlib LensConfig."""
+    return LensConfig(
+        id=model.id,
+        name=model.name,
+        prior_orwell=model.prior_orwell,
+        prior_doom=model.prior_doom,
+        prior_abundance=model.prior_abundance,
+        prior_stasis=model.prior_stasis,
+        half_life_years=model.half_life_years,
+        gated_transfer_beta=model.gated_transfer_beta,
+        scale_orwell=model.scale_orwell,
+        scale_doom=model.scale_doom,
+        scale_abundance=model.scale_abundance,
+        coupling_oo=model.coupling_oo,
+        coupling_od=model.coupling_od,
+        coupling_oa=model.coupling_oa,
+        coupling_do=model.coupling_do,
+        coupling_dd=model.coupling_dd,
+        coupling_da=model.coupling_da,
+        coupling_ao=model.coupling_ao,
+        coupling_ad=model.coupling_ad,
+        coupling_aa=model.coupling_aa,
+        log_odds_gain=model.log_odds_gain,
+    )
+
+
+def record_to_input(record: InstrumentRecord) -> InstrumentInput:
+    """Convert a validated Pydantic InstrumentRecord to pure-stdlib InstrumentInput."""
+    return InstrumentInput(
+        id=record.id,
+        date=record.date,
+        tier=record.tier.value,
+        mechanisms=tuple(m.value for m in record.mechanisms),
+        horizon_years=record.horizon_years,
+        gating_index=record.gating_index,
+        delivery_reliability=record.delivery_reliability,
+    )
+
+
+def load_jsonl_file(path: str | Path) -> list[InstrumentRecord]:
+    """Parse and strictly validate every JSONL line in ``path``."""
+    target = Path(path)
+    if not target.exists():
+        return []
+    records: list[InstrumentRecord] = []
+    with target.open("r", encoding="utf-8") as handle:
+        for line_no, raw_line in enumerate(handle, start=1):
+            stripped = raw_line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            try:
+                records.append(InstrumentRecord.model_validate_json(stripped))
+            except Exception as exc:
+                raise ValueError(f"{target}:{line_no}: invalid InstrumentRecord: {exc}") from exc
+    return records
+
+
+def discover_jsonl_files(data_dir: str | Path) -> list[Path]:
+    """Discover all fuel JSONL files across data/instruments and data/signals."""
+    root = Path(data_dir)
+    files: list[Path] = []
+    for candidate in (root / "instruments.jsonl", root / "signals.jsonl"):
+        if candidate.exists():
+            files.append(candidate)
+    for subdir_name in ("instruments", "signals"):
+        subdir = root / subdir_name
+        if subdir.is_dir():
+            files.extend(sorted(subdir.glob("*.jsonl")))
+    return files
+
+
+def load_all_records(data_dir: str | Path) -> list[InstrumentRecord]:
+    """Load, validate, and deduplicate all fuel records from ``data_dir``."""
+    seen: dict[str, Path] = {}
+    records: list[InstrumentRecord] = []
+    for file_path in discover_jsonl_files(data_dir):
+        for rec in load_jsonl_file(file_path):
+            if rec.id in seen:
+                raise ValueError(
+                    f"Duplicate instrument id '{rec.id}' in {file_path} "
+                    f"(already defined in {seen[rec.id]})."
+                )
+            seen[rec.id] = file_path
+            records.append(rec)
+    records.sort(key=lambda r: (r.date, r.id))
+    return records
+
+
+def compute_dataset_digest(records: list[InstrumentRecord]) -> str:
+    """Compute a deterministic SHA-256 content digest across all loaded records."""
+    canonical = "\n".join(
+        json.dumps(r.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+        for r in records
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def export_web_bundle(
+    data_dir: str | Path,
+    output_path: str | Path,
+) -> dict[str, Any]:
+    """Compile validated instruments, signals, lenses, and precomputed defaults for web/."""
+    root = Path(data_dir)
+    lenses = load_lenses(root / "lenses.json")
+    records = load_all_records(root)
+    digest = compute_dataset_digest(records)
+
+    inputs = [record_to_input(r) for r in records]
+    default_lens = lens_to_config(lenses[0])
+    default_portfolio = project_portfolio(inputs, default_lens)
+
+    bundle: dict[str, Any] = {
+        "schema_version": "0.1.0",
+        "dataset_sha256": digest,
+        "record_count": len(records),
+        "mechanism_weights": {
+            code: {"o": w[0], "d": w[1], "a": w[2]}
+            for code, w in MECHANISM_BASE_WEIGHTS.items()
+        },
+        "tier_multipliers": dict(TIER_MULTIPLIERS),
+        "lenses": [lens.model_dump(mode="json") for lens in lenses],
+        "records": [rec.model_dump(mode="json") for rec in records],
+        "reference_balanced_final": asdict(default_portfolio.final),
+    }
+
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(bundle, indent=2) + "\n", encoding="utf-8")
+    return bundle

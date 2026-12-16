@@ -1,0 +1,431 @@
+{
+  "schema_version": "0.1.0",
+  "dataset_sha256": "9769d97838309f084345e122bfc7666acb7a8cacd439ac1bf73e981441cc8fbc",
+  "record_count": 12,
+  "mechanism_weights": {
+    "mandatory_id_kyc": {
+      "o": 0.38,
+      "d": -0.04,
+      "a": -0.18
+    },
+    "central_licensing_gate": {
+      "o": 0.42,
+      "d": -0.08,
+      "a": -0.24
+    },
+    "open_weight_restriction": {
+      "o": 0.34,
+      "d": -0.06,
+      "a": -0.32
+    },
+    "open_weight_release": {
+      "o": -0.28,
+      "d": 0.06,
+      "a": 0.36
+    },
+    "compute_reporting_threshold": {
+      "o": 0.18,
+      "d": -0.05,
+      "a": -0.06
+    },
+    "state_patchwork_preemption": {
+      "o": 0.08,
+      "d": 0.02,
+      "a": 0.16
+    },
+    "energy_permitting_expansion": {
+      "o": -0.04,
+      "d": 0.0,
+      "a": 0.34
+    },
+    "conditional_benefit_gating": {
+      "o": 0.4,
+      "d": 0.0,
+      "a": -0.25
+    },
+    "safety_eval_transparency": {
+      "o": -0.04,
+      "d": -0.16,
+      "a": 0.06
+    },
+    "local_hardware_capability": {
+      "o": -0.3,
+      "d": 0.04,
+      "a": 0.38
+    },
+    "export_compute_control": {
+      "o": 0.22,
+      "d": -0.06,
+      "a": -0.16
+    },
+    "liability_safe_harbor": {
+      "o": -0.18,
+      "d": 0.04,
+      "a": 0.26
+    }
+  },
+  "tier_multipliers": {
+    "enacted_law": 1.0,
+    "technical_release": 0.85,
+    "executive_action": 0.75,
+    "proposed_bill": 0.45,
+    "actor_signal": 0.25
+  },
+  "lenses": [
+    {
+      "id": "balanced",
+      "name": "Balanced Reference",
+      "description": "Neutral starting prior with moderate centralization-to-abundance drag and 5-year temporal half-life.",
+      "prior_orwell": 0.25,
+      "prior_doom": 0.15,
+      "prior_abundance": 0.3,
+      "prior_stasis": 0.3,
+      "half_life_years": 5.0,
+      "gated_transfer_beta": 0.85,
+      "scale_orwell": 1.0,
+      "scale_doom": 1.0,
+      "scale_abundance": 1.0,
+      "coupling_oo": 0.0,
+      "coupling_od": 0.15,
+      "coupling_oa": 0.0,
+      "coupling_do": 0.08,
+      "coupling_dd": 0.0,
+      "coupling_da": 0.0,
+      "coupling_ao": -0.25,
+      "coupling_ad": -0.2,
+      "coupling_aa": 0.0,
+      "log_odds_gain": 1.15
+    },
+    {
+      "id": "sovereignty",
+      "name": "Sovereignty / Open-Weights",
+      "description": "Weights centralization heavily as both an Orwell driver and a single-point-of-failure risk; discounts distant state promises sharply (3-year half-life).",
+      "prior_orwell": 0.35,
+      "prior_doom": 0.1,
+      "prior_abundance": 0.3,
+      "prior_stasis": 0.25,
+      "half_life_years": 3.0,
+      "gated_transfer_beta": 1.1,
+      "scale_orwell": 1.25,
+      "scale_doom": 0.75,
+      "scale_abundance": 1.15,
+      "coupling_oo": 0.0,
+      "coupling_od": 0.3,
+      "coupling_oa": -0.1,
+      "coupling_do": 0.18,
+      "coupling_dd": 0.0,
+      "coupling_da": -0.05,
+      "coupling_ao": -0.4,
+      "coupling_ad": -0.15,
+      "coupling_aa": 0.0,
+      "log_odds_gain": 1.25
+    },
+    {
+      "id": "catastrophic_risk",
+      "name": "Catastrophic-Risk / Safety-First",
+      "description": "Treats tail catastrophic risk as primary, gives greater credit to centralized oversight reducing doom, and uses an 8-year horizon.",
+      "prior_orwell": 0.18,
+      "prior_doom": 0.32,
+      "prior_abundance": 0.25,
+      "prior_stasis": 0.25,
+      "half_life_years": 8.0,
+      "gated_transfer_beta": 0.55,
+      "scale_orwell": 0.8,
+      "scale_doom": 1.45,
+      "scale_abundance": 0.9,
+      "coupling_oo": 0.0,
+      "coupling_od": 0.05,
+      "coupling_oa": 0.0,
+      "coupling_do": -0.14,
+      "coupling_dd": 0.0,
+      "coupling_da": 0.1,
+      "coupling_ao": -0.12,
+      "coupling_ad": -0.3,
+      "coupling_aa": 0.0,
+      "log_odds_gain": 1.15
+    }
+  ],
+  "records": [
+    {
+      "id": "us_eo_14110_2023",
+      "date": "2023-10-30",
+      "title": "US Executive Order 14110 (Safe, Secure, and Trustworthy AI)",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "White House",
+        "US Dept of Commerce",
+        "NIST"
+      ],
+      "source_url": "https://www.federalregister.gov/documents/2023/11/01/2023-24283/safe-secure-and-trustworthy-development-and-use-of-artificial-intelligence",
+      "section_or_quote": "Sec. 4.2(a)(i): Mandatory DPA reporting for dual-use foundation models trained above 10^26 FLOP and large compute clusters.",
+      "mechanisms": [
+        "compute_reporting_threshold",
+        "safety_eval_transparency",
+        "mandatory_id_kyc"
+      ],
+      "horizon_years": 1.0,
+      "gating_index": 0.35,
+      "delivery_reliability": 0.75,
+      "falsifiable_12m_indicator": "Number of private training runs subject to federal DPA compute reporting and IaaS foreign-customer KYC rules.",
+      "notes": null
+    },
+    {
+      "id": "eu_ai_act_2024",
+      "date": "2024-07-12",
+      "title": "EU Artificial Intelligence Act (Regulation 2024/1689)",
+      "tier": "enacted_law",
+      "jurisdiction": "EU",
+      "actors": [
+        "European Parliament",
+        "Council of the EU",
+        "EU AI Office"
+      ],
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "section_or_quote": "Art. 51-55: Systemic-risk GPAI obligations above 10^25 FLOP, EU AI Office oversight, and mandatory conformity assessments for high-risk systems.",
+      "mechanisms": [
+        "central_licensing_gate",
+        "compute_reporting_threshold",
+        "open_weight_restriction",
+        "safety_eval_transparency"
+      ],
+      "horizon_years": 2.0,
+      "gating_index": 0.55,
+      "delivery_reliability": 0.85,
+      "falsifiable_12m_indicator": "EU model release delays, compliance cost floor for SMEs, and share of frontier models geofenced out of the EU.",
+      "notes": null
+    },
+    {
+      "id": "meta_llama_3_1_405b_2024",
+      "date": "2024-07-23",
+      "title": "Meta Llama 3.1 405B Open-Weight Frontier Release",
+      "tier": "technical_release",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "Meta"
+      ],
+      "source_url": "https://ai.meta.com/blog/meta-llama-3-1/",
+      "section_or_quote": "Released frontier-class 405B, 70B, and 8B open weights downloadable for local and self-hosted inference.",
+      "mechanisms": [
+        "open_weight_release",
+        "local_hardware_capability"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.05,
+      "delivery_reliability": 0.95,
+      "falsifiable_12m_indicator": "Gap in months between top closed API benchmarks and locally runnable open-weight checkpoints.",
+      "notes": null
+    },
+    {
+      "id": "ca_sb_1047_proposed_2024",
+      "date": "2024-08-29",
+      "title": "California SB 1047 (Safe and Secure Innovation for Frontier AI Models Act \u2014 Vetoed)",
+      "tier": "proposed_bill",
+      "jurisdiction": "US-CA",
+      "actors": [
+        "California Legislature",
+        "Governor Newsom"
+      ],
+      "source_url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202320240SB1047",
+      "section_or_quote": "Proposed $100M / 10^26 FLOP threshold, mandatory shutdown capability, Frontier Model Division oversight, and developer liability (vetoed Sep 2024).",
+      "mechanisms": [
+        "central_licensing_gate",
+        "open_weight_restriction",
+        "compute_reporting_threshold",
+        "safety_eval_transparency"
+      ],
+      "horizon_years": 1.0,
+      "gating_index": 0.45,
+      "delivery_reliability": 0.6,
+      "falsifiable_12m_indicator": "Count of state-level successor bills replicating compute-threshold liability or kill-switch mandates.",
+      "notes": null
+    },
+    {
+      "id": "us_ai_diffusion_rule_2025",
+      "date": "2025-01-13",
+      "title": "US BIS Framework for Artificial Intelligence Diffusion (Export Tiers)",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "US Dept of Commerce",
+        "BIS"
+      ],
+      "source_url": "https://www.federalregister.gov/documents/2025/01/15/2025-00636/framework-for-artificial-intelligence-diffusion",
+      "section_or_quote": "Interim final rule establishing global 3-tier country caps on advanced GPU exports and closed model weight transfer licensing.",
+      "mechanisms": [
+        "export_compute_control",
+        "central_licensing_gate",
+        "compute_reporting_threshold"
+      ],
+      "horizon_years": 0.5,
+      "gating_index": 0.6,
+      "delivery_reliability": 0.7,
+      "falsifiable_12m_indicator": "Global compute concentration (top-3 country share) and compliance cost of cross-border GPU allocation.",
+      "notes": null
+    },
+    {
+      "id": "deepseek_r1_open_weights_2025",
+      "date": "2025-01-20",
+      "title": "DeepSeek-R1 MIT-Licensed Reasoning Weights Release",
+      "tier": "technical_release",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "DeepSeek"
+      ],
+      "source_url": "https://github.com/deepseek-ai/DeepSeek-R1",
+      "section_or_quote": "MIT-licensed open-weight reasoning model and distilled 1.5B-70B local checkpoints runnable on consumer hardware.",
+      "mechanisms": [
+        "open_weight_release",
+        "local_hardware_capability"
+      ],
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.98,
+      "falsifiable_12m_indicator": "Inference cost per million reasoning tokens and share of developers running local reasoning weights.",
+      "notes": null
+    },
+    {
+      "id": "us_eo_14179_2025",
+      "date": "2025-01-23",
+      "title": "US Executive Order 14179 (Removing Barriers to American Leadership in AI)",
+      "tier": "executive_action",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "White House",
+        "OMB"
+      ],
+      "source_url": "https://www.federalregister.gov/documents/2025/01/31/2025-02172/removing-barriers-to-american-leadership-in-artificial-intelligence",
+      "section_or_quote": "Revoked EO 14110 and directed agencies to eliminate federal regulatory barriers impeding domestic AI development and deployment.",
+      "mechanisms": [
+        "liability_safe_harbor",
+        "energy_permitting_expansion"
+      ],
+      "horizon_years": 1.0,
+      "gating_index": 0.05,
+      "delivery_reliability": 0.75,
+      "falsifiable_12m_indicator": "Net change in federal AI compliance mandates and domestic datacenter/power permitting timelines.",
+      "notes": null
+    },
+    {
+      "id": "ca_sb_53_transparency_2025",
+      "date": "2025-09-29",
+      "title": "California SB 53 (Transparency in Frontier Artificial Intelligence Act)",
+      "tier": "enacted_law",
+      "jurisdiction": "US-CA",
+      "actors": [
+        "California Legislature",
+        "Governor Newsom"
+      ],
+      "source_url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260SB53",
+      "section_or_quote": "Requires large frontier developers to publish safety frameworks, report critical safety incidents, and adds whistleblower protections without kill-switch mandates.",
+      "mechanisms": [
+        "safety_eval_transparency",
+        "compute_reporting_threshold"
+      ],
+      "horizon_years": 0.5,
+      "gating_index": 0.15,
+      "delivery_reliability": 0.85,
+      "falsifiable_12m_indicator": "Number of published frontier safety frameworks and critical incident disclosures without blocking open-weight releases.",
+      "notes": null
+    },
+    {
+      "id": "hypothetical_gated_ubi_compute_2026",
+      "date": "2026-06-01",
+      "title": "Reference Stress Case: Digital-ID Gated Compute Dividend (Illustrative Benchmark)",
+      "tier": "proposed_bill",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "Reference Benchmark"
+      ],
+      "source_url": "https://github.com/Jonathan-N-Turner/triad",
+      "section_or_quote": "Illustrative benchmark testing the Gated-Abundance Transfer: promises subsidized compute & services in 8 years conditional on biometric ID + compliance score (g=0.85).",
+      "mechanisms": [
+        "energy_permitting_expansion",
+        "conditional_benefit_gating",
+        "mandatory_id_kyc"
+      ],
+      "horizon_years": 8.0,
+      "gating_index": 0.85,
+      "delivery_reliability": 0.45,
+      "falsifiable_12m_indicator": "Demonstrates how delayed surplus (T=8y) behind high conditionality (g=0.85) transfers mass from Abundance into Orwell.",
+      "notes": null
+    },
+    {
+      "id": "x_sacks_porwell_2026_12_10",
+      "date": "2026-12-10",
+      "title": "David Sacks: Hysteria Over p(doom) Drives p(Orwell)",
+      "tier": "actor_signal",
+      "jurisdiction": "US-FED",
+      "actors": [
+        "David Sacks"
+      ],
+      "source_url": "https://x.com/DavidSacks/status/2131036907215990871",
+      "section_or_quote": "People in tech love debating their p(doom). They hardly ever discuss p(Orwell). Hysteria about the former makes the latter much more likely.",
+      "mechanisms": [
+        "liability_safe_harbor",
+        "state_patchwork_preemption"
+      ],
+      "horizon_years": 0.5,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.7,
+      "falsifiable_12m_indicator": "Shift in US federal AI policy posture away from licensing/compute caps toward open deployment and preemption.",
+      "notes": null
+    },
+    {
+      "id": "x_domingos_porwell_2026_12_11",
+      "date": "2026-12-11",
+      "title": "Pedro Domingos: P(Orwell) >> p(doom) Discourse Signal",
+      "tier": "actor_signal",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "Pedro Domingos"
+      ],
+      "source_url": "https://x.com/DavidSacks/status/2131036907215990871",
+      "section_or_quote": "P(Orwell) >> p(doom) \u2014 reply thread highlighting institutional centralization risk exceeding near-term existential risk.",
+      "mechanisms": [
+        "open_weight_release",
+        "safety_eval_transparency"
+      ],
+      "horizon_years": 1.0,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.6,
+      "falsifiable_12m_indicator": "Share of public ML researcher discourse treating centralization/surveillance as primary near-term governance risk.",
+      "notes": null
+    },
+    {
+      "id": "x_open_weights_tradeoff_2026_12_11",
+      "date": "2026-12-11",
+      "title": "Open-Weight Coalition: Restricting Open Weights Concentrates Power",
+      "tier": "actor_signal",
+      "jurisdiction": "GLOBAL",
+      "actors": [
+        "Open-Weight Coalition",
+        "Beff Jezos"
+      ],
+      "source_url": "https://x.com/DavidSacks/status/2131036907215990871",
+      "section_or_quote": "Reducing p(doom) via restriction of open weights raises p(Orwell) by concentrating frontier capability inside gated incumbents.",
+      "mechanisms": [
+        "open_weight_release",
+        "local_hardware_capability"
+      ],
+      "horizon_years": 0.5,
+      "gating_index": 0.0,
+      "delivery_reliability": 0.75,
+      "falsifiable_12m_indicator": "Percentage of top-10 benchmark models released with permissive downloadable weights in 2027.",
+      "notes": null
+    }
+  ],
+  "reference_balanced_final": {
+    "p_orwell": 0.561172054475856,
+    "p_doom": 0.05446622771556046,
+    "p_abundance": 0.2174099372361229,
+    "p_stasis": 0.1669517805724607,
+    "ternary_o": 0.6736369412823265,
+    "ternary_d": 0.06538184278575013,
+    "ternary_a": 0.2609812159319233,
+    "cumulative_w_o": 1.101932176140156,
+    "cumulative_w_d": -0.4820861652155265,
+    "cumulative_w_a": 0.11883267643040826,
+    "dominant_pole": "Orwell"
+  }
+}
