@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=10" />
+  <link rel="stylesheet" href="./styles.css?v=11" />
 </head>
 <body>
   <div class="app-frame" id="appShell" data-view="explorer">
@@ -209,8 +209,7 @@
 
             <div class="simplex-wrap">
               <div class="well-canvas-wrap" id="wellCanvasWrap">
-                <canvas id="wellCanvas" class="well-canvas" aria-label="Interactive 3D potential landscape showing Abundance ridge, Orwell trough, and Doom gravity well"></canvas>
-                <span class="well-drag-hint">Drag to orbit &middot; Click node</span>
+                <canvas id="wellCanvas" class="well-canvas" title="Drag to orbit 3D surface · Double-click to reset · Click any milestone" aria-label="Interactive 3D potential landscape showing Abundance ridge, Orwell trough, and Doom gravity well"></canvas>
               </div>
               <svg id="simplexSvg" class="simplex-svg" viewBox="0 0 460 390" role="img" aria-label="2D flow field and contour simplex plot" hidden></svg>
             </div>
@@ -367,8 +366,8 @@
     </div>
   </div>
 
-  <script src="./engine.js?v=10"></script>
-  <script src="./landscape.js?v=10"></script>
-  <script src="./app.js?v=10"></script>
+  <script src="./engine.js?v=11"></script>
+  <script src="./landscape.js?v=11"></script>
+  <script src="./app.js?v=11"></script>
 </body>
 </html>
