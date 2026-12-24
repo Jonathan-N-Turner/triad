@@ -1450,7 +1450,7 @@ input[type="range"]::-moz-range-thumb {
   border-bottom: 1px solid var(--hairline);
 }
 
-/* Hidden on >= 1340px inline 3rd column; revealed in drawer mode (< 1340px) */
+/* Hidden while the inspector is an inline column; revealed in drawer mode */
 .drawer-close-btn {
   display: none;
   cursor: pointer;
@@ -3554,5 +3554,149 @@ input[type="range"]::-moz-range-thumb {
 
   .ft-cell:last-child {
     border-bottom: none;
+  }
+}
+
+/* ── Mobile fit fixes (Dec 24, 2026): keep every view inside the viewport ── */
+.app-frame > *,
+.view-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 959px) {
+  .players-layout,
+  .players-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .players-list,
+  .player-detail,
+  .players-toolbar {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .profile-groups {
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .visual-plane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .visual-block {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .well-canvas-wrap {
+    max-width: min(460px, 100%);
+  }
+
+  .timeline-svg {
+    max-width: 100%;
+  }
+
+  .timeline-readout > * {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 639px) {
+  .horizon-selectors {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: visible;
+    white-space: normal;
+  }
+
+  .horizon-selectors .selector-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    row-gap: 6px;
+  }
+
+  .horizon-selectors .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: normal;
+    row-gap: 4px;
+  }
+
+  .horizon-selectors .v-sep {
+    display: none;
+  }
+
+  .horizon-stat-head {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .horizon-delta {
+    white-space: normal;
+  }
+
+  /* Touch targets: at least 40px tall on phones */
+  .btn,
+  .topbar-actions .btn,
+  .topbar-links .btn,
+  .view-tab,
+  .nav-tab,
+  .pill,
+  .pill-group .btn,
+  .mech-pill,
+  .calibrate-toggle,
+  .drawer-close-btn,
+  .portfolio-state-btn,
+  .polarity-preset,
+  .search-input,
+  .select-input {
+    min-height: 44px;
+  }
+
+  .pill,
+  .pill-group .btn {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .viz-tab {
+    min-height: 40px;
+    min-width: 56px;
+    padding: 6px 10px;
+  }
+
+  .viz-reset-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .brand-mark {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 639px) {
+  .players-toolbar .pane-header {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .players-toolbar .badge {
+    white-space: normal;
+    max-width: 100%;
   }
 }

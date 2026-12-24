@@ -1734,7 +1734,7 @@
       });
     }
 
-    // X Scout JSONL modal
+    // Add Signal JSONL modal
     if (els.openScoutBtn) {
       els.openScoutBtn.addEventListener("click", () => {
         els.scoutModal.classList.add("open");
@@ -1825,7 +1825,7 @@
               title: String(obj.title),
               tier: String(obj.tier),
               jurisdiction: String(obj.jurisdiction || "GLOBAL"),
-              actors: Array.isArray(obj.actors) ? obj.actors.map(String) : ["X Scout"],
+              actors: Array.isArray(obj.actors) ? obj.actors.map(String) : ["Unspecified"],
               source_url: String(obj.source_url || "https://x.com"),
               section_or_quote: String(obj.section_or_quote || ""),
               mechanisms: obj.mechanisms,
