@@ -1,6 +1,6 @@
 {
   "schema_version": "0.3.0",
-  "dataset_sha256": "adb4c60267d1ec57ac5ac32481d9d9dfb07eb645ed0238fba5afa7e4ecb6047e",
+  "dataset_sha256": "e432bcf7ddd664e8a6240d8b5d9d1ff6c1d85a2a0b6927a1f030079d8768bcd9",
   "record_count": 96,
   "active_default_count": 89,
   "profile_count": 50,
@@ -842,7 +842,7 @@
       "mechanisms": [
         "export_compute_control"
       ],
-      "horizon_years": 1.0,
+      "horizon_years": 0.0,
       "gating_index": 0.0,
       "delivery_reliability": 0.4,
       "effect_scale": 1.0,
@@ -1042,8 +1042,8 @@
       "mechanisms": [
         "mandatory_id_kyc"
       ],
-      "horizon_years": 1.0,
-      "gating_index": 0.5,
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
       "delivery_reliability": 0.7,
       "effect_scale": 1.0,
       "status": "active",
@@ -1220,7 +1220,7 @@
         "mandatory_id_kyc"
       ],
       "horizon_years": 0.0,
-      "gating_index": 0.4,
+      "gating_index": 0.0,
       "delivery_reliability": 0.95,
       "effect_scale": 1.0,
       "status": "active",
@@ -1293,7 +1293,7 @@
       "mechanisms": [
         "energy_permitting_expansion"
       ],
-      "horizon_years": 2.0,
+      "horizon_years": 0.0,
       "gating_index": 0.0,
       "delivery_reliability": 0.6,
       "effect_scale": 1.0,
@@ -1520,7 +1520,7 @@
         "mandatory_id_kyc"
       ],
       "horizon_years": 0.0,
-      "gating_index": 0.4,
+      "gating_index": 0.0,
       "delivery_reliability": 0.55,
       "effect_scale": 1.0,
       "status": "active",
@@ -1546,7 +1546,7 @@
       "mechanisms": [
         "energy_permitting_expansion"
       ],
-      "horizon_years": 4.4,
+      "horizon_years": 0.0,
       "gating_index": 0.0,
       "delivery_reliability": 0.5,
       "effect_scale": 1.0,
@@ -1571,7 +1571,7 @@
       "mechanisms": [
         "safety_eval_transparency"
       ],
-      "horizon_years": 0.8,
+      "horizon_years": 0.0,
       "gating_index": 0.0,
       "delivery_reliability": 0.9,
       "effect_scale": -0.5,
@@ -1648,8 +1648,8 @@
       "mechanisms": [
         "mandatory_id_kyc"
       ],
-      "horizon_years": 1.2,
-      "gating_index": 0.15,
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
       "delivery_reliability": 0.75,
       "effect_scale": 1.0,
       "status": "active",
@@ -1911,7 +1911,7 @@
       "superseded_by": "5th Cir. stay of the preliminary injunctions pending appeal, Nos. 25-51073 and 26-50001 (June 4, 2026)",
       "target_effective_date": null,
       "falsifiable_12m_indicator": "Whether the Fifth Circuit affirms or vacates the Dec 23, 2025 SB 2420 preliminary injunctions on the merits, and whether SB 2420 is being enforced, by Dec 16, 2027.",
-      "notes": "Source PDF is the SCOTUS application appendix holding the 5th Cir. stay (App.2a) and the SEAT PI order (App.15a). SCOTUS denied vacatur of the stay July 6, 2026 (25A1389). SB 2420 is thus enforceable pending appeal. Scores are Core Nerd estimates."
+      "notes": "Source PDF is the SCOTUS application appendix holding the 5th Cir. stay (App.2a) and the SEAT PI order (App.15a). SCOTUS denied vacatur of the stay July 6, 2026 (25A1389). SB 2420 is thus enforceable pending appeal. Scores are Core Nerd estimates. SCOTUS denied CCIA vacatur application 25A1390 on 2026-07-06."
     },
     {
       "id": "ferc_spp_hill_large_load_order_er26_247",
@@ -1953,7 +1953,7 @@
       "mechanisms": [
         "open_weight_release"
       ],
-      "horizon_years": 1.0,
+      "horizon_years": 0.0,
       "gating_index": 0.0,
       "delivery_reliability": 0.55,
       "effect_scale": 1.0,
@@ -1981,7 +1981,7 @@
       "mechanisms": [
         "export_compute_control"
       ],
-      "horizon_years": 1.0,
+      "horizon_years": 0.0,
       "gating_index": 0.0,
       "delivery_reliability": 0.8,
       "effect_scale": 1.0,
@@ -2055,7 +2055,7 @@
       "mechanisms": [
         "safety_eval_transparency"
       ],
-      "horizon_years": 0.6,
+      "horizon_years": 0.0,
       "gating_index": 0.0,
       "delivery_reliability": 0.7,
       "effect_scale": 1.0,
@@ -2080,8 +2080,8 @@
       "mechanisms": [
         "mandatory_id_kyc"
       ],
-      "horizon_years": 1.1,
-      "gating_index": 0.5,
+      "horizon_years": 0.0,
+      "gating_index": 0.0,
       "delivery_reliability": 0.6,
       "effect_scale": 1.0,
       "status": "active",
@@ -2158,7 +2158,7 @@
       "mechanisms": [
         "open_weight_release"
       ],
-      "horizon_years": 0.5,
+      "horizon_years": 0.0,
       "gating_index": 0.0,
       "delivery_reliability": 0.65,
       "effect_scale": 1.0,
@@ -2217,7 +2217,7 @@
       "superseded_by": null,
       "target_effective_date": null,
       "falsifiable_12m_indicator": "Whether FERC has issued orders on the merits of at least four of the six RTO/ISO responses to the June 18, 2026 large-load show-cause orders by Dec 16, 2027.",
-      "notes": "Source is the Chairman's concurrence page, not the six orders themselves (E-7 to E-12). Orders' docket numbers not confirmed from primary text. Scores are Core Nerd estimates."
+      "notes": "Source is the Chairman's concurrence page, not the six orders themselves (E-7 to E-12). Orders' docket numbers not confirmed from primary text. Scores are Core Nerd estimates. Dockets: EL26-67 through EL26-72."
     },
     {
       "id": "ferc_pjm_colocation_rehearing_compliance_el25_49_002",
@@ -2604,16 +2604,16 @@
     }
   ],
   "reference_balanced_final": {
-    "p_orwell": 0.5600770351720438,
-    "p_doom": 0.050819456334119904,
-    "p_abundance": 0.32102237244330034,
-    "p_stasis": 0.06808113605053603,
-    "ternary_o": 0.600993344848115,
-    "ternary_d": 0.054532060998043856,
-    "ternary_a": 0.3444745941538412,
+    "p_orwell": 0.5546487959981142,
+    "p_doom": 0.05068526889260541,
+    "p_abundance": 0.326662284151629,
+    "p_stasis": 0.06800365095765136,
+    "ternary_o": 0.5951190651852133,
+    "ternary_d": 0.05438354876034213,
+    "ternary_a": 0.35049738605444464,
     "cumulative_w_o": 3.6073953227913056,
     "cumulative_w_d": 0.6313407182218629,
-    "cumulative_w_a": 2.4432884309163057,
+    "cumulative_w_a": 2.481843580084971,
     "dominant_pole": "Orwell"
   }
 }
