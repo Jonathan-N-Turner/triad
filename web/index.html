@@ -3,23 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TRIAD — p(Orwell) / p(doom) / p(Abundance) Attribution Engine</title>
-  <meta name="description" content="Fact-first interactive attribution engine measuring how real laws, executive orders, technical releases, and verified actor signals shift p(Orwell), p(doom), and p(Abundance)." />
+  <title>TRIAD — Where Is AI Policy Actually Taking Us?</title>
+  <meta name="description" content="Fact-anchored, open-source interactive engine tracking how real AI laws, open-weight releases, and public stances steer humanity toward Control (Orwell), Catastrophe (Doom), or Open Abundance. Zero LLM-as-judge." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=7" />
+  <link rel="alternate" type="text/plain" href="./llms.txt" title="TRIAD Machine-Readable Agent Documentation" />
+  <link rel="alternate" type="application/json" href="./data.json" title="TRIAD Scored Evidence Ledger JSON" />
+  <link rel="alternate" type="application/json" href="./profiles.json" title="TRIAD Verified Actor Profiles JSON" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=15" />
+  <link rel="stylesheet" href="./styles.css?v=16" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "TRIAD — AI & Sovereignty Trajectory Engine",
+    "url": "https://solstream.us/triad/",
+    "applicationCategory": "DataVisualizationApplication",
+    "operatingSystem": "Web",
+    "description": "Deterministic open-source attribution engine measuring how real laws, court dockets, open-weight releases, and public stances shift p(Orwell), p(doom), p(Abundance), and p(Stasis).",
+    "license": "https://opensource.org/licenses/MIT",
+    "codeRepository": "https://github.com/Jonathan-N-Turner/triad",
+    "mainEntity": {
+      "@type": "Dataset",
+      "name": "TRIAD Primary-Sourced AI Policy & Open-Weight Ledger",
+      "url": "https://solstream.us/triad/data.json",
+      "distribution": [
+        { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://solstream.us/triad/data.json" },
+        { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://solstream.us/triad/profiles.json" },
+        { "@type": "DataDownload", "encodingFormat": "text/plain", "contentUrl": "https://solstream.us/triad/llms.txt" }
+      ]
+    }
+  }
+  </script>
 </head>
 <body>
-  <div class="app-frame" id="appShell" data-view="explorer">
-    <!-- ── STICKY COMMAND BAR (~52px) ───────────────────────────────── -->
+  <div class="app-frame" id="appShell" data-view="explorer" data-mode="plain">
+    <!-- ── STICKY NAVIGATION BAR ─────────────────────────────────────── -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
           <a class="brand-mark" href="./" id="brandHomeLink">
             <img class="brand-logo" src="./favicon.svg?v=7" alt="" width="24" height="24" />
-            <h1>TRIAD</h1>
+            <span class="brand-wordmark">TRIAD</span>
           </a>
 
           <nav class="view-tabs" role="tablist" aria-label="Primary workspace">
@@ -32,110 +58,242 @@
             <a class="view-tab" href="./maths.html">The Maths</a>
           </nav>
 
-          <span class="badge hide-mobile" id="datasetDigest" title="Deterministic SHA-256 digest of active ledger bundle">sha256: loading&hellip;</span>
+          <span class="badge lab-only hide-mobile" id="datasetDigest" title="Deterministic SHA-256 digest of active ledger bundle">sha256: loading&hellip;</span>
         </div>
 
         <div class="topbar-actions">
-          <button class="btn primary" id="openScoutBtn" type="button" title="Add signal records in the local browser sandbox">+ Add Signal</button>
-          <button class="btn" id="shareViewBtn" type="button" title="Copy deep-link URL for current slice, lens, and selected event">Share</button>
-          <button class="btn" id="resetAllBtn" type="button" title="Restore default lens, slice, active records, and counterfactual overrides">Reset</button>
+          <div class="mode-switch" role="group" aria-label="Reading mode">
+            <button type="button" class="mode-btn active" id="modePlainBtn" data-mode-btn="plain" aria-pressed="true" title="Plain English labels and clean narrative readouts">Plain</button>
+            <button type="button" class="mode-btn" id="modeLabBtn" data-mode-btn="lab" aria-pressed="false" title="Full mathematical notation (W, Z, φ, S+/E−, Jacobian telemetry)">Lab</button>
+          </div>
+          <button class="btn" id="shareViewBtn" type="button" title="Copy deep-link URL for current view">Share</button>
+          <button class="btn" id="resetAllBtn" type="button" title="Restore default view and clear counterfactual edits">Reset</button>
+          <button class="btn hide-mobile" id="openScoutBtn" type="button" title="Add custom signal JSONL in your browser">+ Add Signal</button>
           <a class="btn hide-mobile" href="https://github.com/Jonathan-N-Turner/triad" target="_blank" rel="noopener">GitHub &nearr;</a>
         </div>
       </div>
     </header>
 
-    <!-- ── WORKSPACE 1: LIVE EXPLORER ───────────────────────────────── -->
+    <!-- ── WORKSPACE 1: HUMAN-FIRST EXPLORER ────────────────────────── -->
     <main id="explorerWorkspace" class="view-panel active">
-      <!-- Compact Editorial Masthead & One-Click Empirical Spotlights -->
-      <section class="masthead-strip" aria-label="TRIAD thesis and live empirical spotlights">
-        <div class="masthead-inner">
-          <div class="masthead-copy">
-            <div class="masthead-title">Fact-Anchored AI &amp; Sovereignty Trajectory Engine</div>
-            <div class="masthead-sub" id="mastheadProof">
-              137 primary-sourced laws, dockets, open-weight releases &amp; signals &middot; Deterministic Python&harr;JS math &middot; Zero LLM-as-judge
+      <!-- Ambient Proportional 4-Outcome Horizon Ribbon -->
+      <div class="horizon-meter" role="img" aria-label="Proportional 4-outcome probability distribution">
+        <div class="horizon-seg orwell" id="meterO" style="width: 25%;"></div>
+        <div class="horizon-seg doom" id="meterD" style="width: 25%;"></div>
+        <div class="horizon-seg abundance" id="meterA" style="width: 25%;"></div>
+        <div class="horizon-seg stasis" id="meterS" style="width: 25%;"></div>
+      </div>
+
+      <!-- ── ABOVE-THE-FOLD HERO STAGE (BIG 3D MAP + PLAIN BRIEFING) ── -->
+      <section class="hero-stage-band" aria-label="Interactive future gravity map and live probability briefing">
+        <div class="hero-stage-grid">
+          <!-- LEFT: The Living 3D / 2D Gravity Map + Zoo-Cliff Switch -->
+          <div class="stage-panel">
+            <div class="stage-header">
+              <div class="stage-heading">
+                <div class="stage-title" id="stageTitle">The Future Gravity Map</div>
+                <div class="stage-sub" id="stageSub">
+                  Open tech climbs the green ridge toward Abundance; centralized restrictions pull down into Control &amp; Doom.
+                </div>
+              </div>
+              <div class="viz-controls">
+                <div class="viz-tabs" role="tablist" aria-label="Map projection">
+                  <button class="viz-tab active" type="button" role="tab" aria-selected="true" data-viz-mode="3d">3D Map</button>
+                  <button class="viz-tab" type="button" role="tab" aria-selected="false" data-viz-mode="2d">2D Flow</button>
+                </div>
+                <button class="viz-reset-btn" id="resetCamBtn" type="button" title="Reset 3D camera angle">&#x21bb;</button>
+              </div>
+            </div>
+
+            <div class="stage-canvas-frame">
+              <div class="well-canvas-wrap hero-canvas-wrap" id="wellCanvasWrap">
+                <canvas
+                  id="wellCanvas"
+                  class="well-canvas"
+                  title="Drag to spin 3D map · Double-click to reset · Click any milestone"
+                  aria-label="Interactive 3D gravity map showing Abundance high ground, Orwell control valley, Doom gravity well, and optional Zoo Cliff spillway"
+                ></canvas>
+              </div>
+              <svg id="simplexSvg" class="simplex-svg hero-simplex-svg" viewBox="0 0 460 390" role="img" aria-label="2D flow field and Zoo Cliff spillway map" hidden></svg>
+            </div>
+
+            <!-- Unified Human Agency Buffer & Zoo-Cliff Switch -->
+            <div class="agency-bar" id="capacityStrip" aria-label="Human Agency Buffer and Zoo-Cliff simulation control">
+              <div class="agency-top">
+                <div class="agency-metric">
+                  <span class="agency-label" id="capTitle">Human Agency Buffer</span>
+                  <div class="agency-nums">
+                    <strong class="cap-val" id="capVal">--</strong>
+                    <span class="cap-bar-ref" id="capBarRef">(cliff at 35%)</span>
+                  </div>
+                </div>
+
+                <button
+                  class="zoo-hero-toggle"
+                  id="zooOverlayBtn"
+                  type="button"
+                  aria-pressed="false"
+                  title="Simulate the p(zoo) Zoo Cliff: when human agency drops below 35%, centralized control spills into catastrophic risk"
+                >
+                  <span class="zoo-switch-track" aria-hidden="true"><span class="zoo-switch-thumb"></span></span>
+                  <span class="zoo-switch-copy">
+                    <span class="zoo-switch-title" id="zooSwitchTitle">Simulate Zoo Cliff</span>
+                    <span class="zoo-switch-state" id="zooOverlayTag">OFF</span>
+                  </span>
+                </button>
+              </div>
+
+              <div class="cap-track" role="img" aria-label="Human Agency Buffer gauge from 0% to 100% with Zoo Cliff threshold at 35%">
+                <div class="cap-cliff-zone" id="capCliffZone" style="width: 35%;"></div>
+                <div class="cap-fill" id="capFill" style="width: 50%;"></div>
+                <div class="cap-threshold" id="capThreshold" style="left: 35%;"></div>
+                <div class="cap-marker" id="capMarker" style="left: 50%;"></div>
+              </div>
+
+              <div class="cap-meta-row">
+                <div class="cap-meta" id="capMeta">Loading open-weight sovereignty vs control erosion&hellip;</div>
+                <button type="button" class="cap-jump-btn" id="jumpUsCliffBtn" hidden>Watch US Federal Breach &rarr;</button>
+              </div>
+            </div>
+
+            <!-- Progressive-Disclosure Legend & Physics Telemetry -->
+            <div class="stage-footer">
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#07090e; border:2px solid #94a3b8;"></span><span id="legendStartLabel">Start</span></span>
+                <span class="legend-item"><span class="legend-dot" style="background:#cbd5e1;"></span>Event</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span><span id="legendNowLabel">Today</span></span>
+                <span class="legend-item" id="zooLegendItem" hidden><span class="legend-dot" style="background:#f59e0b;"></span>Zoo-Cliff Spillway</span>
+                <span class="legend-item" id="branchLegendItem" hidden><span class="legend-dot" style="background:transparent; border:1.5px dashed #cbd5e1;"></span>Baseline vs What-If</span>
+              </div>
+
+              <button
+                type="button"
+                class="telemetry-toggle-btn"
+                id="telemetryToggleBtn"
+                aria-expanded="false"
+                aria-controls="telemetryDrawer"
+              >
+                <span id="telemetryToggleLabel">Physics readout</span>
+                <span aria-hidden="true">&#9662;</span>
+              </button>
+            </div>
+
+            <div class="telemetry-drawer" id="telemetryDrawer" hidden>
+              <div class="field-telemetry" id="fieldTelemetry" aria-label="Local Jacobian leverage and potential field telemetry">
+                <div class="ft-cell">
+                  <span class="ft-label">Terrain Regime (Z)</span>
+                  <strong class="ft-val" id="ftRegime">--</strong>
+                </div>
+                <div class="ft-cell" title="Exact softmax + radial-dampening Jacobian sensitivity to a +0.25 shift">
+                  <span class="ft-label">Sensitivity (Leverage)</span>
+                  <strong class="ft-val" id="ftLeverage">--</strong>
+                </div>
+                <div class="ft-cell" title="Gravity pull into the Doom well and cross-pole coupling shear into Orwell">
+                  <span class="ft-label">Doom Pull / Shear</span>
+                  <strong class="ft-val" id="ftDoomPull">--</strong>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="spotlight-group" role="group" aria-label="Live empirical spotlights">
-            <span class="selector-label hide-mobile">Explore</span>
-            <button class="spotlight-btn active" type="button" data-spotlight="global" title="All Global ledger: open weights keep Capacity C = 0.90 safely above the Zoo Cliff">
-              <span class="sp-name">Global Ledger</span>
-              <span class="sp-meta">C 0.90 Safe</span>
-            </button>
-            <button class="spotlight-btn spotlight-zoo" type="button" data-spotlight="us-zoo" title="US Federal slice with Stage 4.5 p(zoo) Overlay ON: C = 0.13 breaches the 0.35 cliff, spilling +11.7 pts into Doom">
-              <span class="sp-name">US Federal &middot; p(zoo) Cliff</span>
-              <span class="sp-meta">C 0.13 Breach</span>
-            </button>
-            <button class="spotlight-btn spotlight-abund" type="button" data-spotlight="open-tech" title="Global Tech & Science releases: open weights & local hardware drive 80.4% Abundance and hold C = 0.98">
-              <span class="sp-name">Open Tech &amp; Silicon</span>
-              <span class="sp-meta">80% Abundance</span>
-            </button>
-          </div>
-        </div>
-      </section>
 
-      <!-- Unified Above-the-Fold Live Probability Horizon Strip (~96px) -->
-      <section class="horizon-strip" aria-label="Live simplex probability horizon and slice controls">
-        <div class="horizon-meter" role="img" aria-label="Proportional 4-pole probability distribution">
-          <div class="horizon-seg orwell" id="meterO" style="width: 25%;"></div>
-          <div class="horizon-seg doom" id="meterD" style="width: 25%;"></div>
-          <div class="horizon-seg abundance" id="meterA" style="width: 25%;"></div>
-          <div class="horizon-seg stasis" id="meterS" style="width: 25%;"></div>
-        </div>
-
-        <div class="horizon-inner">
-          <div class="horizon-stats" aria-label="Current simplex probabilities">
-            <div class="horizon-stat orwell">
-              <div class="horizon-stat-head">
-                <span class="horizon-pole"><span class="pole-dot orwell"></span>p(Orwell)</span>
-                <span class="horizon-delta" id="deltaO">+0.0 pts</span>
-              </div>
-              <div class="horizon-stat-main">
-                <span class="horizon-val" id="valO">--%</span>
-                <span class="horizon-sub" id="cumO">Net 0.000</span>
-              </div>
-              <div class="horizon-def">Centralized surveillance, licensing gates &amp; compliance leverage</div>
+          <!-- RIGHT: Human Briefing, Guided Stories, 4 Outcomes & Clean Filters -->
+          <div class="briefing-panel">
+            <div class="briefing-head">
+              <h1 class="briefing-title">Where is AI policy actually taking us?</h1>
+              <p class="briefing-verdict" id="liveVerdict">
+                Scoring 137 primary-sourced laws, open-weight releases, and public stances with deterministic math — zero AI judge.
+              </p>
             </div>
 
-            <div class="horizon-stat doom">
-              <div class="horizon-stat-head">
-                <span class="horizon-pole"><span class="pole-dot doom"></span>p(doom)</span>
-                <span class="horizon-delta" id="deltaD">+0.0 pts</span>
+            <!-- 3 Guided One-Click Scenarios -->
+            <div class="story-strip" role="group" aria-label="Guided real-world scenarios">
+              <div class="story-kicker">Start with a real scenario</div>
+              <div class="story-grid">
+                <button class="story-card active" type="button" data-spotlight="global">
+                  <span class="story-name">Whole World</span>
+                  <span class="story-desc">All 128 laws &amp; releases &middot; Agency 90% safe</span>
+                </button>
+                <button class="story-card story-zoo" type="button" data-spotlight="us-zoo">
+                  <span class="story-name">US Federal &middot; The Cliff</span>
+                  <span class="story-desc">Agency drops to 13% &middot; +11.6 pts spill to Doom</span>
+                </button>
+                <button class="story-card story-abund" type="button" data-spotlight="open-tech">
+                  <span class="story-name">Open Tech &amp; Silicon</span>
+                  <span class="story-desc">Open weights &amp; hardware &middot; 80% Abundance</span>
+                </button>
               </div>
-              <div class="horizon-stat-main">
-                <span class="horizon-val" id="valD">--%</span>
-                <span class="horizon-sub" id="cumD">Net 0.000</span>
-              </div>
-              <div class="horizon-def">Catastrophic or irreversible loss of human control</div>
             </div>
 
-            <div class="horizon-stat abundance">
-              <div class="horizon-stat-head">
-                <span class="horizon-pole"><span class="pole-dot abundance"></span>p(Abundance)</span>
-                <span class="horizon-delta" id="deltaA">+0.0 pts</span>
+            <!-- 4 Live Outcomes with Animated Proportional Bars -->
+            <div class="outcome-stack" aria-label="Live probabilities for the four futures">
+              <div class="outcome-row orwell">
+                <div class="outcome-row-top">
+                  <div class="outcome-id">
+                    <span class="pole-dot orwell"></span>
+                    <span class="outcome-name" id="nameO">Orwell</span>
+                    <span class="outcome-tag" id="tagO">Central Control</span>
+                  </div>
+                  <div class="outcome-vals">
+                    <span class="horizon-delta" id="deltaO">+0.0 pts</span>
+                    <span class="outcome-pct" id="valO">--%</span>
+                  </div>
+                </div>
+                <div class="outcome-track"><div class="outcome-fill orwell" id="barO" style="width: 25%;"></div></div>
+                <div class="outcome-sub" id="cumO">Surveillance, licensing gates &amp; compliance leverage</div>
               </div>
-              <div class="horizon-stat-main">
-                <span class="horizon-val" id="valA">--%</span>
-                <span class="horizon-sub" id="cumA">Net 0.000</span>
+
+              <div class="outcome-row doom">
+                <div class="outcome-row-top">
+                  <div class="outcome-id">
+                    <span class="pole-dot doom"></span>
+                    <span class="outcome-name" id="nameD">Doom</span>
+                    <span class="outcome-tag" id="tagD">Catastrophic Risk</span>
+                  </div>
+                  <div class="outcome-vals">
+                    <span class="horizon-delta" id="deltaD">+0.0 pts</span>
+                    <span class="outcome-pct" id="valD">--%</span>
+                  </div>
+                </div>
+                <div class="outcome-track"><div class="outcome-fill doom" id="barD" style="width: 25%;"></div></div>
+                <div class="outcome-sub" id="cumD">Irreversible loss of human control or systemic failure</div>
               </div>
-              <div class="horizon-def">Broad material &amp; cognitive surplus with sovereignty intact</div>
+
+              <div class="outcome-row abundance">
+                <div class="outcome-row-top">
+                  <div class="outcome-id">
+                    <span class="pole-dot abundance"></span>
+                    <span class="outcome-name" id="nameA">Abundance</span>
+                    <span class="outcome-tag" id="tagA">Open Prosperity</span>
+                  </div>
+                  <div class="outcome-vals">
+                    <span class="horizon-delta" id="deltaA">+0.0 pts</span>
+                    <span class="outcome-pct" id="valA">--%</span>
+                  </div>
+                </div>
+                <div class="outcome-track"><div class="outcome-fill abundance" id="barA" style="width: 25%;"></div></div>
+                <div class="outcome-sub" id="cumA">Broad material &amp; cognitive surplus with freedom intact</div>
+              </div>
+
+              <div class="outcome-row stasis">
+                <div class="outcome-row-top">
+                  <div class="outcome-id">
+                    <span class="pole-dot stasis"></span>
+                    <span class="outcome-name" id="nameS">Stasis</span>
+                    <span class="outcome-tag" id="tagS">Gridlock</span>
+                  </div>
+                  <div class="outcome-vals">
+                    <span class="horizon-delta" id="dominantBadge">Balanced</span>
+                    <span class="outcome-pct" id="valS">--%</span>
+                  </div>
+                </div>
+                <div class="outcome-track"><div class="outcome-fill stasis" id="barS" style="width: 25%;"></div></div>
+                <div class="outcome-sub" id="activeCount">0 active events</div>
+              </div>
             </div>
 
-            <div class="horizon-stat stasis">
-              <div class="horizon-stat-head">
-                <span class="horizon-pole"><span class="pole-dot stasis"></span>p(Stasis)</span>
-                <span class="horizon-delta" id="dominantBadge">Balanced</span>
-              </div>
-              <div class="horizon-stat-main">
-                <span class="horizon-val" id="valS">--%</span>
-                <span class="horizon-sub" id="activeCount">0 active</span>
-              </div>
-              <div class="horizon-def">Residual muddling-through or offsetting policy friction</div>
-            </div>
-          </div>
-
-          <div class="horizon-controls">
-            <div class="horizon-selectors">
-              <div class="selector-group" aria-label="Region trajectory slice">
+            <!-- Clean Region, Perspective & Assumptions Controls -->
+            <div class="briefing-controls">
+              <div class="control-row">
                 <span class="selector-label">Region</span>
                 <div class="pill-group" id="jurButtons">
                   <button class="pill active" data-jur="ALL" type="button">All Global</button>
@@ -147,217 +305,137 @@
                 </div>
               </div>
 
-              <span class="v-sep" aria-hidden="true"></span>
+              <div class="control-row control-row-split">
+                <div class="selector-group" aria-label="Worldview perspective">
+                  <span class="selector-label">Perspective</span>
+                  <div class="pill-group" id="lensButtons"></div>
+                </div>
 
-              <div class="selector-group" aria-label="Worldview lens">
-                <span class="selector-label">Lens</span>
-                <div class="pill-group" id="lensButtons"></div>
+                <button
+                  class="calibrate-toggle"
+                  id="assumptionsToggleBtn"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="assumptionsDrawer"
+                >
+                  <span class="calibrate-dot" aria-hidden="true"></span>
+                  <span>Tune assumptions</span>
+                  <span class="calibrate-chevron" id="assumptionsCaret" aria-hidden="true">&#9662;</span>
+                </button>
               </div>
             </div>
 
-            <div class="horizon-right-actions">
-              <button
-                class="zoo-overlay-toggle"
-                id="zooOverlayBtn"
-                type="button"
-                aria-pressed="false"
-                title="Toggle Stage 4.5 p(zoo) Zoo-Cliff Overlay on 3D Well, 2D Flow, and Timeline"
-              >
-                <span class="zoo-indicator" aria-hidden="true"></span>
-                <span>p(zoo) Overlay</span>
-                <span class="zoo-state-tag" id="zooOverlayTag">OFF</span>
-              </button>
-
-              <button
-                class="calibrate-toggle"
-                id="assumptionsToggleBtn"
-                type="button"
-                aria-expanded="false"
-                aria-controls="assumptionsDrawer"
-              >
-                <span class="calibrate-dot" aria-hidden="true"></span>
-                <span>Calibrate</span>
-                <span class="calibrate-chevron" id="assumptionsCaret" aria-hidden="true">&#9662;</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Expandable Assumptions & Calibration Drawer -->
-          <div class="calibrate-drawer" id="assumptionsDrawer">
-            <div class="calibrate-grid">
-              <div class="toggle-line">
-                <label title="Toggle Tier B verified public stances from major leaders and companies">
-                  <input type="checkbox" id="toggleSignals" checked /> Public Signals
-                </label>
-                <label title="Toggle second-order 3x3 cross-effects between Orwell, Doom, and Abundance">
-                  <input type="checkbox" id="toggleCoupling" checked /> Coupling (C)
-                </label>
-                <label title="Score pending proposed bills at full enacted-law weight (1.00)">
-                  <input type="checkbox" id="toggleAssumeEnacted" /> Bills as Enacted
-                </label>
-                <label title="Stage 4.5 p(zoo) Zoo-Cliff Ratchet: when Capacity Index C drops below c̄=0.35, Orwellian control spills into Doom and Abundance locks behind hysteresis">
-                  <input type="checkbox" id="toggleRatchet" /> p(zoo) Zoo-Cliff Ratchet (C &lt; 0.35)
-                </label>
-              </div>
-
-              <div class="sliders">
-                <div class="slider-box" id="halfLifeBox">
-                  <label>
-                    <span>Promise Half-Life (H) <em class="sens-count" id="halfLifeSens">(affects 0)</em></span>
-                    <span id="halfLifeVal">5.0 yr</span>
+            <!-- Expandable Assumptions & Calibration Drawer -->
+            <div class="calibrate-drawer" id="assumptionsDrawer">
+              <div class="calibrate-grid">
+                <div class="toggle-line">
+                  <label title="Include verified public statements from tech leaders and lawmakers alongside hard laws">
+                    <input type="checkbox" id="toggleSignals" checked /> Public Statements
                   </label>
-                  <input type="range" id="halfLifeSlider" min="1" max="15" step="0.5" value="5" />
-                  <div class="slider-hint" id="halfLifeHint">
-                    <span>1 yr skeptical</span>
-                    <span>15 yr patient</span>
+                  <label title="Model how pushes in one direction trigger ripple effects in the others (3x3 coupling matrix)">
+                    <input type="checkbox" id="toggleCoupling" checked /> Ripple Effects (Coupling)
+                  </label>
+                  <label title="Treat proposed bills as if they were already enacted into full law (weight 1.00)">
+                    <input type="checkbox" id="toggleAssumeEnacted" /> Count Pending Bills as Enacted
+                  </label>
+                  <label title="Stage 4.5 Zoo-Cliff Ratchet: below 35% human agency, centralized control spills into catastrophic risk">
+                    <input type="checkbox" id="toggleRatchet" /> Zoo-Cliff Spillover (C &lt; 35%)
+                  </label>
+                </div>
+
+                <div class="sliders">
+                  <div class="slider-box" id="halfLifeBox">
+                    <label>
+                      <span>How fast delayed promises fade <em class="sens-count" id="halfLifeSens">(affects 0)</em></span>
+                      <span id="halfLifeVal">5.0 yr</span>
+                    </label>
+                    <input type="range" id="halfLifeSlider" min="1" max="15" step="0.5" value="5" />
+                    <div class="slider-hint" id="halfLifeHint">
+                      <span>1 yr skeptical</span>
+                      <span>15 yr patient</span>
+                    </div>
+                  </div>
+
+                  <div class="slider-box" id="betaBox">
+                    <label>
+                      <span>Penalty for ID-gated surplus <em class="sens-count" id="betaSens">(affects 0)</em></span>
+                      <span id="betaVal">0.85</span>
+                    </label>
+                    <input type="range" id="betaSlider" min="0" max="1.5" step="0.05" value="0.85" />
+                    <div class="slider-hint" id="betaHint">
+                      <span>0.00 lenient</span>
+                      <span>1.50 strict</span>
+                    </div>
                   </div>
                 </div>
 
-                <div class="slider-box" id="betaBox">
-                  <label>
-                    <span>Gating &rarr; Orwell (&beta;) <em class="sens-count" id="betaSens">(affects 0)</em></span>
-                    <span id="betaVal">0.85</span>
-                  </label>
-                  <input type="range" id="betaSlider" min="0" max="1.5" step="0.05" value="0.85" />
-                  <div class="slider-hint" id="betaHint">
-                    <span>0.00 none</span>
-                    <span>1.50 strict</span>
-                  </div>
+                <div>
+                  <span class="badge" id="lensLabel" style="margin-bottom: 5px;">Perspective: Balanced</span>
+                  <p class="calibrate-lens-note" id="lensDesc"></p>
                 </div>
-              </div>
-
-              <div>
-                <span class="badge" id="lensLabel" style="margin-bottom: 5px;">Lens: Balanced</span>
-                <p class="calibrate-lens-note" id="lensDesc"></p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Workbench: visual plane, evidence stream, and event inspector -->
-      <div class="workbench">
-        <!-- Pane 1: Sticky Left Visual Plane -->
-        <section class="visual-plane" aria-label="Potential landscape, simplex, and calendar trajectory">
-          <div class="visual-block">
-            <div class="pane-header">
-              <span>Potential Terrain &amp; Direction</span>
-              <div class="viz-controls">
-                <div class="viz-tabs" role="tablist" aria-label="Visualization mode">
-                  <button class="viz-tab active" type="button" role="tab" aria-selected="true" data-viz-mode="3d">3D Well</button>
-                  <button class="viz-tab" type="button" role="tab" aria-selected="false" data-viz-mode="2d">2D Flow</button>
-                </div>
-                <button class="viz-zoo-btn" id="vizZooBtn" type="button" aria-pressed="false" title="Toggle p(zoo) Spillway & Hysteresis Overlay on terrain">p(zoo)</button>
-                <button class="viz-reset-btn" id="resetCamBtn" type="button" title="Reset 3D camera angle">&#x21bb;</button>
-              </div>
+      <!-- ── FULL-WIDTH TIMELINE BAND (2022 → 2026) ────────────────── -->
+      <section class="timeline-band" aria-label="Historical probability timeline from 2022 to 2026">
+        <div class="timeline-band-inner">
+          <div class="timeline-band-head">
+            <div>
+              <h2 class="section-heading">How We Got Here</h2>
+              <p class="section-sub">Hover across the timeline to trace how each real law or release shifted the trajectory — click any point to inspect it.</p>
             </div>
-
-            <div class="simplex-wrap">
-              <div class="well-canvas-wrap" id="wellCanvasWrap">
-                <canvas id="wellCanvas" class="well-canvas" title="Drag to orbit 3D surface · Double-click to reset · Click any milestone" aria-label="Interactive 3D potential landscape showing Abundance ridge, Orwell trough, Doom gravity well, and optional p(zoo) spillway overlay"></canvas>
-              </div>
-              <svg id="simplexSvg" class="simplex-svg" viewBox="0 0 460 390" role="img" aria-label="2D flow field, contour simplex plot, and optional p(zoo) spillway overlay" hidden></svg>
-            </div>
-
-            <div class="field-telemetry" id="fieldTelemetry" aria-label="Local Jacobian leverage and potential field telemetry">
-              <div class="ft-cell">
-                <span class="ft-label">Regime (Z)</span>
-                <strong class="ft-val" id="ftRegime">--</strong>
-              </div>
-              <div class="ft-cell" title="Exact softmax + radial-dampening Jacobian sensitivity to a +0.25 shift">
-                <span class="ft-label">Leverage</span>
-                <strong class="ft-val" id="ftLeverage">--</strong>
-              </div>
-              <div class="ft-cell" title="Gravity pull into the Doom well and tangential coupling shear into Orwell">
-                <span class="ft-label">Doom / Shear</span>
-                <strong class="ft-val" id="ftDoomPull">--</strong>
-              </div>
-            </div>
-
-            <div class="capacity-strip" id="capacityStrip" aria-label="Stage 4.5 p(zoo) Capacity Index and Zoo-Cliff Ratchet gauge">
-              <div class="cap-head">
-                <div class="cap-title-group" title="Stage 4.5 Capacity Index C vs cliff threshold c̄=0.35">
-                  <span class="ft-label">p(zoo) C</span>
-                  <strong class="cap-val" id="capVal">--</strong>
-                  <span class="cap-bar-ref" id="capBarRef">/ 0.35</span>
-                </div>
-                <button
-                  type="button"
-                  class="cap-status-btn"
-                  id="capRatchetQuickBtn"
-                  title="Toggle Stage 4.5 p(zoo) Overlay ON/OFF"
-                >
-                  p(zoo) OFF
-                </button>
-              </div>
-              <div class="cap-track" role="img" aria-label="Capacity Index gauge from 0 to 1 with p(zoo) cliff threshold at 0.35">
-                <div class="cap-cliff-zone" id="capCliffZone" style="width: 35%;"></div>
-                <div class="cap-fill" id="capFill" style="width: 50%;"></div>
-                <div class="cap-threshold" id="capThreshold" style="left: 35%;"></div>
-                <div class="cap-marker" id="capMarker" style="left: 50%;"></div>
-              </div>
-              <div class="cap-meta-row">
-                <div class="cap-meta" id="capMeta">S+ 0.00 sovereignty &middot; E&minus; 0.00 erosion</div>
-                <button type="button" class="cap-jump-btn" id="jumpUsCliffBtn" hidden>View US Federal Breach &rarr;</button>
-              </div>
-            </div>
-
             <div class="chart-legend">
-              <span class="legend-item"><span class="legend-dot" style="background:#07090e; border:2px solid #94a3b8;"></span>R&#x2080; Prior</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#cbd5e1;"></span>Milestone</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Now</span>
-              <span class="legend-item" id="zooLegendItem" hidden><span class="legend-dot" style="background:#f59e0b;"></span>p(zoo) Spillway</span>
-              <span class="legend-item" id="branchLegendItem" hidden><span class="legend-dot" style="background:transparent; border:1.5px dashed #cbd5e1;"></span>Baseline vs Branch</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--orwell);"></span>Orwell</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--doom);"></span>Doom</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--abundance);"></span>Abundance</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--stasis);"></span>Stasis</span>
             </div>
           </div>
 
-          <div class="visual-block">
-            <h2 class="pane-header">
-              <span>Calendar Probability Trajectory</span>
-              <span class="badge">Scrub or Click</span>
-            </h2>
-            <svg id="timelineSvg" class="timeline-svg" viewBox="0 0 600 190" role="img" aria-label="Calendar timeline trajectory"></svg>
-            <div class="timeline-readout" id="timelineReadout">
-              <span>Hover or click along the timeline to inspect how individual events moved the probabilities.</span>
-            </div>
-            <div class="chart-legend">
-              <span class="legend-item"><span class="legend-dot" style="background:var(--orwell);"></span>p(Orwell)</span>
-              <span class="legend-item"><span class="legend-dot" style="background:var(--doom);"></span>p(doom)</span>
-              <span class="legend-item"><span class="legend-dot" style="background:var(--abundance);"></span>p(Abundance)</span>
-              <span class="legend-item"><span class="legend-dot" style="background:var(--stasis);"></span>p(Stasis)</span>
-            </div>
+          <svg id="timelineSvg" class="timeline-svg wide-timeline-svg" viewBox="0 0 1120 185" role="img" aria-label="Calendar timeline trajectory"></svg>
+          <div class="timeline-readout" id="timelineReadout">
+            <span>Hover or click along the timeline to see how individual events shifted the four outcomes.</span>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- Pane 2: Natural-Flow Evidence Stream -->
-        <section class="evidence-plane" id="ledgerSection" aria-label="Evidence stream">
+      <!-- ── 2-COLUMN EVIDENCE STREAM & STICKY WHAT-IF SIMULATOR ───── -->
+      <section class="explorer-grid" aria-label="Evidence stream and interactive counterfactual simulator">
+        <!-- Left: Real-World Evidence Stream -->
+        <div class="evidence-plane" id="ledgerSection">
           <div class="stream-toolbar">
-            <h2 class="pane-header">
-              <span>Evidence Stream</span>
+            <div class="stream-head-row">
+              <div>
+                <h2 class="section-heading">Real-World Evidence</h2>
+                <p class="section-sub">Uncheck any law to test a world without it, or click a row to tweak its clauses.</p>
+              </div>
               <span class="stream-title-meta">
                 <span class="kbd-hint hide-mobile" title="Use Up and Down arrow keys to step through visible events">&uarr;&darr; Step</span>
                 <span class="badge" id="ledgerStats">0 / 0</span>
               </span>
-            </h2>
+            </div>
 
             <div class="filter-bar">
-              <input id="searchInput" class="search-input" type="search" placeholder="Search law, actor, country, quote, or mechanism..." />
+              <input id="searchInput" class="search-input" type="search" placeholder="Search laws, countries, people, or quotes..." />
               <select id="sortSelect" class="select-input sort-select" aria-label="Sort ledger entries">
                 <option value="newest">Sort: Newest First</option>
-                <option value="impact">Sort: Highest Net Impact</option>
-                <option value="orwell">Sort: Biggest Orwell Push</option>
-                <option value="doom">Sort: Biggest Doom Push</option>
-                <option value="abundance">Sort: Biggest Abundance Push</option>
+                <option value="impact">Sort: Biggest Impact</option>
+                <option value="orwell">Sort: Most Control (Orwell)</option>
+                <option value="doom">Sort: Most Catastrophic (Doom)</option>
+                <option value="abundance">Sort: Most Abundance</option>
                 <option value="oldest">Sort: Oldest First</option>
               </select>
             </div>
 
             <div class="filter-bar filter-pills-scroll">
               <div class="pill-group">
-                <button class="pill active" data-filter="all" type="button">All Tiers</button>
+                <button class="pill active" data-filter="all" type="button">All Evidence</button>
                 <button class="pill" data-filter="hard" type="button">Laws &amp; Releases</button>
-                <button class="pill" data-filter="signals" type="button">Public Signals</button>
-                <button class="pill" data-filter="inactive" type="button">Counterfactuals</button>
+                <button class="pill" data-filter="signals" type="button">Public Statements</button>
+                <button class="pill" data-filter="inactive" type="button">What-If / Inactive</button>
               </div>
             </div>
 
@@ -368,10 +446,10 @@
           </div>
 
           <div class="ledger-list" id="ledgerList"></div>
-        </section>
+        </div>
 
-        <!-- Pane 3: Live Event Inspector -->
-        <aside class="inspector-plane inspector-drawer" id="inspectorCard" aria-label="Selected event inspector and counterfactual controls">
+        <!-- Right: Sticky Live Event Inspector & What-If Sandbox -->
+        <aside class="inspector-plane inspector-drawer" id="inspectorCard" aria-label="Selected event details and counterfactual simulator">
           <div class="drawer-grabber" aria-hidden="true"></div>
           <div class="inspector-topbar">
             <span class="badge" id="inspectorTier">Select an entry</span>
@@ -381,20 +459,37 @@
           </div>
 
           <div id="inspectorBody" class="inspector-body">
-            Select any law, release, or public signal in the stream to inspect its primary source, toggle individual clauses ON/OFF, and test context-aware counterfactuals.
+            Click any law, release, or statement on the left to read its primary source and simulate what happens if its clauses or enforcement change.
           </div>
 
           <div class="inspector-footer">
-            <span>Full equations, decay curves &amp; scenario composer</span>
-            <a class="btn primary" href="./maths.html">The Maths &rarr;</a>
+            <span>Every formula is open and auditable</span>
+            <a class="btn primary" href="./maths.html">Explore The Maths &rarr;</a>
           </div>
         </aside>
-      </div>
+      </section>
 
       <div class="inspector-backdrop" id="inspectorBackdrop" aria-hidden="true"></div>
+
+      <!-- ── PROVENANCE & MACHINE-READABLE AGENT FOOTER ─────────────── -->
+      <footer class="site-footer" aria-label="Provenance and machine-readable agent endpoints">
+        <div class="site-footer-inner">
+          <div class="footer-proof">
+            <strong id="mastheadProof">137 primary-sourced records &middot; Deterministic Python&harr;JS math &middot; Zero LLM-as-judge</strong>
+            <span class="footer-hash" id="footerDigest">sha256: loading&hellip;</span>
+          </div>
+          <div class="footer-links">
+            <a href="./llms.txt" title="Agent-readable documentation">llms.txt</a>
+            <a href="./data.json" title="Full scored JSON dataset">data.json</a>
+            <a href="./profiles.json" title="Verified actor profiles JSON">profiles.json</a>
+            <a href="./maths.html">The Maths</a>
+            <a href="https://github.com/Jonathan-N-Turner/triad" target="_blank" rel="noopener">GitHub &nearr;</a>
+          </div>
+        </div>
+      </footer>
     </main>
 
-    <!-- ── WORKSPACE 2: PLAYERS & COMPANIES DIRECTORY (50) ─────────── -->
+    <!-- ── WORKSPACE 2: PLAYERS & COMPANIES DIRECTORY (76) ─────────── -->
     <section id="playersSection" class="view-panel players-view" hidden aria-label="AI policy players and companies directory">
       <div class="shell">
         <div class="players-toolbar">
@@ -426,22 +521,22 @@
   <div class="modal-backdrop" id="scoutModal" aria-hidden="true">
     <div class="modal">
       <h2 class="pane-header" style="margin-bottom: 6px;">
-        <span>Paste Signal JSONL (Local Browser Sandbox)</span>
+        <span>Test Your Own Event (Local Browser Sandbox)</span>
         <button class="btn" id="closeScoutBtn" type="button">Close</button>
       </h2>
       <p style="margin: 0; font-size: var(--text-sm); color: var(--muted);">
-        Paste one or more JSONL signal objects matching the Triad signal schema. Valid records score immediately in your browser—nothing is uploaded.
+        Paste one or more JSONL event records matching the TRIAD schema. Valid records score immediately in your browser — nothing is uploaded.
       </p>
       <textarea id="scoutTextarea" placeholder='{"id":"example_bill_2026","date":"2026-12-15","title":"...","tier":"proposed_bill","jurisdiction":"US-FED","actors":["Congress"],"source_url":"https://...","section_or_quote":"...","mechanisms":["energy_permitting_expansion"],"horizon_years":2.0,"gating_index":0.0,"delivery_reliability":0.8,"effect_scale":1.0,"falsifiable_12m_indicator":"..."}'></textarea>
       <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-        <button class="btn primary" id="ingestScoutBtn" type="button">Validate &amp; Inject Into Live Simplex</button>
+        <button class="btn primary" id="ingestScoutBtn" type="button">Validate &amp; Add to Live Map</button>
         <span id="scoutStatus"></span>
       </div>
     </div>
   </div>
 
-  <script src="./engine.js?v=15"></script>
-  <script src="./landscape.js?v=15"></script>
-  <script src="./app.js?v=15"></script>
+  <script src="./engine.js?v=16"></script>
+  <script src="./landscape.js?v=16"></script>
+  <script src="./app.js?v=16"></script>
 </body>
 </html>

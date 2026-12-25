@@ -1,0 +1,49 @@
+# TRIAD — Fact-Anchored AI & Sovereignty Trajectory Engine
+
+> Deterministic, open-source attribution engine measuring how real laws, court dockets, open-weight releases, and verified public stances shift four future outcomes: p(Orwell), p(doom), p(Abundance), and p(Stasis). Zero LLM-as-judge.
+
+## Machine-Readable Endpoints
+
+- **Live Scored Ledger JSON:** `https://solstream.us/triad/data.json`
+  - Contains `dataset_sha256`, `record_count`, `profile_count`, `lenses` (3 worldview coupling matrices + ratchet defaults), and `records` (all primary-sourced instruments with verbatim quotes, mechanisms, horizon, gating, reliability, and 12-month falsifiable checks).
+- **Verified Actor Profiles JSON:** `https://solstream.us/triad/profiles.json`
+  - Contains verified public figures, companies, and institutions with strictly separated verbatim quotes, primary source URLs, and non-scored editorial context.
+- **Deterministic Browser Math Engine:** `https://solstream.us/triad/engine.js`
+  - Pure deterministic JS mirror of `engine/math_core.py`, verified to `< 1e-9` float parity across all lenses and Stage 4.5 Zoo-Cliff Ratchet states.
+- **Interactive Explorable Monograph:** `https://solstream.us/triad/maths.html`
+- **Source Repository:** `https://github.com/Jonathan-N-Turner/triad`
+
+## Deep-Link Query Parameters (`https://solstream.us/triad/`)
+
+- `jur`: `ALL` | `US-FED` | `US-STATES` | `EU` | `INTL` | `GLOBAL`
+- `lens`: `balanced` | `sovereignty` | `catastrophic_risk`
+- `ratchet`: `1` (enable Stage 4.5 `p(zoo)` Zoo-Cliff Ratchet overlay) | omitted (OFF)
+- `mode`: `lab` (full mathematical notation `W / Z / φ / S+ / E−`) | omitted (`plain` human-readable mode)
+- `viz`: `2d` (2D flow field) | omitted (3D potential landscape)
+- `view`: `players` (76-profile directory) | omitted (`explorer`)
+- `signals`: `0` (hide public actor statements)
+- `coupling`: `0` (disable 3x3 cross-pole coupling matrix)
+- `enacted`: `1` (score proposed bills at enacted-law weight `1.0`)
+- `inst`: `<record_id>` (focus a specific ledger instrument in the inspector)
+- `q`: `<search_query>`
+
+### Canonical Live Examples
+
+- Global baseline (`C = 0.902`, safe above `0.35` cliff): `https://solstream.us/triad/`
+- US Federal Zoo-Cliff breach (`C = 0.129 < 0.35`, `φ = 94%`, `+11.6 pts` Doom spillover): `https://solstream.us/triad/?jur=US-FED&ratchet=1`
+- Global Open Tech & Silicon (`80.4%` Abundance, `C = 0.979`): `https://solstream.us/triad/?jur=GLOBAL`
+- Full technical Lab Mode on US Federal breach: `https://solstream.us/triad/?jur=US-FED&ratchet=1&mode=lab`
+
+## Live DOM & Runtime Inspection (Browser Agents)
+
+When rendered in a browser, TRIAD exposes deterministic live telemetry without scraping prose:
+- `#appShell` attributes: `data-mode`, `data-jur`, `data-lens`, `data-p-orwell`, `data-p-doom`, `data-p-abundance`, `data-p-stasis`, `data-capacity-c`, `data-zoo-enabled`, `data-zoo-breach`, `data-phi-zoo`, `data-active-count`, `data-bundle-sha256`.
+- `window.TRIAD_STATE`: read-only snapshot of `{ dataset_sha256, mode, jurisdiction, lens, active_count, final, prior, ratchet }`.
+
+## Mathematical Pipeline (5 Deterministic Stages)
+
+1. **Clause Weighting:** Maps each instrument's verifiable mechanisms (17 mechanism codes) weighted by legal tier and enforcement polarity `s in [-1, 1]`.
+2. **Asymmetric Temporal Discounting:** Discounts delayed surplus promises by `2^(-T / H)` while immediate surveillance/control keeps full day-1 weight.
+3. **Gated-Abundance Transfer:** Transfers conditionality-gated surplus (`g in [0, 1]`) from Abundance to Orwell scaled by lens strictness `beta`.
+4. **3x3 Worldview Coupling + Radial Dampening:** Applies cross-pole feedback `C` and bounded softmax projection onto the 4-pole simplex `(O, D, A, S)`.
+4.5. **Stage 4.5 `p(zoo)` Zoo-Cliff Ratchet (Optional Toggle):** Computes Human Agency Capacity `C = S+ / (S+ + E-)`. When `C < 0.35`, smooth sigmoid intensity `phi` spills Orwellian control into Doom (`kappa * W_O * phi`) and applies hysteresis drag to Abundance (`eta`).

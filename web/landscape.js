@@ -110,18 +110,24 @@
       }
     }
 
-    // Crisp architectural Lambertian lighting
-    const shade = 0.52 + 0.62 * clamp(lightDot, 0, 1);
+    // Crisp architectural Lambertian + subtle rim specular lighting
+    const shade = 0.50 + 0.64 * clamp(lightDot, 0, 1);
+    const spec = Math.pow(clamp(lightDot, 0, 1), 6) * (zRaw > 0.12 ? 22 : 10);
     return {
-      fill: rgbStr(clamp(r * shade, 6, 250), clamp(g * shade, 9, 250), clamp(b * shade, 14, 250), 0.96),
+      fill: rgbStr(
+        clamp(r * shade + spec, 6, 252),
+        clamp(g * shade + spec * 1.05, 9, 252),
+        clamp(b * shade + spec * 1.15, 14, 252),
+        0.97
+      ),
       stroke:
         zRaw < -0.52 && tD > 0.35
-          ? "rgba(245, 158, 11, 0.24)"
+          ? "rgba(245, 158, 11, 0.22)"
           : zRaw > 0.26 && tA > 0.45
-            ? "rgba(16, 185, 129, 0.22)"
+            ? "rgba(16, 185, 129, 0.20)"
             : tO > 0.48
-              ? "rgba(244, 63, 94, 0.18)"
-              : "rgba(148, 163, 184, 0.10)",
+              ? "rgba(244, 63, 94, 0.16)"
+              : "rgba(148, 163, 184, 0.085)",
     };
   }
 
@@ -268,7 +274,7 @@
     })();
 
     return { verts, faces, fieldSamples, doomRings, abundanceRing };
-  })(24);
+  })(30);
 
   function portfoliosDiverge(portA, portB) {
     if (!portA || !portB) return false;
@@ -299,6 +305,7 @@
     let hoveredId = null;
     let dragging = false;
     let dragMoved = false;
+    let hasDragged = false;
     let lastPtr = { x: 0, y: 0 };
 
     function project3D(u, v, z, width, height) {
@@ -310,17 +317,17 @@
       // Rotate around vertical Z axis (yaw), then tilt toward viewer (pitch)
       const x1 = u * cy - v * sy;
       const y1 = u * sy + v * cy;
-      const z1 = z + 0.20; // center elevation cleanly in viewport
+      const z1 = z + 0.19; // center elevation cleanly in viewport
 
       const y2 = y1 * cp - z1 * sp;
       const z2 = y1 * sp + z1 * cp;
 
       const dist = 3.85;
       const persp = dist / (dist - y2);
-      const scale = Math.min(width, height * 1.18) * 0.40;
+      const scale = Math.min(width * 0.41, height * 0.49);
       return {
         sx: width * 0.5 + x1 * scale * persp,
-        sy: height * 0.47 - z2 * scale * persp,
+        sy: height * 0.48 - z2 * scale * persp,
         depth: y2,
         persp,
       };
@@ -379,7 +386,9 @@
         selectedId,
         hoveredTimelineId,
         titleById,
+        plainMode,
       } = lastOpts;
+      const isPlain = Boolean(plainMode);
 
       const rect = canvas.getBoundingClientRect();
       const cssW = Math.max(280, Math.round(rect.width || 440));
@@ -396,16 +405,17 @@
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, cssW, cssH);
 
-      // Subtle radial backdrop aura behind the 3D terrain
+      // Subtle atmospheric backdrop aura behind the 3D terrain
       const bgGrad = ctx.createRadialGradient(
         cssW * 0.5,
         cssH * 0.44,
-        10,
+        12,
         cssW * 0.5,
         cssH * 0.5,
-        cssW * 0.56
+        Math.max(cssW, cssH) * 0.56
       );
-      bgGrad.addColorStop(0, "rgba(24, 35, 56, 0.36)");
+      bgGrad.addColorStop(0, "rgba(28, 42, 68, 0.34)");
+      bgGrad.addColorStop(0.65, "rgba(12, 18, 30, 0.12)");
       bgGrad.addColorStop(1, "rgba(7, 9, 14, 0.0)");
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, cssW, cssH);
@@ -442,20 +452,18 @@
         ctx.fillStyle = f.fill;
         ctx.fill();
         ctx.strokeStyle = f.stroke;
-        ctx.lineWidth = 0.65;
+        ctx.lineWidth = 0.55;
         ctx.stroke();
 
         // Translucent p(zoo) Spillway surface wash directly on the Orwell->Doom saddle
         if (zooOverlay && f.chute > 0.08) {
           const alpha = cliffActive
-            ? clamp(f.chute * (0.28 + 0.38 * zooPhi), 0, 0.56)
+            ? clamp(f.chute * (0.30 + 0.40 * zooPhi), 0, 0.58)
             : clamp(f.chute * 0.22, 0, 0.22);
-          ctx.fillStyle = cliffActive
-            ? `rgba(245, 158, 11, ${alpha.toFixed(3)})`
-            : `rgba(245, 158, 11, ${alpha.toFixed(3)})`;
+          ctx.fillStyle = `rgba(245, 158, 11, ${alpha.toFixed(3)})`;
           ctx.fill();
-          if (cliffActive && f.chute > 0.26) {
-            ctx.strokeStyle = `rgba(252, 211, 77, ${(f.chute * 0.42).toFixed(3)})`;
+          if (cliffActive && f.chute > 0.24) {
+            ctx.strokeStyle = `rgba(252, 211, 77, ${(f.chute * 0.46).toFixed(3)})`;
             ctx.lineWidth = 0.85;
             ctx.stroke();
           }
@@ -477,14 +485,14 @@
           const { u, v } = ternaryToUV(tO, tD, tA);
           pts.push({ u, v, z: elevAt(tO, tD, tA) + 0.006 });
         }
-        drawPath3D(ctx, pts, cssW, cssH, col, 1.35);
+        drawPath3D(ctx, pts, cssW, cssH, col, 1.4);
       };
-      drawEdge([1, 0, 0], [0, 0, 1], "rgba(148, 163, 184, 0.34)");
-      drawEdge([0, 0, 1], [0, 1, 0], "rgba(148, 163, 184, 0.34)");
+      drawEdge([1, 0, 0], [0, 0, 1], "rgba(148, 163, 184, 0.36)");
+      drawEdge([0, 0, 1], [0, 1, 0], "rgba(148, 163, 184, 0.36)");
       drawEdge(
         [1, 0, 0],
         [0, 1, 0],
-        cliffActive ? "rgba(252, 211, 77, 0.78)" : "rgba(245, 158, 11, 0.34)"
+        cliffActive ? "rgba(252, 211, 77, 0.82)" : "rgba(245, 158, 11, 0.36)"
       );
 
       // Draw Doom Gravity Well depth rings & Critical Rim + Abundance summit contour
@@ -504,7 +512,7 @@
         MESH.abundanceRing,
         cssW,
         cssH,
-        cliffActive ? "rgba(244, 63, 94, 0.72)" : "rgba(16, 185, 129, 0.42)",
+        cliffActive ? "rgba(244, 63, 94, 0.72)" : "rgba(16, 185, 129, 0.44)",
         cliffActive ? 1.55 : 1.0,
         cliffActive ? [5, 3] : [3, 3]
       );
@@ -536,7 +544,7 @@
           [0.54, 0.36],
           [0.33, 0.18],
         ];
-        const chevCol = cliffActive ? "rgba(252, 211, 77, 0.95)" : "rgba(245, 158, 11, 0.46)";
+        const chevCol = cliffActive ? "rgba(252, 211, 77, 0.96)" : "rgba(245, 158, 11, 0.48)";
         for (const [oStart, oEnd] of chevSegments) {
           const tA = 0.09;
           const s0 = ternaryToUV(oStart, 1 - tA - oStart, tA);
@@ -548,10 +556,10 @@
           ctx.moveTo(p0.sx, p0.sy);
           ctx.lineTo(p1.sx, p1.sy);
           ctx.strokeStyle = chevCol;
-          ctx.lineWidth = cliffActive ? 2.1 : 1.35;
+          ctx.lineWidth = cliffActive ? 2.3 : 1.35;
           ctx.stroke();
           const ang = Math.atan2(p1.sy - p0.sy, p1.sx - p0.sx);
-          const headLen = cliffActive ? 6.8 : 5.0;
+          const headLen = cliffActive ? 7.4 : 5.2;
           ctx.beginPath();
           ctx.moveTo(p1.sx, p1.sy);
           ctx.lineTo(p1.sx - headLen * Math.cos(ang - 0.52), p1.sy - headLen * Math.sin(ang - 0.52));
@@ -566,15 +574,23 @@
         const midUV = ternaryToUV(0.36, 0.53, 0.11);
         const midP = project3D(midUV.u, midUV.v, elevAt(0.36, 0.53, 0.11) + 0.032, cssW, cssH);
         ctx.save();
-        ctx.font = "700 9px 'JetBrains Mono', monospace";
+        ctx.font = isPlain
+          ? "600 10px 'Inter', -apple-system, sans-serif"
+          : "700 9.5px 'JetBrains Mono', monospace";
         ctx.textAlign = "center";
-        const tag = cliffActive ? "p(zoo) SPILLWAY \u2192 DOOM" : "p(zoo) CLIFF ZONE (SAFE)";
-        const tw = ctx.measureText(tag).width + 12;
-        ctx.fillStyle = cliffActive ? "rgba(28, 14, 6, 0.88)" : "rgba(12, 17, 29, 0.82)";
-        ctx.strokeStyle = cliffActive ? "rgba(252, 211, 77, 0.65)" : "rgba(245, 158, 11, 0.35)";
+        const tag = isPlain
+          ? cliffActive
+            ? "Zoo-Cliff Spillway \u2192 Doom"
+            : "Zoo-Cliff Zone (Safe)"
+          : cliffActive
+            ? "p(zoo) SPILLWAY \u2192 DOOM"
+            : "p(zoo) CLIFF ZONE (SAFE)";
+        const tw = ctx.measureText(tag).width + 14;
+        ctx.fillStyle = cliffActive ? "rgba(28, 14, 6, 0.90)" : "rgba(12, 17, 29, 0.84)";
+        ctx.strokeStyle = cliffActive ? "rgba(252, 211, 77, 0.68)" : "rgba(245, 158, 11, 0.36)";
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect(midP.sx - tw / 2, midP.sy - 20, tw, 17, 4);
+        ctx.roundRect(midP.sx - tw / 2, midP.sy - 21, tw, 18, 5);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = cliffActive ? "#fef08a" : "#fcd34d";
@@ -586,10 +602,12 @@
           const lockUV = ternaryToUV(0.11, 0.36, 0.53);
           const lockP = project3D(lockUV.u, lockUV.v, elevAt(0.11, 0.36, 0.53) + 0.03, cssW, cssH);
           ctx.save();
-          ctx.font = "600 9px 'JetBrains Mono', monospace";
+          ctx.font = isPlain
+            ? "600 10px 'Inter', -apple-system, sans-serif"
+            : "600 9.5px 'JetBrains Mono', monospace";
           ctx.textAlign = "left";
           ctx.fillStyle = "rgba(253, 164, 175, 0.92)";
-          ctx.fillText("Hysteresis Lock", lockP.sx + 4, lockP.sy - 2);
+          ctx.fillText(isPlain ? "Harder to reach Abundance" : "Hysteresis Lock", lockP.sx + 4, lockP.sy - 2);
           ctx.restore();
         }
       }
@@ -719,9 +737,9 @@
       ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 1.8;
       ctx.stroke();
-      ctx.font = "600 10.5px 'JetBrains Mono', monospace";
+      ctx.font = isPlain ? "600 11px 'Inter', -apple-system, sans-serif" : "600 10.5px 'JetBrains Mono', monospace";
       ctx.fillStyle = "#94a3b8";
-      ctx.fillText("R\u2080", p0Top.sx + 7, p0Top.sy + 3);
+      ctx.fillText(isPlain ? "Start" : "R\u2080", p0Top.sx + 7, p0Top.sy + 3);
       ctx.restore();
 
       // Interactive Milestone Nodes + Hit-Testing Registry
@@ -745,7 +763,7 @@
         if (isFinal) return;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(p.sx, p.sy, isFocus ? 5.8 : step.cliff_active ? 3.5 : 2.8, 0, Math.PI * 2);
+        ctx.arc(p.sx, p.sy, isFocus ? 6.0 : step.cliff_active ? 3.8 : 3.0, 0, Math.PI * 2);
         ctx.fillStyle = isFocus
           ? "#38bdf8"
           : step.cliff_active
@@ -780,7 +798,7 @@
       ctx.moveTo(lastSurf.sx, lastSurf.sy);
       ctx.lineTo(lastTop.sx, lastTop.sy);
       ctx.strokeStyle = cliffActive ? "rgba(245, 158, 11, 0.82)" : "rgba(56, 189, 248, 0.65)";
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
       if (cliffActive) {
@@ -794,7 +812,7 @@
       }
 
       ctx.beginPath();
-      ctx.arc(lastTop.sx, lastTop.sy, 12, 0, Math.PI * 2);
+      ctx.arc(lastTop.sx, lastTop.sy, 13, 0, Math.PI * 2);
       ctx.fillStyle = cliffActive
         ? "rgba(245, 158, 11, 0.30)"
         : hasDivergence
@@ -803,16 +821,27 @@
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(lastTop.sx, lastTop.sy, 5.5, 0, Math.PI * 2);
+      ctx.arc(lastTop.sx, lastTop.sy, 5.8, 0, Math.PI * 2);
       ctx.fillStyle = cliffActive ? "#f59e0b" : hasDivergence ? branchColor : "#38bdf8";
       ctx.fill();
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      ctx.font = "700 11px 'JetBrains Mono', monospace";
+      ctx.font = isPlain ? "700 11.5px 'Inter', -apple-system, sans-serif" : "700 11px 'JetBrains Mono', monospace";
       ctx.fillStyle = cliffActive ? "#fcd34d" : "#eef3fb";
-      ctx.fillText(cliffActive ? "p(zoo)" : hasDivergence ? "What-If" : "Now", lastTop.sx + 10, lastTop.sy + 4);
+      const nowLabel = isPlain
+        ? cliffActive
+          ? "Zoo Cliff"
+          : hasDivergence
+            ? "What-If"
+            : "Today"
+        : cliffActive
+          ? "p(zoo)"
+          : hasDivergence
+            ? "What-If"
+            : "Now";
+      ctx.fillText(nowLabel, lastTop.sx + 10, lastTop.sy + 4);
       ctx.restore();
 
       // Vertex Landmark Labels (Abundance Summit, Orwell Trough, Doom Gravity Well)
@@ -821,8 +850,8 @@
           u: 0,
           v: 1.09,
           z: potentialElevation(0, 0, 1) * Z_SCALE + 0.14,
-          title: "p(ABUNDANCE)",
-          sub: "Elevated Ridge",
+          title: isPlain ? "ABUNDANCE" : "p(ABUNDANCE)",
+          sub: isPlain ? "Open Future · High Ground" : "Elevated Ridge",
           color: "#6ee7b7",
           align: "center",
         },
@@ -830,8 +859,8 @@
           u: -SQRT3_HALF - 0.1,
           v: -0.58,
           z: potentialElevation(1, 0, 0) * Z_SCALE - 0.04,
-          title: "p(ORWELL)",
-          sub: "Technocratic Trough",
+          title: isPlain ? "ORWELL" : "p(ORWELL)",
+          sub: isPlain ? "Central Control Valley" : "Technocratic Trough",
           color: "#fda4af",
           align: "left",
         },
@@ -839,8 +868,8 @@
           u: SQRT3_HALF + 0.08,
           v: -0.56,
           z: potentialElevation(0, 1, 0) * Z_SCALE - 0.06,
-          title: "p(DOOM)",
-          sub: "Gravity Well",
+          title: isPlain ? "DOOM" : "p(DOOM)",
+          sub: isPlain ? "Catastrophic Gravity Well" : "Gravity Well",
           color: "#fcd34d",
           align: "right",
         },
@@ -849,37 +878,58 @@
       ctx.save();
       for (const lp of labelPts) {
         const p = project3D(lp.u, lp.v, lp.z, cssW, cssH);
-        const x = clamp(p.sx, lp.align === "left" ? 8 : lp.align === "center" ? 60 : 88, cssW - (lp.align === "right" ? 8 : lp.align === "center" ? 60 : 88));
-        const y = clamp(p.sy, 18, cssH - 24);
+        const x = clamp(p.sx, lp.align === "left" ? 12 : lp.align === "center" ? 72 : 108, cssW - (lp.align === "right" ? 12 : lp.align === "center" ? 72 : 108));
+        const y = clamp(p.sy, 22, cssH - 28);
         ctx.textAlign = lp.align;
-        ctx.font = "700 11.5px 'JetBrains Mono', monospace";
+        ctx.font = isPlain
+          ? "700 12.5px 'Space Grotesk', Inter, sans-serif"
+          : "700 11.5px 'JetBrains Mono', monospace";
         ctx.fillStyle = lp.color;
         ctx.fillText(lp.title, x, y);
-        ctx.font = "500 10px 'JetBrains Mono', monospace";
-        ctx.fillStyle = "rgba(203, 213, 225, 0.72)";
-        ctx.fillText(lp.sub, x, y + 13);
+        ctx.font = isPlain
+          ? "500 10.5px 'Inter', -apple-system, sans-serif"
+          : "500 10px 'JetBrains Mono', monospace";
+        ctx.fillStyle = "rgba(203, 213, 225, 0.74)";
+        ctx.fillText(lp.sub, x, y + 14);
       }
       ctx.restore();
 
-      // Compact p(zoo) Overlay HUD Pill anchored in top-left open sky (never collides with p(ABUNDANCE) apex)
+      // Compact p(zoo) Overlay HUD Pill anchored in top-left open sky (never collides with Abundance apex)
       if (zooOverlay && !hoveredId) {
-        const badgeTxt = cliffActive
-          ? `p(zoo) BREACH \u00b7 \u03c6=${Math.round(zooPhi * 100)}%`
-          : `p(zoo) SAFE \u00b7 C=${ratchet.capacity_c.toFixed(2)}`;
+        const agencyPct = Math.round(ratchet.capacity_c * 100);
+        const badgeTxt = isPlain
+          ? cliffActive
+            ? `Zoo Cliff Breached \u00b7 ${Math.round(zooPhi * 100)}% spillover`
+            : `Human Agency Safe \u00b7 ${agencyPct}%`
+          : cliffActive
+            ? `p(zoo) BREACH \u00b7 \u03c6=${Math.round(zooPhi * 100)}%`
+            : `p(zoo) SAFE \u00b7 C=${ratchet.capacity_c.toFixed(2)}`;
         ctx.save();
-        ctx.font = "700 9.5px 'JetBrains Mono', monospace";
-        const bw = ctx.measureText(badgeTxt).width + 14;
-        const bx = 8;
+        ctx.font = isPlain
+          ? "600 10.5px 'Inter', -apple-system, sans-serif"
+          : "700 9.5px 'JetBrains Mono', monospace";
+        const bw = ctx.measureText(badgeTxt).width + 16;
+        const bx = 10;
         ctx.fillStyle = cliffActive ? "rgba(34, 18, 6, 0.92)" : "rgba(10, 24, 28, 0.88)";
         ctx.strokeStyle = cliffActive ? "rgba(245, 158, 11, 0.78)" : "rgba(16, 185, 129, 0.55)";
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect(bx, 8, bw, 20, 5);
+        ctx.roundRect(bx, 10, bw, 22, 6);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = cliffActive ? "#fef08a" : "#6ee7b7";
         ctx.textAlign = "left";
-        ctx.fillText(badgeTxt, bx + 7, 21);
+        ctx.fillText(badgeTxt, bx + 8, 24.5);
+        ctx.restore();
+      }
+
+      // Subtle interactive hint in bottom-left until the user drags
+      if (!hasDragged && !hoveredId && cssW >= 360) {
+        ctx.save();
+        ctx.font = "500 10.5px 'Inter', -apple-system, sans-serif";
+        ctx.fillStyle = "rgba(148, 163, 184, 0.58)";
+        ctx.textAlign = "left";
+        ctx.fillText("Drag to spin 3D map \u00b7 Click any dot to inspect", 12, cssH - 10);
         ctx.restore();
       }
 
@@ -887,23 +937,27 @@
       if (hoveredId) {
         const hn = hitNodes.find((n) => n.id === hoveredId);
         if (hn) {
-          const text = `${hn.date} · ${hn.title.length > 42 ? `${hn.title.slice(0, 41)}…` : hn.title}`;
-          const stats = `O ${fmtPct(hn.state.p_orwell)} · D ${fmtPct(hn.state.p_doom)} · A ${fmtPct(hn.state.p_abundance)}`;
+          const text = `${hn.date} · ${hn.title.length > 46 ? `${hn.title.slice(0, 45)}…` : hn.title}`;
+          const stats = isPlain
+            ? `Orwell ${fmtPct(hn.state.p_orwell)} · Doom ${fmtPct(hn.state.p_doom)} · Abundance ${fmtPct(hn.state.p_abundance)}`
+            : `O ${fmtPct(hn.state.p_orwell)} · D ${fmtPct(hn.state.p_doom)} · A ${fmtPct(hn.state.p_abundance)}`;
           ctx.save();
-          ctx.font = "600 11px 'JetBrains Mono', monospace";
-          const tw = Math.min(cssW - 20, Math.max(ctx.measureText(text).width, ctx.measureText(stats).width) + 18);
-          ctx.fillStyle = "rgba(7, 9, 14, 0.90)";
+          ctx.font = isPlain
+            ? "600 11.5px 'Inter', -apple-system, sans-serif"
+            : "600 11px 'JetBrains Mono', monospace";
+          const tw = Math.min(cssW - 24, Math.max(ctx.measureText(text).width, ctx.measureText(stats).width) + 20);
+          ctx.fillStyle = "rgba(7, 9, 14, 0.92)";
           ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.roundRect(10, 10, tw, 38, 6);
+          ctx.roundRect(10, 10, tw, 40, 7);
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = "#eef3fb";
           ctx.textAlign = "left";
-          ctx.fillText(text, 18, 25);
+          ctx.fillText(text, 19, 26);
           ctx.fillStyle = "#94a3b8";
-          ctx.fillText(stats, 18, 40);
+          ctx.fillText(stats, 19, 42);
           ctx.restore();
         }
       }
@@ -944,7 +998,10 @@
       if (dragging) {
         const dx = ev.clientX - lastPtr.x;
         const dy = ev.clientY - lastPtr.y;
-        if (Math.abs(dx) + Math.abs(dy) > 2) dragMoved = true;
+        if (Math.abs(dx) + Math.abs(dy) > 2) {
+          dragMoved = true;
+          hasDragged = true;
+        }
         cam.yaw += dx * 0.0085;
         cam.pitch = clamp(cam.pitch + dy * 0.0075, 0.22, 1.38);
         lastPtr = { x: ev.clientX, y: ev.clientY };
@@ -1011,7 +1068,9 @@
       hoveredTimelineId,
       titleById,
       onSelect,
+      plainMode,
     } = opts;
+    const isPlain = Boolean(plainMode);
 
     const vA = { x: 230, y: 38 };
     const vO = { x: 58, y: 334 };
@@ -1116,14 +1175,19 @@
         parts.push(`<line x1="${x1}" y1="${yCh}" x2="${x2}" y2="${yCh}" stroke="${chevCol}" stroke-width="${cliffActive ? 2.1 : 1.3}" />`);
         parts.push(`<polygon points="${x2 + 2},${yCh} ${x2 - 5},${yCh - 4} ${x2 - 5},${yCh + 4}" fill="${chevCol}" />`);
       }
+      const spillTxt = isPlain
+        ? cliffActive
+          ? "ZOO-CLIFF SPILLWAY \u2192 DOOM"
+          : "ZOO-CLIFF ZONE (SAFE)"
+        : cliffActive
+          ? "p(zoo) SPILLWAY \u2192 DOOM"
+          : "p(zoo) CLIFF ZONE (SAFE)";
       parts.push(
-        `<text x="${vA.x}" y="${(pL.y + 15).toFixed(1)}" text-anchor="middle" fill="${cliffActive ? "#fef08a" : "#fcd34d"}" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">${
-          cliffActive ? "p(zoo) SPILLWAY \u2192 DOOM" : "p(zoo) CLIFF ZONE (SAFE)"
-        }</text>`
+        `<text x="${vA.x}" y="${(pL.y + 15).toFixed(1)}" text-anchor="middle" fill="${cliffActive ? "#fef08a" : "#fcd34d"}" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">${spillTxt}</text>`
       );
       if (cliffActive) {
         parts.push(
-          `<text x="${vA.x}" y="${(vA.y + 114).toFixed(1)}" text-anchor="middle" fill="#fda4af" font-size="9" font-weight="600" font-family="JetBrains Mono, monospace">Hysteresis Lock</text>`
+          `<text x="${vA.x}" y="${(vA.y + 114).toFixed(1)}" text-anchor="middle" fill="#fda4af" font-size="9" font-weight="600" font-family="Inter, sans-serif">${isPlain ? "Harder to reach Abundance" : "Hysteresis Lock"}</text>`
         );
       }
     }
@@ -1160,16 +1224,22 @@
 
     // Triangle border + vertex labels
     parts.push(`<polygon points="${vA.x},${vA.y} ${vO.x},${vO.y} ${vD.x},${vD.y}" fill="none" stroke="#334155" stroke-width="1.5" />`);
-    parts.push(`<text x="${vA.x}" y="22" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">p(ABUNDANCE)</text>`);
-    parts.push(`<text x="${vO.x - 4}" y="356" text-anchor="start" fill="#fda4af" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">p(ORWELL)</text>`);
-    parts.push(`<text x="${vD.x + 4}" y="356" text-anchor="end" fill="#fcd34d" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">p(DOOM) WELL</text>`);
+    const vFont = isPlain ? "Space Grotesk, Inter, sans-serif" : "JetBrains Mono, monospace";
+    parts.push(`<text x="${vA.x}" y="22" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700" font-family="${vFont}">${isPlain ? "ABUNDANCE" : "p(ABUNDANCE)"}</text>`);
+    parts.push(`<text x="${vO.x - 4}" y="356" text-anchor="start" fill="#fda4af" font-size="12" font-weight="700" font-family="${vFont}">${isPlain ? "ORWELL · CONTROL" : "p(ORWELL)"}</text>`);
+    parts.push(`<text x="${vD.x + 4}" y="356" text-anchor="end" fill="#fcd34d" font-size="12" font-weight="700" font-family="${vFont}">${isPlain ? "DOOM WELL" : "p(DOOM) WELL"}</text>`);
 
-    // Compact p(zoo) HUD chip anchored top-left clear of p(ABUNDANCE) apex
+    // Compact p(zoo) HUD chip anchored top-left clear of Abundance apex
     if (zooOverlay) {
-      const chipTxt = cliffActive
-        ? `p(zoo) BREACH \u00b7 \u03c6=${Math.round(zooPhi * 100)}%`
-        : `p(zoo) SAFE \u00b7 C=${ratchet.capacity_c.toFixed(2)}`;
-      const cw = chipTxt.length * 6.0 + 14;
+      const agencyPct = Math.round(ratchet.capacity_c * 100);
+      const chipTxt = isPlain
+        ? cliffActive
+          ? `Zoo Cliff Breached \u00b7 ${Math.round(zooPhi * 100)}%`
+          : `Agency Safe \u00b7 ${agencyPct}%`
+        : cliffActive
+          ? `p(zoo) BREACH \u00b7 \u03c6=${Math.round(zooPhi * 100)}%`
+          : `p(zoo) SAFE \u00b7 C=${ratchet.capacity_c.toFixed(2)}`;
+      const cw = chipTxt.length * (isPlain ? 5.8 : 6.0) + 16;
       const cx = 8;
       parts.push(
         `<rect x="${cx}" y="8" width="${cw.toFixed(1)}" height="20" rx="5" fill="${
@@ -1177,7 +1247,7 @@
         }" stroke="${cliffActive ? "rgba(245,158,11,0.78)" : "rgba(16,185,129,0.55)"}" stroke-width="1" />`
       );
       parts.push(
-        `<text x="${cx + 7}" y="21" fill="${cliffActive ? "#fef08a" : "#6ee7b7"}" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">${escapeHtml(chipTxt)}</text>`
+        `<text x="${cx + 8}" y="21" fill="${cliffActive ? "#fef08a" : "#6ee7b7"}" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">${escapeHtml(chipTxt)}</text>`
       );
     }
 
@@ -1207,8 +1277,8 @@
       }
     }
 
-    parts.push(`<circle cx="${pts[0].x.toFixed(1)}" cy="${pts[0].y.toFixed(1)}" r="4.8" fill="#07090e" stroke="#cbd5e1" stroke-width="1.8"><title>R0 starting prior</title></circle>`);
-    parts.push(`<text x="${(pts[0].x + 8).toFixed(1)}" y="${(pts[0].y + 4).toFixed(1)}" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono, monospace">R&#x2080;</text>`);
+    parts.push(`<circle cx="${pts[0].x.toFixed(1)}" cy="${pts[0].y.toFixed(1)}" r="4.8" fill="#07090e" stroke="#cbd5e1" stroke-width="1.8"><title>Starting baseline prior</title></circle>`);
+    parts.push(`<text x="${(pts[0].x + 8).toFixed(1)}" y="${(pts[0].y + 4).toFixed(1)}" fill="#94a3b8" font-size="10.5" font-family="${isPlain ? "Inter, sans-serif" : "JetBrains Mono, monospace"}">${isPlain ? "Start" : "R&#x2080;"}</text>`);
 
     const highlightId = hoveredTimelineId || selectedId;
     portfolio.trajectory.forEach((step, idx) => {
@@ -1234,7 +1304,18 @@
     }
     parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="12" fill="${cliffActive ? "rgba(245,158,11,0.28)" : hasDivergence ? `${branchColor}33` : "rgba(56,189,248,0.22)"}" />`);
     parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="5.8" fill="${cliffActive ? "#f59e0b" : branchColor}" stroke="#ffffff" stroke-width="1.8"${lastAttr}><title>${lastTip}</title></circle>`);
-    parts.push(`<text x="${(last.x + 11).toFixed(1)}" y="${(last.y + 4).toFixed(1)}" fill="${cliffActive ? "#fcd34d" : "#e0f2fe"}" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">${cliffActive ? "p(zoo)" : hasDivergence ? "What-If" : "Now"}</text>`);
+    const endTxt = isPlain
+      ? cliffActive
+        ? "Zoo Cliff"
+        : hasDivergence
+          ? "What-If"
+          : "Today"
+      : cliffActive
+        ? "p(zoo)"
+        : hasDivergence
+          ? "What-If"
+          : "Now";
+    parts.push(`<text x="${(last.x + 11).toFixed(1)}" y="${(last.y + 4).toFixed(1)}" fill="${cliffActive ? "#fcd34d" : "#e0f2fe"}" font-size="10.5" font-weight="700" font-family="${isPlain ? "Inter, sans-serif" : "JetBrains Mono, monospace"}">${endTxt}</text>`);
 
     svgEl.innerHTML = parts.join("");
     svgEl.querySelectorAll("[data-inst]").forEach((node) => {

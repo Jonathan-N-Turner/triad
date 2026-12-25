@@ -15,7 +15,7 @@
     classifyJurisdictionGroup,
   } = Engine;
 
-  const DESKTOP_BREAKPOINT_PX = 1340;
+  const DESKTOP_BREAKPOINT_PX = 1080;
 
   function tierLabel(code) {
     return TIER_LABELS[code] || code;
@@ -84,6 +84,8 @@
     lenses: [],
     activeView: "explorer",
     visualMode: "3d",
+    labMode: false,
+    telemetryOpen: false,
     assumptionsOpen: false,
     inspectorDrawerOpen: false,
     activeLensId: "balanced",
@@ -122,17 +124,27 @@
     playersSection: document.getElementById("playersSection"),
     backToExplorerBtn: document.getElementById("backToExplorerBtn"),
     datasetDigest: document.getElementById("datasetDigest"),
+    footerDigest: document.getElementById("footerDigest"),
     topProfileCount: document.getElementById("topProfileCount"),
     shareViewBtn: document.getElementById("shareViewBtn"),
+    modePlainBtn: document.getElementById("modePlainBtn"),
+    modeLabBtn: document.getElementById("modeLabBtn"),
+    liveVerdict: document.getElementById("liveVerdict"),
+    stageTitle: document.getElementById("stageTitle"),
+    stageSub: document.getElementById("stageSub"),
     jurButtons: document.getElementById("jurButtons"),
     meterO: document.getElementById("meterO"),
     meterD: document.getElementById("meterD"),
     meterA: document.getElementById("meterA"),
     meterS: document.getElementById("meterS"),
-    meterLabelO: document.getElementById("meterLabelO"),
-    meterLabelD: document.getElementById("meterLabelD"),
-    meterLabelA: document.getElementById("meterLabelA"),
-    meterLabelS: document.getElementById("meterLabelS"),
+    barO: document.getElementById("barO"),
+    barD: document.getElementById("barD"),
+    barA: document.getElementById("barA"),
+    barS: document.getElementById("barS"),
+    nameO: document.getElementById("nameO"),
+    nameD: document.getElementById("nameD"),
+    nameA: document.getElementById("nameA"),
+    nameS: document.getElementById("nameS"),
     valO: document.getElementById("valO"),
     valD: document.getElementById("valD"),
     valA: document.getElementById("valA"),
@@ -147,12 +159,18 @@
     activeCount: document.getElementById("activeCount"),
     mastheadProof: document.getElementById("mastheadProof"),
     zooOverlayBtn: document.getElementById("zooOverlayBtn"),
+    zooSwitchTitle: document.getElementById("zooSwitchTitle"),
     zooOverlayTag: document.getElementById("zooOverlayTag"),
     vizZooBtn: document.getElementById("vizZooBtn"),
     assumptionsToggleBtn: document.getElementById("assumptionsToggleBtn"),
     assumptionsModBadge: document.getElementById("assumptionsModBadge"),
     assumptionsCaret: document.getElementById("assumptionsCaret"),
     assumptionsDrawer: document.getElementById("assumptionsDrawer"),
+    telemetryToggleBtn: document.getElementById("telemetryToggleBtn"),
+    telemetryToggleLabel: document.getElementById("telemetryToggleLabel"),
+    telemetryDrawer: document.getElementById("telemetryDrawer"),
+    legendStartLabel: document.getElementById("legendStartLabel"),
+    legendNowLabel: document.getElementById("legendNowLabel"),
     lensLabel: document.getElementById("lensLabel"),
     lensDesc: document.getElementById("lensDesc"),
     lensButtons: document.getElementById("lensButtons"),
@@ -163,6 +181,7 @@
     ftLeverage: document.getElementById("ftLeverage"),
     ftDoomPull: document.getElementById("ftDoomPull"),
     capacityStrip: document.getElementById("capacityStrip"),
+    capTitle: document.getElementById("capTitle"),
     capVal: document.getElementById("capVal"),
     capBarRef: document.getElementById("capBarRef"),
     capRatchetQuickBtn: document.getElementById("capRatchetQuickBtn"),
@@ -351,6 +370,7 @@
     const params = new URLSearchParams();
     if (state.activeView === "players") params.set("view", "players");
     if (state.visualMode === "2d") params.set("viz", "2d");
+    if (state.labMode) params.set("mode", "lab");
     if (state.activeLensId !== "balanced") params.set("lens", state.activeLensId);
     if (state.jurisdictionSlice !== "ALL") params.set("jur", state.jurisdictionSlice);
     if (state.sortMode !== "newest") params.set("sort", state.sortMode);
@@ -386,6 +406,11 @@
 
     if (params.get("viz") === "2d") {
       state.visualMode = "2d";
+    }
+
+    if (params.get("mode") === "lab") {
+      state.labMode = true;
+      state.telemetryOpen = true;
     }
 
     const lens = params.get("lens");
@@ -482,50 +507,42 @@
     const poles = [
       {
         el: els.meterO,
-        lbl: els.meterLabelO,
+        bar: els.barO,
         val: finalState.p_orwell,
         prior: priorState.p_orwell,
         full: "Orwell",
-        short: "O",
       },
       {
         el: els.meterD,
-        lbl: els.meterLabelD,
+        bar: els.barD,
         val: finalState.p_doom,
         prior: priorState.p_doom,
         full: "Doom",
-        short: "D",
       },
       {
         el: els.meterA,
-        lbl: els.meterLabelA,
+        bar: els.barA,
         val: finalState.p_abundance,
         prior: priorState.p_abundance,
         full: "Abundance",
-        short: "A",
       },
       {
         el: els.meterS,
-        lbl: els.meterLabelS,
+        bar: els.barS,
         val: finalState.p_stasis,
         prior: priorState.p_stasis,
         full: "Stasis",
-        short: "S",
       },
     ];
 
     for (const p of poles) {
-      if (!p.el) continue;
-      p.el.style.width = `${(p.val * 100).toFixed(2)}%`;
-      p.el.title = `p(${p.full}): ${fmtPct(p.val)} (${fmtDeltaPts(p.val, p.prior)} vs prior ${fmtPct(p.prior)})`;
-      if (p.lbl) {
-        if (p.val >= 0.125) {
-          p.lbl.textContent = `${p.full} ${fmtPct(p.val)}`;
-        } else if (p.val >= 0.06) {
-          p.lbl.textContent = `${p.short} ${Math.round(p.val * 100)}%`;
-        } else {
-          p.lbl.textContent = "";
-        }
+      const pctStr = `${(p.val * 100).toFixed(2)}%`;
+      if (p.el) {
+        p.el.style.width = pctStr;
+        p.el.title = `p(${p.full}): ${fmtPct(p.val)} (${fmtDeltaPts(p.val, p.prior)} vs prior ${fmtPct(p.prior)})`;
+      }
+      if (p.bar) {
+        p.bar.style.width = pctStr;
       }
     }
   }
@@ -619,6 +636,7 @@
   function renderCapacityStrip(portfolio) {
     if (!els.capacityStrip || !portfolio || !portfolio.ratchet) return;
     const r = portfolio.ratchet;
+    const isLab = state.labMode;
     const capPct = Math.max(0, Math.min(100, r.capacity_c * 100));
     const barPct = Math.max(5, Math.min(95, r.c_bar * 100));
     const belowBar = r.capacity_c < r.c_bar;
@@ -627,12 +645,19 @@
     els.capacityStrip.classList.toggle("cliff-active", r.cliff_active);
     els.capacityStrip.classList.toggle("zoo-standby", r.enabled && !belowBar);
 
+    if (els.capTitle) {
+      els.capTitle.textContent = isLab ? "Capacity Index C" : "Human Agency Buffer";
+    }
     if (els.capVal) {
-      els.capVal.textContent = r.capacity_c.toFixed(3);
+      els.capVal.textContent = isLab ? r.capacity_c.toFixed(3) : `${Math.round(capPct)}%`;
       els.capVal.classList.toggle("danger", belowBar);
     }
     if (els.capBarRef) {
-      els.capBarRef.textContent = `/ ${r.c_bar.toFixed(2)}`;
+      els.capBarRef.textContent = isLab
+        ? `/ c\u0304 ${r.c_bar.toFixed(2)}`
+        : belowBar
+          ? `(below ${Math.round(barPct)}% cliff)`
+          : `(cliff at ${Math.round(barPct)}%)`;
     }
     if (els.capCliffZone) els.capCliffZone.style.width = `${barPct.toFixed(1)}%`;
     if (els.capThreshold) els.capThreshold.style.left = `${barPct.toFixed(1)}%`;
@@ -651,14 +676,28 @@
       els.zooOverlayBtn.classList.toggle("warn", belowBar && !r.enabled);
       els.zooOverlayBtn.setAttribute("aria-pressed", r.enabled ? "true" : "false");
     }
+    if (els.zooSwitchTitle) {
+      els.zooSwitchTitle.textContent = isLab ? "p(zoo) Ratchet" : "Simulate Zoo Cliff";
+    }
     if (els.zooOverlayTag) {
-      els.zooOverlayTag.textContent = r.cliff_active
-        ? `BREACH \u03c6=${Math.round(r.phi_zoo * 100)}%`
-        : r.enabled
-          ? "ON · SAFE"
-          : belowBar
-            ? "CLIFF!"
-            : "OFF";
+      const phiPct = Math.round(r.phi_zoo * 100);
+      if (isLab) {
+        els.zooOverlayTag.textContent = r.cliff_active
+          ? `BREACH \u03c6=${phiPct}%`
+          : r.enabled
+            ? "ON · SAFE"
+            : belowBar
+              ? "CLIFF!"
+              : "OFF";
+      } else {
+        els.zooOverlayTag.textContent = r.cliff_active
+          ? `ON · ${phiPct}% SPILLOVER`
+          : r.enabled
+            ? "ON · SAFE"
+            : belowBar
+              ? "OFF · CLIFF CROSSED"
+              : "OFF";
+      }
     }
     if (els.vizZooBtn) {
       els.vizZooBtn.classList.toggle("active", r.enabled);
@@ -667,31 +706,24 @@
     }
     setHidden(els.zooLegendItem, !r.enabled);
 
-    if (els.capRatchetQuickBtn) {
-      els.capRatchetQuickBtn.className = "cap-status-btn";
-      if (r.cliff_active) {
-        els.capRatchetQuickBtn.classList.add("active");
-        els.capRatchetQuickBtn.textContent = `BREACH \u03c6=${Math.round(r.phi_zoo * 100)}%`;
-      } else if (r.enabled) {
-        els.capRatchetQuickBtn.classList.add("safe-on");
-        els.capRatchetQuickBtn.textContent = "p(zoo) ON · Safe";
-      } else if (belowBar) {
-        els.capRatchetQuickBtn.classList.add("warn");
-        els.capRatchetQuickBtn.textContent = "Cliff · Enable p(zoo)";
-      } else {
-        els.capRatchetQuickBtn.textContent = "Safe · p(zoo) OFF";
-      }
-      els.capRatchetQuickBtn.setAttribute("aria-pressed", r.enabled ? "true" : "false");
-    }
-
     if (els.capMeta) {
       const spillD = r.applied_w_d - r.raw_w_d;
-      const tail = r.cliff_active
-        ? ` · Spill +${spillD.toFixed(2)} \u2192 Doom`
-        : belowBar
-          ? " · Below c\u0304 (enable p(zoo) overlay to see breach)"
-          : " · Open weights & local silicon hold above c\u0304";
-      els.capMeta.textContent = `S+ ${r.sovereignty_plus.toFixed(2)} dike · E\u2212 ${r.erosion_minus.toFixed(2)} erosion${tail}`;
+      if (isLab) {
+        const tail = r.cliff_active
+          ? ` · Spill +${spillD.toFixed(2)} \u2192 Doom`
+          : belowBar
+            ? " · Below c\u0304 (enable p(zoo) to simulate breach)"
+            : " · Open weights & local silicon hold above c\u0304";
+        els.capMeta.textContent = `S+ ${r.sovereignty_plus.toFixed(2)} dike · E\u2212 ${r.erosion_minus.toFixed(2)} erosion${tail}`;
+      } else if (r.cliff_active) {
+        const zooOff = Engine.computeSimplex(r.raw_w_o, r.raw_w_d, r.raw_w_a, currentLens());
+        const dPts = ((portfolio.final.p_doom - zooOff.p_doom) * 100).toFixed(1);
+        els.capMeta.textContent = `Cliff breached: agency is below ${Math.round(barPct)}%, spilling +${dPts} pts from Control straight into Doom.`;
+      } else if (belowBar) {
+        els.capMeta.textContent = `Human agency fell below ${Math.round(barPct)}% — toggle Simulate Zoo Cliff to see the spillover into Doom.`;
+      } else {
+        els.capMeta.textContent = `Open-weight releases & local hardware keep agency safely above the ${Math.round(barPct)}% Zoo Cliff.`;
+      }
     }
 
     const showJump = !belowBar && state.jurisdictionSlice !== "US-FED";
@@ -770,6 +802,7 @@
       selectedId: state.selectedId,
       hoveredTimelineId: state.hoveredTimelineId,
       titleById,
+      plainMode: !state.labMode,
       onSelect: (id) => selectInstrument(id, { openDrawer: true, scrollRow: true }),
     };
     latestLandscapeContext = ctxOpts;
@@ -788,10 +821,10 @@
 
   function renderTimeline(portfolio) {
     if (!els.timelineSvg) return;
-    const W = 600;
-    const H = 190;
-    const padL = 38;
-    const padR = 16;
+    const W = 1120;
+    const H = 185;
+    const padL = 44;
+    const padR = 24;
     const padT = 14;
     const padB = 26;
     const innerW = W - padL - padR;
@@ -809,10 +842,10 @@
     }
 
     const states = [
-      { x: padL, label: "Prior", date: "Prior", id: null, state: portfolio.prior, capacity_c: null, cliff_active: false },
+      { x: padL, label: "Start", date: "Start", id: null, state: portfolio.prior, capacity_c: null, cliff_active: false },
       ...traj.map((t) => {
         const frac = (parseDayMs(t.date) - minMs) / (maxMs - minMs);
-        const x = padL + innerW * (0.06 + 0.94 * frac);
+        const x = padL + innerW * (0.04 + 0.96 * frac);
         return {
           x,
           label: t.date.slice(0, 7),
@@ -830,7 +863,7 @@
     for (const pct of [0, 0.25, 0.5, 0.75, 1.0]) {
       const y = padT + innerH * (1 - pct);
       parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1c2538" stroke-width="1" />`);
-      parts.push(`<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">${Math.round(pct * 100)}%</text>`);
+      parts.push(`<text x="${padL - 8}" y="${y + 3.5}" text-anchor="end" fill="#64748b" font-size="11" font-family="JetBrains Mono, monospace">${Math.round(pct * 100)}%</text>`);
     }
 
     // Shade Stage 4.5 Zoo-Cliff active zone on timeline when crossed
@@ -839,10 +872,11 @@
       const cx = firstCliff.x;
       const cw = Math.max(0, W - padR - cx);
       parts.push(`<rect x="${cx.toFixed(1)}" y="${padT}" width="${cw.toFixed(1)}" height="${innerH}" fill="rgba(245,158,11,0.10)" />`);
-      parts.push(`<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${H - padB}" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 3" />`);
-      const anchor = cx > W - padR - 95 ? "end" : "start";
-      const tx = cx > W - padR - 95 ? cx - 5 : cx + 5;
-      parts.push(`<text x="${tx.toFixed(1)}" y="${padT + 11}" text-anchor="${anchor}" fill="#fcd34d" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">Cliff C&lt;0.35</text>`);
+      parts.push(`<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${H - padB}" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4 3" />`);
+      const anchor = cx > W - padR - 140 ? "end" : "start";
+      const tx = cx > W - padR - 140 ? cx - 6 : cx + 6;
+      const cliffLbl = state.labMode ? "Cliff C<0.35" : "Zoo Cliff Crossed (<35%)";
+      parts.push(`<text x="${tx.toFixed(1)}" y="${padT + 13}" text-anchor="${anchor}" fill="#fcd34d" font-size="10.5" font-weight="700" font-family="${state.labMode ? "JetBrains Mono, monospace" : "Inter, sans-serif"}">${cliffLbl}</text>`);
     }
 
     const series = [
@@ -859,31 +893,31 @@
           return `${pt.x.toFixed(1)},${y.toFixed(1)}`;
         })
         .join(" ");
-      parts.push(`<polyline points="${coords}" fill="none" stroke="${s.color}" stroke-width="2.2" />`);
+      parts.push(`<polyline points="${coords}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round" />`);
     }
 
     if (traj.length > 0) {
       const startYear = Number(traj[0].date.slice(0, 4));
       const endYear = Number(traj[traj.length - 1].date.slice(0, 4));
-      parts.push(`<text x="${padL}" y="${H - 6}" text-anchor="start" fill="#8b9bb4" font-size="10" font-family="JetBrains Mono, monospace">Prior</text>`);
+      parts.push(`<text x="${padL}" y="${H - 6}" text-anchor="start" fill="#8b9bb4" font-size="11" font-family="JetBrains Mono, monospace">${state.labMode ? "Prior" : "Start"}</text>`);
       for (let yr = startYear; yr <= endYear; yr++) {
         const ms = parseDayMs(`${yr}-01-01`);
         if (ms >= minMs && ms <= maxMs) {
-          const x = padL + innerW * (0.06 + 0.94 * ((ms - minMs) / (maxMs - minMs)));
+          const x = padL + innerW * (0.04 + 0.96 * ((ms - minMs) / (maxMs - minMs)));
           parts.push(`<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H - padB}" stroke="#172033" stroke-width="1" stroke-dasharray="3 3" />`);
-          parts.push(`<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#8b9bb4" font-size="10" font-family="JetBrains Mono, monospace">${yr}</text>`);
+          parts.push(`<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#8b9bb4" font-size="11" font-family="JetBrains Mono, monospace">${yr}</text>`);
         }
       }
-      parts.push(`<text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="#8b9bb4" font-size="10" font-family="JetBrains Mono, monospace">${escapeHtml(traj[traj.length - 1].date.slice(0, 7))}</text>`);
+      parts.push(`<text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="#8b9bb4" font-size="11" font-family="JetBrains Mono, monospace">${escapeHtml(traj[traj.length - 1].date.slice(0, 7))}</text>`);
     }
 
     const focusId = state.hoveredTimelineId || state.selectedId;
     const focusPt = states.find((pt) => pt.id && pt.id === focusId);
     if (focusPt) {
-      parts.push(`<line x1="${focusPt.x.toFixed(1)}" y1="${padT}" x2="${focusPt.x.toFixed(1)}" y2="${H - padB}" stroke="rgba(56,189,248,0.6)" stroke-width="1.4" stroke-dasharray="3 2" />`);
+      parts.push(`<line x1="${focusPt.x.toFixed(1)}" y1="${padT}" x2="${focusPt.x.toFixed(1)}" y2="${H - padB}" stroke="rgba(56,189,248,0.65)" stroke-width="1.5" stroke-dasharray="3 2" />`);
       for (const s of series.slice(0, 3)) {
         const y = padT + innerH * (1 - focusPt.state[s.key]);
-        parts.push(`<circle cx="${focusPt.x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="${s.color}" stroke="#eef3fb" stroke-width="1.2" />`);
+        parts.push(`<circle cx="${focusPt.x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="${s.color}" stroke="#eef3fb" stroke-width="1.3" />`);
       }
     }
 
@@ -896,14 +930,19 @@
         const st = focusPt.state;
         const cTxt =
           typeof focusPt.capacity_c === "number"
-            ? ` &middot; <span class="${focusPt.capacity_c < 0.35 ? "pole-d" : "pole-a"}">C ${focusPt.capacity_c.toFixed(2)}</span>`
+            ? state.labMode
+              ? ` &middot; <span class="${focusPt.capacity_c < 0.35 ? "pole-d" : "pole-a"}">C ${focusPt.capacity_c.toFixed(2)}</span>`
+              : ` &middot; <span class="${focusPt.capacity_c < 0.35 ? "pole-d" : "pole-a"}">Agency ${Math.round(focusPt.capacity_c * 100)}%</span>`
             : "";
+        const metricsHtml = state.labMode
+          ? `<span class="pole-o">O ${fmtPct(st.p_orwell)}</span> &middot; <span class="pole-d">D ${fmtPct(st.p_doom)}</span> &middot; <span class="pole-a">A ${fmtPct(st.p_abundance)}</span>${cTxt}`
+          : `<span class="pole-o">Orwell ${fmtPct(st.p_orwell)}</span> &middot; <span class="pole-d">Doom ${fmtPct(st.p_doom)}</span> &middot; <span class="pole-a">Abundance ${fmtPct(st.p_abundance)}</span>${cTxt}`;
         els.timelineReadout.innerHTML = `
           <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:60%;"><strong>${escapeHtml(focusPt.date)}</strong> &middot; ${escapeHtml(focusPt.title)}</span>
-          <span><span class="pole-o">O ${fmtPct(st.p_orwell)}</span> &middot; <span class="pole-d">D ${fmtPct(st.p_doom)}</span> &middot; <span class="pole-a">A ${fmtPct(st.p_abundance)}</span>${cTxt}</span>
+          <span>${metricsHtml}</span>
         `;
       } else {
-        els.timelineReadout.innerHTML = `<span>Hover or click along the timeline to inspect how individual events moved the probabilities.</span>`;
+        els.timelineReadout.innerHTML = `<span>Hover or click along the timeline to see how individual events shifted the four outcomes.</span>`;
       }
     }
 
@@ -1055,9 +1094,15 @@
           else if (capRoles[m] === "erosion_minus") hasEro = true;
         }
       }
-      if (hasEro && hasSov) return '<span class="zoo-row-chip mixed" title="Feeds both Stage 4.5 Sovereignty S+ and Erosion E-">S+/E&minus;</span>';
-      if (hasEro) return '<span class="zoo-row-chip ero" title="Erodes Stage 4.5 p(zoo) Capacity Index (E-)">E&minus; p(zoo)</span>';
-      if (hasSov) return '<span class="zoo-row-chip sov" title="Reinforces Stage 4.5 Sovereignty Dike (S+)">S+ Dike</span>';
+      if (hasEro && hasSov) {
+        return `<span class="zoo-row-chip mixed" title="Both protects and erodes human agency (S+ / E-)">${state.labMode ? "S+/E&minus;" : "Mixed Agency"}</span>`;
+      }
+      if (hasEro) {
+        return `<span class="zoo-row-chip ero" title="Erodes human agency toward the Zoo Cliff (E-)">${state.labMode ? "E&minus; p(zoo)" : "Erodes Agency"}</span>`;
+      }
+      if (hasSov) {
+        return `<span class="zoo-row-chip sov" title="Protects independent human agency above the Zoo Cliff (S+)">${state.labMode ? "S+ Dike" : "Protects Agency"}</span>`;
+      }
       return "";
     };
 
@@ -1072,21 +1117,30 @@
               matchesJurisdictionSlice(rec);
             const selected = rec.id === state.selectedId;
             const modified = hasRecordOverride(rec);
+            const plainLean =
+              attr.dominant_lean === "Orwell"
+                ? "Control"
+                : attr.dominant_lean === "Doom"
+                  ? "Doom Risk"
+                  : attr.dominant_lean === "Abundance"
+                    ? "Abundance"
+                    : "Balanced";
+            const leanText = state.labMode ? attr.dominant_lean : plainLean;
             return `
               <div class="inst-row ${selected ? "selected" : ""} ${checked ? "" : "inactive"}" data-row="${escapeHtml(rec.id)}">
                 <input type="checkbox" class="inst-check" data-check="${escapeHtml(rec.id)}" ${state.enabledIds.has(rec.id) ? "checked" : ""} aria-label="Toggle ${escapeHtml(rec.title)}" />
                 <div class="inst-main">
-                  <div class="inst-title">${escapeHtml(rec.title)}${statusBadgeHtml(rec)}${polarityBadgeHtml(eff)}${modified ? '<span class="whatif-tag">What-If</span>' : ""}</div>
+                  <div class="inst-title">${escapeHtml(rec.title)}${statusBadgeHtml(rec)}${polarityBadgeHtml(eff)}${modified ? '<span class="whatif-tag">Edited</span>' : ""}</div>
                   <div class="inst-meta">
                     <span>${escapeHtml(rec.date)}</span>
                     <span class="jur-chip">${escapeHtml(rec.jurisdiction)}</span>
                     <span class="tier-chip">${escapeHtml(tierLabel(rec.tier))}</span>
                     ${recordZooChip(eff)}
-                    <span class="inst-nums"><span class="pole-o">O ${fmtSigned(attr.net_o, 2)}</span> &middot; <span class="pole-d">D ${fmtSigned(attr.net_d, 2)}</span> &middot; <span class="pole-a">A ${fmtSigned(attr.net_a, 2)}</span></span>
+                    <span class="inst-nums lab-only"><span class="pole-o">O ${fmtSigned(attr.net_o, 2)}</span> &middot; <span class="pole-d">D ${fmtSigned(attr.net_d, 2)}</span> &middot; <span class="pole-a">A ${fmtSigned(attr.net_a, 2)}</span></span>
                   </div>
                 </div>
                 <div class="inst-right">
-                  <span class="lean-pill lean-${escapeHtml(attr.dominant_lean)}">${escapeHtml(attr.dominant_lean)}</span>
+                  <span class="lean-pill lean-${escapeHtml(attr.dominant_lean)}">${escapeHtml(leanText)}</span>
                   ${impactBar3Html(attr)}
                 </div>
               </div>
@@ -1158,49 +1212,50 @@
 
         <div class="inst-status-actions">
           <button type="button" class="portfolio-state-btn" id="instActiveToggle"></button>
-          <button type="button" class="btn-inline-reset" id="instResetBtn" hidden>Reset What-If</button>
+          <button type="button" class="btn-inline-reset" id="instResetBtn" hidden>Reset Changes</button>
         </div>
 
         ${supersededNote}
         <div class="quote-box">&ldquo;${escapeHtml(baseRec.section_or_quote)}&rdquo;</div>
         <div class="falsifiable-line">
-          <strong>12-month falsifiable check:</strong> ${escapeHtml(baseRec.falsifiable_12m_indicator)}
+          <strong>12-month reality check:</strong> ${escapeHtml(baseRec.falsifiable_12m_indicator)}
         </div>
 
         <div class="whatif-section">
-          <div class="whatif-label">1. Active Clauses / Mechanisms (click to toggle ON / OFF)</div>
+          <div class="whatif-heading">What if this changed?</div>
+          <div class="whatif-label">1. Toggle clauses on or off</div>
           <div class="mech-pills" id="instMechPills">${mechButtons}</div>
 
           <div class="slider-box whatif-control" id="instScaleWrap">
             <label>
-              <span>2. Enforcement / Reversal (s)</span>
+              <span>2. Enforcement strength</span>
               <span id="instScaleVal"></span>
             </label>
-            <div class="polarity-presets" id="instScalePresets" role="group" aria-label="Enforcement scale presets">
-              <button type="button" class="polarity-preset" data-scale-preset="-1" title="Simulate repeal or court injunction (-1.00x)">Repeal -1&times;</button>
-              <button type="button" class="polarity-preset" data-scale-preset="-0.45" title="Simulate formal statutory postponement (-0.45x)">Delay -0.45&times;</button>
-              <button type="button" class="polarity-preset" data-scale-preset="0.5" title="Simulate diluted or partial enforcement (+0.50x)">Weaken +0.5&times;</button>
-              <button type="button" class="polarity-preset" data-scale-preset="1" title="Full enacted or published force (+1.00x)">Full +1&times;</button>
+            <div class="polarity-presets" id="instScalePresets" role="group" aria-label="Enforcement strength presets">
+              <button type="button" class="polarity-preset" data-scale-preset="-1" title="Simulate full repeal or court block (-1.00x)">Repealed</button>
+              <button type="button" class="polarity-preset" data-scale-preset="-0.45" title="Simulate formal postponement (-0.45x)">Delayed</button>
+              <button type="button" class="polarity-preset" data-scale-preset="0.5" title="Simulate watered-down enforcement (+0.50x)">Weakened</button>
+              <button type="button" class="polarity-preset" data-scale-preset="1" title="Full enacted or published force (+1.00x)">As Written</button>
             </div>
             <input type="range" id="instScale" min="-1" max="1" step="0.05" value="${curScale}" />
             <div class="slider-hint">
-              <span>-1.00 Repeal / Block</span>
-              <span>0.00 Muted</span>
-              <span>+1.00 Full Force</span>
+              <span>Repealed (-1&times;)</span>
+              <span>Neutral (0)</span>
+              <span>As Written (+1&times;)</span>
             </div>
           </div>
 
           <div class="whatif-control" id="instHorizonWrap">
             <div class="slider-box" id="instHorizonSliderWrap">
               <label>
-                <span>Delivery Delay (T)</span>
+                <span>Delivery Delay</span>
                 <span id="instHorizonVal"></span>
               </label>
               <input type="range" id="instHorizon" min="0" max="15" step="0.5" value="${eff.horizon_years}" />
               <div class="slider-hint">
-                <span>0 yr (Day-1)</span>
+                <span>Immediate</span>
                 <span class="live-math-chip" id="instHorizonRetention"></span>
-                <span>15 yr</span>
+                <span>15 yrs</span>
               </div>
             </div>
             <div class="context-fact-pill" id="instHorizonFactPill">
@@ -1211,24 +1266,27 @@
 
           <div class="slider-box whatif-control" id="instGatingWrap">
             <label>
-              <span>Access Conditionality / ID Gate (g)</span>
+              <span>ID / License Gate</span>
               <span id="instGatingVal"></span>
             </label>
             <input type="range" id="instGating" min="0" max="1" step="0.05" value="${eff.gating_index}" />
             <div class="slider-hint">
-              <span>0.00 Open</span>
+              <span>Open Access</span>
               <span class="live-math-chip pole-o" id="instGatingTransfer"></span>
-              <span>1.00 Mandatory ID / License Gate</span>
+              <span>Strict ID Gate</span>
             </div>
           </div>
         </div>
 
-        <table class="math-table">
-          <thead>
-            <tr><th>Calculation Stage</th><th>Orwell</th><th>Doom</th><th>Abundance</th></tr>
-          </thead>
-          <tbody id="instMathTbody"></tbody>
-        </table>
+        <details class="math-breakdown-details" id="instMathDetails" ${state.labMode ? "open" : ""}>
+          <summary>Step-by-step math breakdown</summary>
+          <table class="math-table">
+            <thead>
+              <tr><th>Stage</th><th>Orwell</th><th>Doom</th><th>Abundance</th></tr>
+            </thead>
+            <tbody id="instMathTbody"></tbody>
+          </table>
+        </details>
       `;
 
       els.inspectorBody.querySelectorAll("[data-mech]").forEach((btn) => {
@@ -1639,9 +1697,42 @@
     }
   }
 
+  function buildLiveVerdict(portfolio, activeCount, lens, zooOffState) {
+    const f = portfolio.final;
+    const r = portfolio.ratchet;
+    const sliceName =
+      state.jurisdictionSlice === "ALL"
+        ? "global policy and tech releases"
+        : state.jurisdictionSlice === "US-FED"
+          ? "US federal policy"
+          : state.jurisdictionSlice === "US-STATES"
+            ? "US state legislation"
+            : state.jurisdictionSlice === "EU"
+              ? "European Union regulation"
+              : state.jurisdictionSlice === "INTL"
+                ? "UK & international policy"
+                : "open tech & silicon releases";
+
+    const agencyPct = r ? Math.round(r.capacity_c * 100) : 100;
+    const cBarPct = r ? Math.round(r.c_bar * 100) : 35;
+
+    if (r && r.cliff_active && zooOffState) {
+      const dJump = ((f.p_doom - zooOffState.p_doom) * 100).toFixed(1);
+      return `In ${sliceName} (${activeCount} events), human agency falls to ${agencyPct}% (below the ${cBarPct}% Zoo Cliff), spilling +${dJump} pts from Control straight into Doom (${fmtPct(f.p_doom)}).`;
+    }
+    if (f.p_abundance >= f.p_orwell && f.p_abundance >= f.p_doom && f.p_abundance >= f.p_stasis) {
+      return `Across ${activeCount} ${sliceName}, open weights and hardware lift Abundance to ${fmtPct(f.p_abundance)} while keeping human agency strong at ${agencyPct}%.`;
+    }
+    if (r && r.capacity_c < r.c_bar) {
+      return `Across ${activeCount} ${sliceName}, policy leans ${fmtPct(f.p_orwell)} toward Control and human agency is only ${agencyPct}% — flip Simulate Zoo Cliff to watch the spillover.`;
+    }
+    return `Across ${activeCount} ${sliceName}, laws lean ${fmtPct(f.p_orwell)} toward Control — while global open-weight models still hold human agency safely at ${agencyPct}%.`;
+  }
+
   function render() {
     if (!state.bundle) return;
     const lens = currentLens();
+    const isLab = state.labMode;
     const options = {
       assumeEnacted: state.assumeEnacted,
       enableCoupling: state.enableCoupling,
@@ -1659,6 +1750,67 @@
         ? Engine.computeSimplex(r.raw_w_o, r.raw_w_d, r.raw_w_a, lens)
         : null;
 
+    if (els.appShell) {
+      els.appShell.setAttribute("data-mode", isLab ? "lab" : "plain");
+      els.appShell.setAttribute("data-jur", state.jurisdictionSlice);
+      els.appShell.setAttribute("data-lens", state.activeLensId);
+      els.appShell.setAttribute("data-p-orwell", f.p_orwell.toFixed(6));
+      els.appShell.setAttribute("data-p-doom", f.p_doom.toFixed(6));
+      els.appShell.setAttribute("data-p-abundance", f.p_abundance.toFixed(6));
+      els.appShell.setAttribute("data-p-stasis", f.p_stasis.toFixed(6));
+      els.appShell.setAttribute("data-capacity-c", r ? r.capacity_c.toFixed(6) : "1.000000");
+      els.appShell.setAttribute("data-zoo-enabled", r && r.enabled ? "true" : "false");
+      els.appShell.setAttribute("data-zoo-breach", r && r.cliff_active ? "true" : "false");
+      els.appShell.setAttribute("data-phi-zoo", r ? r.phi_zoo.toFixed(6) : "0.000000");
+      els.appShell.setAttribute("data-active-count", String(active.length));
+      els.appShell.setAttribute("data-bundle-sha256", state.bundle.dataset_sha256 || "");
+    }
+
+    // Machine-readable snapshot for automated agents inspecting live DOM state
+    window.TRIAD_STATE = Object.freeze({
+      dataset_sha256: state.bundle.dataset_sha256,
+      mode: isLab ? "lab" : "plain",
+      jurisdiction: state.jurisdictionSlice,
+      lens: state.activeLensId,
+      active_count: active.length,
+      final: f,
+      prior: p0,
+      ratchet: r,
+    });
+
+    document.querySelectorAll("[data-mode-btn]").forEach((btn) => {
+      const activeMode = btn.getAttribute("data-mode-btn") === (isLab ? "lab" : "plain");
+      btn.classList.toggle("active", activeMode);
+      btn.setAttribute("aria-pressed", activeMode ? "true" : "false");
+    });
+
+    const showTelemetry = isLab || state.telemetryOpen;
+    setHidden(els.telemetryDrawer, !showTelemetry);
+    if (els.telemetryToggleBtn) {
+      els.telemetryToggleBtn.setAttribute("aria-expanded", showTelemetry ? "true" : "false");
+    }
+    if (els.telemetryToggleLabel) {
+      els.telemetryToggleLabel.textContent = showTelemetry ? "Hide physics readout" : "Physics readout";
+    }
+    if (els.legendStartLabel) els.legendStartLabel.textContent = isLab ? "R\u2080 Prior" : "Start";
+    if (els.legendNowLabel) els.legendNowLabel.textContent = isLab ? "Now" : "Today";
+    if (els.stageTitle) {
+      els.stageTitle.textContent = isLab ? "Potential Terrain & Direction" : "The Future Gravity Map";
+    }
+    if (els.stageSub) {
+      els.stageSub.textContent = isLab
+        ? "4-stage deterministic simplex projection · Drag to orbit · Click any node to inspect"
+        : "Open tech climbs the green ridge toward Abundance; centralized restrictions pull down into Control & Doom.";
+    }
+    if (els.nameO) els.nameO.textContent = isLab ? "p(Orwell)" : "Orwell";
+    if (els.nameD) els.nameD.textContent = isLab ? "p(doom)" : "Doom";
+    if (els.nameA) els.nameA.textContent = isLab ? "p(Abundance)" : "Abundance";
+    if (els.nameS) els.nameS.textContent = isLab ? "p(Stasis)" : "Stasis";
+
+    if (els.liveVerdict) {
+      els.liveVerdict.textContent = buildLiveVerdict(portfolio, active.length, lens, zooOffState);
+    }
+
     renderHorizonMeter(f, p0);
     renderGlobalSensitivity(active, attrById, lens);
 
@@ -1669,32 +1821,60 @@
     if (els.deltaO) els.deltaO.textContent = fmtDeltaPts(f.p_orwell, p0.p_orwell);
     if (els.deltaD) els.deltaD.textContent = fmtDeltaPts(f.p_doom, p0.p_doom);
     if (els.deltaA) els.deltaA.textContent = fmtDeltaPts(f.p_abundance, p0.p_abundance);
+
     if (els.cumO) {
-      els.cumO.textContent = zooOffState
-        ? `${fmtDeltaPts(f.p_orwell, zooOffState.p_orwell)} p(zoo) · W ${fmtSigned(f.cumulative_w_o, 2)}`
-        : `Net ${fmtSigned(f.cumulative_w_o, 2)} · prior ${fmtPct(p0.p_orwell)}`;
+      if (isLab) {
+        els.cumO.textContent = zooOffState
+          ? `${fmtDeltaPts(f.p_orwell, zooOffState.p_orwell)} p(zoo) · W ${fmtSigned(f.cumulative_w_o, 2)}`
+          : `Net W ${fmtSigned(f.cumulative_w_o, 2)} · prior ${fmtPct(p0.p_orwell)}`;
+      } else {
+        els.cumO.textContent = zooOffState
+          ? `${fmtDeltaPts(f.p_orwell, zooOffState.p_orwell)} redirected by Zoo Cliff into Doom`
+          : "Surveillance, licensing gates & compliance leverage";
+      }
     }
     if (els.cumD) {
-      els.cumD.textContent = zooOffState
-        ? `${fmtDeltaPts(f.p_doom, zooOffState.p_doom)} p(zoo) · W ${fmtSigned(f.cumulative_w_d, 2)}`
-        : `Net ${fmtSigned(f.cumulative_w_d, 2)} · prior ${fmtPct(p0.p_doom)}`;
+      if (isLab) {
+        els.cumD.textContent = zooOffState
+          ? `${fmtDeltaPts(f.p_doom, zooOffState.p_doom)} p(zoo) · W ${fmtSigned(f.cumulative_w_d, 2)}`
+          : `Net W ${fmtSigned(f.cumulative_w_d, 2)} · prior ${fmtPct(p0.p_doom)}`;
+      } else {
+        els.cumD.textContent = zooOffState
+          ? `${fmtDeltaPts(f.p_doom, zooOffState.p_doom)} spilled over from Zoo Cliff breach`
+          : "Irreversible loss of human control or systemic failure";
+      }
     }
     if (els.cumA) {
-      els.cumA.textContent = zooOffState
-        ? `${fmtDeltaPts(f.p_abundance, zooOffState.p_abundance)} p(zoo) · W ${fmtSigned(f.cumulative_w_a, 2)}`
-        : `Net ${fmtSigned(f.cumulative_w_a, 2)} · prior ${fmtPct(p0.p_abundance)}`;
+      if (isLab) {
+        els.cumA.textContent = zooOffState
+          ? `${fmtDeltaPts(f.p_abundance, zooOffState.p_abundance)} p(zoo) · W ${fmtSigned(f.cumulative_w_a, 2)}`
+          : `Net W ${fmtSigned(f.cumulative_w_a, 2)} · prior ${fmtPct(p0.p_abundance)}`;
+      } else {
+        els.cumA.textContent = zooOffState
+          ? `${fmtDeltaPts(f.p_abundance, zooOffState.p_abundance)} held back by low human agency`
+          : "Broad material & cognitive surplus with freedom intact";
+      }
     }
     if (els.dominantBadge) {
-      els.dominantBadge.textContent = r && r.cliff_active ? "p(zoo) Breach" : `Leaning ${f.dominant_pole}`;
+      els.dominantBadge.textContent =
+        r && r.cliff_active
+          ? isLab
+            ? "p(zoo) Breach"
+            : "Zoo Cliff Active"
+          : `Leaning ${f.dominant_pole}`;
     }
-    if (els.activeCount) els.activeCount.textContent = `${active.length} active · prior ${fmtPct(p0.p_stasis)}`;
+    if (els.activeCount) {
+      els.activeCount.textContent = isLab
+        ? `${active.length} active · prior ${fmtPct(p0.p_stasis)}`
+        : `Based on ${active.length} active real-world events`;
+    }
 
-    document.querySelectorAll(".horizon-stat.doom").forEach((el) => {
+    document.querySelectorAll(".horizon-stat.doom, .outcome-row.doom").forEach((el) => {
       el.classList.toggle("zoo-breach-stat", Boolean(r && r.cliff_active));
     });
 
     if (els.lensLabel) {
-      els.lensLabel.textContent = `Lens: ${lens.name}${state.jurisdictionSlice !== "ALL" ? ` · ${state.jurisdictionSlice}` : ""}`;
+      els.lensLabel.textContent = `${isLab ? "Lens" : "Perspective"}: ${lens.name}${state.jurisdictionSlice !== "ALL" ? ` · ${state.jurisdictionSlice}` : ""}`;
     }
     if (els.lensDesc) els.lensDesc.textContent = lens.description || "";
 
@@ -1727,6 +1907,8 @@
     renderTimeline(portfolio);
     renderLedger(lens, options, attrById);
     renderInspector(lens, options, attrById);
+    const mathDetails = document.getElementById("instMathDetails");
+    if (mathDetails && isLab) mathDetails.open = true;
     if (state.activeView === "players") {
       renderPlayers();
     }
@@ -1750,6 +1932,27 @@
         landscape3d.render(latestLandscapeContext);
       }
     });
+    document.querySelectorAll("[data-mode-btn]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextLab = btn.getAttribute("data-mode-btn") === "lab";
+        state.labMode = nextLab;
+        state.telemetryOpen = nextLab;
+        const mathDetails = document.getElementById("instMathDetails");
+        if (mathDetails) mathDetails.open = nextLab;
+        render();
+      });
+    });
+    if (els.telemetryToggleBtn) {
+      els.telemetryToggleBtn.addEventListener("click", () => {
+        if (state.labMode) {
+          state.labMode = false;
+          state.telemetryOpen = false;
+        } else {
+          state.telemetryOpen = !state.telemetryOpen;
+        }
+        render();
+      });
+    }
     document.querySelectorAll("[data-viz-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.visualMode = btn.getAttribute("data-viz-mode") === "2d" ? "2d" : "3d";
@@ -2117,9 +2320,9 @@
     state.enabledIds = defaultEnabledIds(bundle.records);
     state.selectedId = bundle.records.length ? bundle.records[bundle.records.length - 1].id : null;
 
-    if (els.datasetDigest) {
-      els.datasetDigest.textContent = `sha256: ${bundle.dataset_sha256.slice(0, 12)}`;
-    }
+    const shortHash = `sha256: ${bundle.dataset_sha256.slice(0, 12)}`;
+    if (els.datasetDigest) els.datasetDigest.textContent = shortHash;
+    if (els.footerDigest) els.footerDigest.textContent = shortHash;
     if (els.mastheadProof) {
       els.mastheadProof.textContent = `${bundle.record_count} primary-sourced laws, dockets, open-weight releases & signals · Deterministic Python\u2194JS math · Zero LLM-as-judge`;
     }
@@ -2134,7 +2337,7 @@
       const shortLensLabel = (l) => {
         if (l.id === "balanced") return "Balanced";
         if (l.id === "sovereignty") return "Sovereignty";
-        if (l.id === "safety_first") return "Safety-First";
+        if (l.id === "catastrophic_risk" || l.id === "safety_first") return "Safety-First";
         return l.name;
       };
       els.lensButtons.innerHTML = state.lenses
