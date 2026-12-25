@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class EvidenceTier(str, Enum):
@@ -45,6 +46,31 @@ class MechanismCode(str, Enum):
     ANTI_SURVEILLANCE_SOVEREIGNTY = "anti_surveillance_sovereignty"
     AUTONOMOUS_FRONTIER_CAPABILITY = "autonomous_frontier_capability"
     FRONTIER_COMPUTE_MONOCULTURE = "frontier_compute_monoculture"
+    FISCAL_TAX_BASE_UNTETHERING = "fiscal_tax_base_untethering"
+    HUMAN_REVIEW_EROSION_RSI = "human_review_erosion_rsi"
+
+
+class SourceChannel(str, Enum):
+    """Where the cited primary source was published."""
+
+    X_POST = "x_post"
+    CONGRESS_GOV = "congress_gov"
+    PRESS_RELEASE = "press_release"
+    EXECUTIVE_ORDER = "executive_order"
+    PAPER = "paper"
+    # Channels already present in the pre-v2 ledger that fit none of the five above.
+    GOVERNMENT_PUBLICATION = "government_publication"
+    ORGANIZATION_PUBLICATION = "organization_publication"
+    NEWS_REPORT = "news_report"
+
+
+_X_STATUS_URL = re.compile(r"^https://(?:www\.)?(?:x|twitter)\.com/[^/]+/status/(\d+)")
+
+
+def x_status_id_from_url(url: str) -> str | None:
+    """Return the numeric X status id embedded in a post URL, or None."""
+    match = _X_STATUS_URL.match(url)
+    return match.group(1) if match else None
 
 
 class InstrumentRecord(BaseModel):
@@ -87,6 +113,20 @@ class InstrumentRecord(BaseModel):
     target_effective_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     falsifiable_12m_indicator: str = Field(..., min_length=10, max_length=400)
     notes: str | None = Field(default=None, max_length=500)
+    # Provenance. Optional so existing drops still parse; the canonical ledger sets
+    # source_channel and date_read on every record, and the Neon seed refuses records without them.
+    source_channel: SourceChannel | None = None
+    date_read: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    x_status_id: str | None = Field(default=None, pattern=r"^\d+$")
+
+    @model_validator(mode="after")
+    def _x_status_matches_source(self) -> InstrumentRecord:
+        if self.x_status_id is not None:
+            if x_status_id_from_url(self.source_url) != self.x_status_id:
+                raise ValueError("x_status_id must match the status id in source_url")
+            if self.source_channel is not SourceChannel.X_POST:
+                raise ValueError("x_status_id requires source_channel 'x_post'")
+        return self
 
 
 class WorldviewLensModel(BaseModel):
@@ -117,6 +157,14 @@ class WorldviewLensModel(BaseModel):
     coupling_ad: float = 0.0
     coupling_aa: float = 0.0
     log_odds_gain: float = Field(default=1.15, gt=0.0, le=5.0)
+    # Stage 4.5 Zoo-Cliff Ratchet (OFF by default).
+    ratchet_enabled: bool = False
+    c_bar: float = Field(default=0.35, ge=0.05, le=0.95)
+    ratchet_kappa: float = Field(default=0.45, ge=0.0, le=2.0)
+    ratchet_eta: float = Field(default=0.65, ge=0.0, le=1.0)
+    ratchet_tau: float = Field(default=0.08, gt=0.0, le=1.0)
+    capacity_k: float = Field(default=1.25, gt=0.0, le=10.0)
+    capacity_m0: float = Field(default=0.35, ge=-5.0, le=5.0)
 
 
 LeanLabel = Literal["Orwell", "Doom", "Abundance", "Balanced"]

@@ -1,6 +1,7 @@
 {
-  "schema_version": "0.3.0",
-  "profile_count": 50,
+  "schema_version": "0.4.0",
+  "updated_at": "2026-12-24",
+  "profile_count": 76,
   "profiles_note": "Quotes are verbatim. label FACT = the player's own words or official page; REPORT = press report. lean_estimate is an editorial estimate, not fact. X handles checked with the X API.",
   "profiles": [
     {
@@ -842,13 +843,13 @@
     },
     {
       "id": "scott_wiener",
-      "name": "Scott Wiener (D-CA)",
+      "name": "Congressman-elect Scott Wiener (D-CA)",
       "type": "lawmaker",
       "group": "Lawmakers & officials",
-      "jurisdiction": "US-CA",
+      "jurisdiction": "US-CA / US federal",
       "role": "California State Senator; Congressman-elect for San Francisco (X bio)",
       "role_source": "https://x.com/Scott_Wiener",
-      "summary": "Author of SB 53, signed Sept 29, 2025. As representative-elect he called for a real federal regulator.",
+      "summary": "Author of SB 53, signed Sept 29, 2025. As Congressman-elect he is working on a federal proposal for a stringent compute cap.",
       "quotes": [
         {
           "text": "With this law, California is stepping up, once again, as a global leader on both technology innovation and safety,\u201d said Senator Wiener.",
@@ -861,6 +862,13 @@
           "url": "https://www.axios.com/2026/12/03/scott-wiener-rep-elect-ai",
           "date": "2026-12-03",
           "label": "REPORT"
+        },
+        {
+          "text": "We have no time to lose when it comes to getting ahead of severe AI risk. We\u2019re working on an aggressive legislative proposal to slow down frontier AI development with a stringent compute cap so safety can catch up.",
+          "url": "https://x.com/Scott_Wiener/status/2135792213590438188",
+          "date": "2026-12-23",
+          "label": "FACT",
+          "date_read": "2026-12-24"
         }
       ],
       "links": {
@@ -1146,6 +1154,693 @@
         "x": "https://x.com/AISecurityInst"
       },
       "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "bernie_sanders",
+      "name": "Sen. Bernie Sanders (I-VT)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Vermont (X bio)",
+      "role_source": "https://x.com/SenSanders",
+      "summary": "Calls on Congress to pause advanced AI and ban superintelligence.",
+      "quotes": [
+        {
+          "text": "There is a new story everyday about how AI could soon escape human control. According to a new report, Anthropic AI agents have been lying, cheating and hiding evidence from their creators. Congress must PAUSE advanced AI and BAN superintelligence before it's too late.",
+          "url": "https://x.com/SenSanders/status/2136167049626009681",
+          "date": "2026-12-24",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        },
+        {
+          "text": "The warnings are coming over and over again from the most knowledgeable people in AI. We MUST listen. The new Democratic majority must stand up to the Big Tech oligarchs, pause advanced AI and force the administration to negotiate a treaty with China to ban superintelligence.",
+          "url": "https://x.com/BernieSanders/status/2134386515488969056",
+          "date": "2026-12-19",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.sanders.senate.gov",
+        "x": "https://x.com/SenSanders"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "elizabeth_warren",
+      "name": "Sen. Elizabeth Warren (D-MA)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Massachusetts (X bio)",
+      "role_source": "https://x.com/SenWarren",
+      "summary": "Proposes four AI guardrails, including a ban on self-improving models and a new agency, and asks DOJ to scrutinize NVIDIA's planned Hugging Face purchase.",
+      "quotes": [
+        {
+          "text": "What could \"some guardrails\" on AI look like? Let's start here: - Stop advanced chips going to China - Liability for AI executives whose models hurt people - A ban on self-improving models -New agency to rein in Big Tech We can't do nothing while AI spirals out of control.",
+          "url": "https://x.com/SenWarren/status/2135156403606040930",
+          "date": "2026-12-21",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        },
+        {
+          "text": "NVIDIA already dominates the AI chip market. Now it wants to buy Hugging Face, a major platform for open-source models. This deal could give NVIDIA even more power to rig the marketplace in its favor. I\u2019m calling on DOJ to closely scrutinize this deal.",
+          "url": "https://x.com/SenWarren/status/2135022576888123876",
+          "date": "2026-12-21",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.warren.senate.gov",
+        "x": "https://x.com/SenWarren"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "chuck_schumer",
+      "name": "Sen. Chuck Schumer (D-NY)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from New York; Senate Democratic Leader (X bio)",
+      "role_source": "https://x.com/SenSchumer",
+      "summary": "Backs collective bargaining over workplace AI through the PRO Act.",
+      "quotes": [
+        {
+          "text": "Workers standing up for safe use of AI and quality jobs\u2014this is why Congress must pass the PRO Act. We need to expand collective bargaining power so that more workers who power our economy have a real voice in how AI is integrated into the workplace and our society. I stand with @NationalNurses.",
+          "url": "https://x.com/SenSchumer/status/2135768586593472967",
+          "date": "2026-12-23",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.schumer.senate.gov",
+        "x": "https://x.com/SenSchumer"
+      },
+      "lean_estimate": "Mixed (editorial estimate)"
+    },
+    {
+      "id": "mark_warner",
+      "name": "Sen. Mark Warner (D-VA)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Virginia; Vice Chairman of the Senate Intelligence Committee (X bio)",
+      "role_source": "https://x.com/MarkWarner",
+      "summary": "Says the Intelligence Committee will take on AI regulation and keep investigating NVIDIA.",
+      "quotes": [
+        {
+          "text": "When I lead the Intelligence Committee, we\u2019re taking on AI regulation, continuing to investigate NVIDIA, and a whole lot more.",
+          "url": "https://x.com/MarkWarner/status/2135731135489434032",
+          "date": "2026-12-23",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.warner.senate.gov",
+        "x": "https://x.com/MarkWarner"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "adam_schiff",
+      "name": "Sen. Adam Schiff (D-CA)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from California (X bio)",
+      "role_source": "https://x.com/SenAdamSchiff",
+      "summary": "Sponsor of the MONITOR Act (S. 5856); asks AI labs with Sen. Blackburn how they protect user data.",
+      "quotes": [
+        {
+          "text": "Americans are increasingly integrating AI into their daily lives. But recent privacy failures have shown us that companies have more to do to protect the privacy of users. @MarshaBlackburn and I are asking AI labs how they are prioritizing the data security of their users with the same urgency as they bring to developing powerful AI systems.",
+          "url": "https://x.com/SenAdamSchiff/status/2136178095606424001",
+          "date": "2026-12-24",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.schiff.senate.gov",
+        "x": "https://x.com/SenAdamSchiff"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "mark_kelly",
+      "name": "Sen. Mark Kelly (D-AZ)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Arizona (X bio)",
+      "role_source": "https://x.com/SenMarkKelly",
+      "summary": "Introduced three bills that would place federal examiners inside frontier AI companies with an emergency brake.",
+      "quotes": [
+        {
+          "text": "AI companies can't be allowed to police themselves. Today, I'm pushing to make sure we have real safeguards in place, real oversight, and real consequences when companies break the rules. If an AI model is unsafe, we need to be able to pull the emergency brake.",
+          "url": "https://x.com/SenMarkKelly/status/2133229170423656650",
+          "date": "2026-12-16",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.kelly.senate.gov",
+        "x": "https://x.com/SenMarkKelly"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "elissa_slotkin",
+      "name": "Sen. Elissa Slotkin (D-MI)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Michigan (X bio)",
+      "role_source": "https://x.com/ElissaSlotkin",
+      "summary": "Says AI cannot be left to the states alone and calls on Congress to act.",
+      "quotes": [
+        {
+          "text": "It cannot be left to just the states on AI. We need Congress to act.",
+          "url": "https://x.com/ElissaSlotkin/status/2134444461065126397",
+          "date": "2026-12-20",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.slotkin.senate.gov",
+        "x": "https://x.com/ElissaSlotkin"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "chris_van_hollen",
+      "name": "Sen. Chris Van Hollen (D-MD)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Maryland (X bio)",
+      "role_source": "https://x.com/ChrisVanHollen",
+      "summary": "Criticizes AI companies for selling unreleased frontier models to chosen buyers and calls for guardrails.",
+      "quotes": [
+        {
+          "text": "As their employees resign & warn about the dangers of these frontier models, AI giants are now reportedly looking to sell access to those powerful, unreleased models to select buyers they choose. Corporate greed shouldn\u2019t decide the safety of humanity. We need guardrails NOW.",
+          "url": "https://x.com/ChrisVanHollen/status/2135112074061820030",
+          "date": "2026-12-21",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.vanhollen.senate.gov",
+        "x": "https://x.com/ChrisVanHollen"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "josh_hawley",
+      "name": "Sen. Josh Hawley (R-MO)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Missouri (X bio)",
+      "role_source": "https://x.com/HawleyMO",
+      "summary": "Introduced a one-year AI data center moratorium and wants AI chatbots banned for kids.",
+      "quotes": [
+        {
+          "text": "Americans continue to bear the burden of ridiculous utility bills while Big Tech builds data centers in their backyards. I\u2019m introducing legislation for a one-year AI data center moratorium Families first. Profit second",
+          "url": "https://x.com/HawleyMO/status/2130747146441757050",
+          "date": "2026-12-09",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        },
+        {
+          "text": "Huge win for parents and kids. Now Google needs to commit to protecting kids online permanently. And Congress needs to pass my bill to ban AI chatbots for kids",
+          "url": "https://x.com/HawleyMO/status/2134020941877551154",
+          "date": "2026-12-18",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.hawley.senate.gov",
+        "x": "https://x.com/HawleyMO"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "tom_cotton",
+      "name": "Sen. Tom Cotton (R-AR)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Arkansas (X bio)",
+      "role_source": "https://x.com/SenTomCotton",
+      "summary": "Backs strict chip export controls alongside a bill supporting American open AI models.",
+      "quotes": [
+        {
+          "text": "America must not cede the open AI model space to Communist China. My bill would support American open AI model development and adoption to provide users a safe alternative.",
+          "url": "https://x.com/SenTomCotton/status/2131082685334335580",
+          "date": "2026-12-10",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        },
+        {
+          "text": "A revolting example of why the Export Controls Modernization Act is so badly needed to protect our best chips from reaching enemy hands. This bill will soon become law after passing both the House and the Senate unanimously.",
+          "url": "https://x.com/SenTomCotton/status/2135531675501072428",
+          "date": "2026-12-23",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.cotton.senate.gov",
+        "x": "https://x.com/SenTomCotton"
+      },
+      "lean_estimate": "Abundance, with export-control exception (editorial estimate)"
+    },
+    {
+      "id": "marsha_blackburn",
+      "name": "Sen. Marsha Blackburn (R-TN)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Tennessee (X bio)",
+      "role_source": "https://x.com/MarshaBlackburn",
+      "summary": "Investigated AI toy companies over children's data, sponsors the NO FAKES Act, and joined Sen. Schiff's data security inquiry to AI labs.",
+      "quotes": [
+        {
+          "text": "A teddy bear should never be a chatbot that collects your child\u2019s secrets. That\u2019s why I investigated several of these AI toy companies for putting our kids in harm\u2019s way. It\u2019s past time e-commerce platforms took action to protect our children.",
+          "url": "https://x.com/MarshaBlackburn/status/2131133360517074995",
+          "date": "2026-12-10",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        },
+        {
+          "text": "Taylor Swift is right: we need guardrails for AI, and the best way to protect our artists and creators would be to get my bipartisan NO FAKES Act passed and signed into law!",
+          "url": "https://x.com/MarshaBlackburn/status/2128207636298428638",
+          "date": "2026-12-02",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.blackburn.senate.gov",
+        "x": "https://x.com/MarshaBlackburn"
+      },
+      "lean_estimate": "Mixed (editorial estimate)"
+    },
+    {
+      "id": "lisa_blunt_rochester",
+      "name": "Sen. Lisa Blunt Rochester (D-DE)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Delaware (X bio)",
+      "role_source": "https://x.com/SenLBR",
+      "summary": "Co-introduced the Tax AI Data Centers Act and warns against testing AI in air traffic control at peak travel.",
+      "quotes": [
+        {
+          "text": "AI has real potential to be dangerous in Air Traffic Control situations. Testing this technology over the most busy travel time of the year is a massive risk. We need to know more before we trust it with our families's safety.",
+          "url": "https://x.com/SenLBR/status/2135766651832504493",
+          "date": "2026-12-23",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        },
+        {
+          "text": "Families and small businesses shouldn\u2019t have to foot the bill data centers and AI development. Proud to join @SenWarren and @RepSchneider to introduce the Tax AI Data Center Act to make sure the AI industry pays its fair share.",
+          "url": "https://x.com/SenLBR/status/2133586858378691021",
+          "date": "2026-12-17",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.bluntrochester.senate.gov",
+        "x": "https://x.com/SenLBR"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "hakeem_jeffries",
+      "name": "Rep. Hakeem Jeffries (D-NY)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Representative from Brooklyn; House Democratic leader (X bio)",
+      "role_source": "https://x.com/RepJeffries",
+      "summary": "Urges the President to sign the chip export bill that Congress passed unanimously.",
+      "quotes": [
+        {
+          "text": "Congress unanimously passed legislation to prevent the Chinese Communist Party and other adversaries from accessing advanced American chips. This is a commonsense measure designed to protect our national security. Sign. The. Bill.",
+          "url": "https://x.com/RepJeffries/status/2135762140606980259",
+          "date": "2026-12-23",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://jeffries.house.gov",
+        "x": "https://x.com/RepJeffries"
+      },
+      "lean_estimate": "Not estimated: only a chip export-control statement was verified"
+    },
+    {
+      "id": "ted_lieu",
+      "name": "Rep. Ted Lieu (D-CA)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "Member of Congress (X bio)",
+      "role_source": "https://x.com/tedlieu",
+      "summary": "Says Congress would override a veto of the chip export bills.",
+      "quotes": [
+        {
+          "text": "Dear @WhiteHouse: If trump exercises his veto on the AI chip export control bills, Congress will override him, again. Or Democrats will simply pass the same or even stronger bills after we gain control on January 3. Happy Holidays!",
+          "url": "https://x.com/tedlieu/status/2135527429825585358",
+          "date": "2026-12-23",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://lieu.house.gov",
+        "x": "https://x.com/tedlieu"
+      },
+      "lean_estimate": "Not estimated: only a chip export-control statement was verified"
+    },
+    {
+      "id": "ro_khanna",
+      "name": "Rep. Ro Khanna (D-CA)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Representative (X bio)",
+      "role_source": "https://x.com/RoKhanna",
+      "summary": "Compares frontier AI labs to nuclear labs that lack security clearances and vetting.",
+      "quotes": [
+        {
+          "text": "We've got frontier AI labs today that are more important than nuclear labs, and they have no security clearance and no vetting. This is crazy. We cannot wait until 2029 to act.",
+          "url": "https://x.com/RoKhanna/status/2134434131580719173",
+          "date": "2026-12-19",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://khanna.house.gov",
+        "x": "https://x.com/RoKhanna"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "lori_trahan",
+      "name": "Rep. Lori Trahan (D-MA)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Representative from Massachusetts' Third District (X bio)",
+      "role_source": "https://x.com/RepLoriTrahan",
+      "summary": "Released draft language for FRONTIER 2.0, covering risks such as recursive self-improvement.",
+      "quotes": [
+        {
+          "text": "AI is moving fast, and the safeguards to keep it in check aren't keeping up. The American people are right to demand action. Today, I released draft language for FRONTIER 2.0 to close those gaps and put real guardrails in place, including protections against emerging risks like recursive self-improvement.",
+          "url": "https://x.com/RepLoriTrahan/status/2133286466511892865",
+          "date": "2026-12-16",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://trahan.house.gov",
+        "x": "https://x.com/RepLoriTrahan"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "josh_gottheimer",
+      "name": "Rep. Josh Gottheimer (D-NJ)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Representative for NJ-5 (X bio)",
+      "role_source": "https://x.com/RepJoshG",
+      "summary": "Urges the President to sign the chip export bill passed 331-0 by the House.",
+      "quotes": [
+        {
+          "text": "We must protect our service members, our national security, our economic competitiveness, and, most importantly, our families. Mr. President, sign the bill.",
+          "url": "https://x.com/RepJoshG/status/2135791667022270632",
+          "date": "2026-12-23",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://gottheimer.house.gov",
+        "x": "https://x.com/RepJoshG"
+      },
+      "lean_estimate": "Not estimated: only a chip export-control statement was verified"
+    },
+    {
+      "id": "raja_krishnamoorthi",
+      "name": "Rep. Raja Krishnamoorthi (D-IL)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Representative for IL-08 (X bio)",
+      "role_source": "https://x.com/CongressmanRaja",
+      "summary": "Backs chip export controls, pre-release safety certification, embedded inspectors and kill switches.",
+      "quotes": [
+        {
+          "text": "We need real safeguards for advanced AI: government safety certification before models are released, inspectors embedded at leading AI labs, and kill switches to stop runaway AI systems and rogue agents.",
+          "url": "https://x.com/CongressmanRaja/status/2132838143153852819",
+          "date": "2026-12-15",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        },
+        {
+          "text": "Yesterday, I spoke on the House floor in support of the Export Controls Modernization Act, which includes provisions I spearheaded. It passed unanimously and will strengthen our national security by restricting the Chinese Communist Party\u2019s access to advanced AI chips.",
+          "url": "https://x.com/CongressmanRaja/status/2135839109931229467",
+          "date": "2026-12-23",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://krishnamoorthi.house.gov",
+        "x": "https://x.com/CongressmanRaja"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "jay_obernolte",
+      "name": "Rep. Jay Obernolte (R-CA)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Representative for California's 23rd District (X bio)",
+      "role_source": "https://x.com/JayObernolte",
+      "summary": "Wants a federal framework pairing transparency with accountability; co-led the Chip EQUIP Act.",
+      "quotes": [
+        {
+          "text": "As I discussed on CNN\u2019s AC360 this week, by ensuring that developers of advanced AI models are accountable for their safety plans, we can better protect Americans against evolving risks while allowing the positive applications of this technology to flourish.",
+          "url": "https://x.com/JayObernolte/status/2134696581513302316",
+          "date": "2026-12-20",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        },
+        {
+          "text": "This week, my bipartisan Chip EQUIP Act, which I co-led alongside Rep. Zoe Lofgren (CA-18), passed the House to strengthen our domestic semiconductor supply chain and protect American technological leadership.",
+          "url": "https://x.com/JayObernolte/status/2135912431981654336",
+          "date": "2026-12-24",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://obernolte.house.gov",
+        "x": "https://x.com/JayObernolte"
+      },
+      "lean_estimate": "Abundance (editorial estimate)"
+    },
+    {
+      "id": "greg_casar",
+      "name": "Rep. Greg Casar (D-TX)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Representative for TX-35 (X bio)",
+      "role_source": "https://x.com/RepCasar",
+      "summary": "Calls for a ban on recursive self-improvement and superintelligence, and has a bill to tax the biggest AI companies.",
+      "quotes": [
+        {
+          "text": "I\u2019m team we don\u2019t all wanna die. It\u2019s time to ban Recursive Self Improvement and Artificial Super Intelligence.",
+          "url": "https://x.com/RepCasar/status/2134758668113743952",
+          "date": "2026-12-20",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        },
+        {
+          "text": "Even the skeptics now agree: AI is slowing hiring for young workers. Companies that adopted AI coding tools cut hiring for technical roles by 29%. We can't wait for this to get worse. That's why I have a bill to tax the biggest AI companies and fund good jobs for working people.",
+          "url": "https://x.com/RepCasar/status/2135093987606446586",
+          "date": "2026-12-21",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://casar.house.gov",
+        "x": "https://x.com/RepCasar"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "yassamin_ansari",
+      "name": "Rep. Yassamin Ansari (D-AZ)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Representative for Arizona's Third District (X bio)",
+      "role_source": "https://x.com/RepYassamin",
+      "summary": "Calls for a pause on advanced AI and a ban on recursive self-improvement.",
+      "quotes": [
+        {
+          "text": "Timoth\u00e9e Chalamet is spot on. AI is the defining issue of our time and governments should be responding urgently. We need to pause advanced AI development, ban recursive self-improvement and artificial superintelligence. And that\u2019s the bare minimum.",
+          "url": "https://x.com/RepYassamin/status/2134796209617531172",
+          "date": "2026-12-20",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://ansari.house.gov",
+        "x": "https://x.com/RepYassamin"
+      },
+      "lean_estimate": "Doom (editorial estimate)"
+    },
+    {
+      "id": "john_hickenlooper",
+      "name": "Sen. John Hickenlooper (D-CO)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Colorado (X bio)",
+      "role_source": "https://x.com/SenatorHick",
+      "summary": "Pairs third-party evaluations and a possible self-improvement ban with support for open source.",
+      "quotes": [
+        {
+          "text": "We need action on AI safety. Third-party evaluations, promoting open-source, and a potential ban on recursive self-improvement must be top priorities next year.",
+          "url": "https://x.com/SenatorHick/status/2135483103938592927",
+          "date": "2026-12-22",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.hickenlooper.senate.gov",
+        "x": "https://x.com/SenatorHick"
+      },
+      "lean_estimate": "Mixed (editorial estimate)"
+    },
+    {
+      "id": "bill_foster",
+      "name": "Rep. Bill Foster (D-IL)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Representative for Illinois' 11th District (X bio)",
+      "role_source": "https://x.com/RepBillFoster",
+      "summary": "Says his chip security bill is headed to the President after a 331-0 House vote.",
+      "quotes": [
+        {
+          "text": "I've worked on this technology for most of my career. I understand the dangers of letting advanced AI chips end up in the wrong hands. Now, after a 331-0 vote in the House, my bill to address that is headed to the president's desk to become law.",
+          "url": "https://x.com/RepBillFoster/status/2135459315930538018",
+          "date": "2026-12-22",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://foster.house.gov",
+        "x": "https://x.com/RepBillFoster"
+      },
+      "lean_estimate": "Not estimated: only a chip export-control statement was verified"
+    },
+    {
+      "id": "sheldon_whitehouse",
+      "name": "Sen. Sheldon Whitehouse (D-RI)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Rhode Island (X bio)",
+      "role_source": "https://x.com/SenWhitehouse",
+      "summary": "Wants data centers to pay a pollution fee for their emissions.",
+      "quotes": [
+        {
+          "text": "We already hit the data centers for their connection costs (probably north of $40 billion) in BAAJA; next we need to pass my bill to hit them for their pollution costs. Zero reason they should not pay a pollution fee for their emissions.",
+          "url": "https://x.com/SenWhitehouse/status/2134329144452202738",
+          "date": "2026-12-19",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.whitehouse.senate.gov",
+        "x": "https://x.com/SenWhitehouse"
+      },
+      "lean_estimate": "Not estimated: only a data center cost statement was verified"
+    },
+    {
+      "id": "ed_markey",
+      "name": "Sen. Ed Markey (D-MA)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Massachusetts (X bio)",
+      "role_source": "https://x.com/SenMarkey",
+      "summary": "Voted against reauthorizing FISA and calls for surveillance reforms.",
+      "quotes": [
+        {
+          "text": "Keeping our country safe shouldn\u2019t be a blank check for sweeping surveillance. The American people deserve both privacy and safety. I voted NO on reauthorizing the Foreign Intelligence Surveillance Act and I\u2019ll keep fighting for real reforms.",
+          "url": "https://x.com/SenMarkey/status/2135052329820758362",
+          "date": "2026-12-21",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.markey.senate.gov",
+        "x": "https://x.com/SenMarkey"
+      },
+      "lean_estimate": "Orwell-concern / civil liberties (editorial estimate)"
+    },
+    {
+      "id": "rand_paul",
+      "name": "Sen. Rand Paul (R-KY)",
+      "type": "lawmaker",
+      "group": "Lawmakers & officials",
+      "jurisdiction": "US federal",
+      "role": "U.S. Senator from Kentucky (X bio)",
+      "role_source": "https://x.com/SenRandPaul",
+      "summary": "Opposes reauthorizing FISA Section 702 without reforms.",
+      "quotes": [
+        {
+          "text": "Now it\u2019s 2026, and Washington is once again demanding reauthorization of FISA Section 702 with no reforms. I will continue to fight a federal government that regards ordinary Americans as suspects rather than free citizens protected by the Constitution.",
+          "url": "https://x.com/SenRandPaul/status/2132869039135642046",
+          "date": "2026-12-15",
+          "label": "FACT",
+          "date_read": "2026-12-24"
+        }
+      ],
+      "links": {
+        "site": "https://www.paul.senate.gov",
+        "x": "https://x.com/SenRandPaul"
+      },
+      "lean_estimate": "Orwell-concern / civil liberties (editorial estimate)"
     },
     {
       "id": "apple",

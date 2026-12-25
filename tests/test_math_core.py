@@ -7,8 +7,11 @@ import pytest
 
 from engine.math_core import (
     DEFAULT_LENS,
+    MECHANISM_BASE_WEIGHTS,
     InstrumentInput,
     LensConfig,
+    capacity_contribution,
+    compute_ratchet,
     compute_simplex,
     project_portfolio,
     score_instrument,
@@ -294,3 +297,138 @@ def test_potential_surface_asymmetry_and_analytic_jacobian_match_finite_differen
 
 
 
+
+
+# ---------------------------------------------------------------------------
+# Stage 4.5 — Zoo-Cliff Ratchet
+# ---------------------------------------------------------------------------
+
+
+def _erosion_ledger(count: int) -> list[InstrumentInput]:
+    """An open-model release followed by enacted laws that erode human control."""
+    release = InstrumentInput("a_release", "2026-01-01", "enacted_law", ("open_weight_release",))
+    laws = [
+        InstrumentInput(
+            f"erosion_{i:02d}",
+            f"2026-02-{i + 1:02d}",
+            "enacted_law",
+            ("fiscal_tax_base_untethering", "human_review_erosion_rsi"),
+        )
+        for i in range(count)
+    ]
+    return [release, *laws]
+
+
+def test_new_mechanisms_and_ratchet_defaults_match_spec() -> None:
+    assert MECHANISM_BASE_WEIGHTS["fiscal_tax_base_untethering"] == (0.32, 0.06, -0.18)
+    assert MECHANISM_BASE_WEIGHTS["human_review_erosion_rsi"] == (0.10, 0.36, -0.12)
+    assert len(MECHANISM_BASE_WEIGHTS) == 17
+    lens = LensConfig()
+    assert lens.ratchet_enabled is False
+    assert (lens.c_bar, lens.ratchet_eta, lens.ratchet_kappa) == (0.35, 0.65, 0.45)
+    assert (lens.ratchet_tau, lens.capacity_k, lens.capacity_m0) == (0.08, 1.25, 0.35)
+
+
+def test_ratchet_off_leaves_weights_and_probabilities_untouched() -> None:
+    port = project_portfolio(_erosion_ledger(6), DEFAULT_LENS)
+    # Plain accumulation, as in the engine: sum() uses compensated addition on Python 3.12+.
+    raw_o = raw_d = raw_a = 0.0
+    for attr in port.attributions:
+        raw_o += attr.net_o
+        raw_d += attr.net_d
+        raw_a += attr.net_a
+    assert port.ratchet.enabled is False
+    assert port.ratchet.capacity_c < port.ratchet.c_bar  # C is still reported...
+    assert port.ratchet.cliff_active is False  # ...but the cliff never fires while off
+    assert port.final == compute_simplex(raw_o, raw_d, raw_a, DEFAULT_LENS)
+
+
+def test_compute_ratchet_matches_spec_equations_below_and_above_the_cliff() -> None:
+    lens = LensConfig(ratchet_enabled=True)
+    for s_plus, e_minus, below in ((3.0, 0.5, False), (0.2, 3.0, True)):
+        z = compute_ratchet(1.4, 0.3, 2.0, s_plus, e_minus, lens)
+        c = 1.0 / (1.0 + math.exp(1.25 * (e_minus - s_plus - 0.35)))
+        phi = 1.0 / (1.0 + math.exp((c - 0.35) / 0.08))
+        assert math.isclose(z.capacity_c, c, abs_tol=1e-12)
+        assert math.isclose(z.phi_zoo, phi, abs_tol=1e-12)
+        assert z.cliff_active is below
+        assert z.applied_w_o == 1.4
+        assert math.isclose(z.applied_w_a, 2.0 * (1.0 - 0.65 * phi), abs_tol=1e-12)
+        assert math.isclose(z.applied_w_d, 0.3 + 0.45 * 1.4 * phi, abs_tol=1e-12)
+
+
+def test_ratchet_edge_cases() -> None:
+    lens = LensConfig(ratchet_enabled=True)
+    # Exactly at the threshold the gate is half open and the cliff has not been crossed.
+    pressure = 0.35 + math.log(0.65 / 0.35) / 1.25
+    at_bar = compute_ratchet(1.0, 0.0, 1.0, 0.0, pressure, lens)
+    assert math.isclose(at_bar.capacity_c, 0.35, abs_tol=1e-12)
+    assert math.isclose(at_bar.phi_zoo, 0.5, abs_tol=1e-9)
+    # Negative cumulative Orwell never spills into Doom.
+    assert compute_ratchet(-1.0, 0.2, 1.0, 0.0, 5.0, lens).applied_w_d == 0.2
+    # Extreme inputs stay finite and inside [0, 1].
+    for s_plus, e_minus in ((0.0, 1e6), (1e6, 0.0)):
+        z = compute_ratchet(1.0, 1.0, 1.0, s_plus, e_minus, LensConfig(ratchet_tau=1e-6))
+        assert 0.0 <= z.capacity_c <= 1.0
+        assert 0.0 <= z.phi_zoo <= 1.0
+    empty = project_portfolio([], lens)
+    assert empty.final == empty.prior
+    assert empty.ratchet.cliff_active is False
+
+
+def test_ratchet_is_monotone_and_keeps_a_valid_simplex() -> None:
+    prev_c = 1.0
+    prev_phi = 0.0
+    crossed = False
+    for n in range(8):
+        ledger = _erosion_ledger(n)
+        off = project_portfolio(ledger, DEFAULT_LENS)
+        on = project_portfolio(ledger, DEFAULT_LENS, ratchet_enabled=True)
+        assert on.ratchet.capacity_c < prev_c
+        assert on.ratchet.phi_zoo > prev_phi
+        prev_c, prev_phi = on.ratchet.capacity_c, on.ratchet.phi_zoo
+        crossed = crossed or on.ratchet.cliff_active
+        assert on.ratchet.applied_w_d >= off.ratchet.applied_w_d
+        for point in on.trajectory:
+            s = point.state
+            total = s.p_orwell + s.p_doom + s.p_abundance + s.p_stasis
+            assert math.isclose(total, 1.0, abs_tol=1e-12)
+        if on.ratchet.cliff_active:
+            assert on.final.p_doom > off.final.p_doom
+    assert crossed
+
+
+def test_ratchet_is_order_invariant_and_override_beats_lens() -> None:
+    ledger = _erosion_ledger(5)
+    on_lens = LensConfig(ratchet_enabled=True)
+    fwd = project_portfolio(ledger, on_lens)
+    assert fwd == project_portfolio(list(reversed(ledger)), on_lens)
+    assert fwd.final == project_portfolio(ledger, DEFAULT_LENS, ratchet_enabled=True).final
+    off = project_portfolio(ledger, on_lens, ratchet_enabled=False)
+    assert off.final == project_portfolio(ledger, DEFAULT_LENS).final
+
+
+def test_sovereignty_capacity_is_discounted_but_erosion_is_not() -> None:
+    def pair(mechanism: str, horizon: float) -> tuple[float, float]:
+        return capacity_contribution(
+            InstrumentInput("x", "2026-01-01", "enacted_law", (mechanism,), horizon, 0.0, 1.0)
+        )
+
+    assert math.isclose(pair("open_weight_release", 5.0)[0], pair("open_weight_release", 0.0)[0] / 2)
+    assert pair("central_licensing_gate", 5.0) == pair("central_licensing_gate", 0.0)
+    assert pair("energy_permitting_expansion", 0.0) == (0.0, 0.0)
+    repealed = InstrumentInput(
+        "y", "2026-01-01", "enacted_law", ("central_licensing_gate",), effect_scale=-1.0
+    )
+    assert capacity_contribution(repealed) == (0.0, 0.0)
+
+
+def test_ratchet_parameters_are_validated() -> None:
+    with pytest.raises(ValueError):
+        LensConfig(c_bar=0.0)
+    with pytest.raises(ValueError):
+        LensConfig(ratchet_eta=1.5)
+    with pytest.raises(ValueError):
+        LensConfig(ratchet_kappa=-0.1)
+    with pytest.raises(ValueError):
+        LensConfig(ratchet_tau=0.0)
