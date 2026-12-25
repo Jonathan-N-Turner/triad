@@ -145,6 +145,10 @@
     cumA: document.getElementById("cumA"),
     dominantBadge: document.getElementById("dominantBadge"),
     activeCount: document.getElementById("activeCount"),
+    mastheadProof: document.getElementById("mastheadProof"),
+    zooOverlayBtn: document.getElementById("zooOverlayBtn"),
+    zooOverlayTag: document.getElementById("zooOverlayTag"),
+    vizZooBtn: document.getElementById("vizZooBtn"),
     assumptionsToggleBtn: document.getElementById("assumptionsToggleBtn"),
     assumptionsModBadge: document.getElementById("assumptionsModBadge"),
     assumptionsCaret: document.getElementById("assumptionsCaret"),
@@ -167,6 +171,8 @@
     capThreshold: document.getElementById("capThreshold"),
     capMarker: document.getElementById("capMarker"),
     capMeta: document.getElementById("capMeta"),
+    jumpUsCliffBtn: document.getElementById("jumpUsCliffBtn"),
+    zooLegendItem: document.getElementById("zooLegendItem"),
     branchLegendItem: document.getElementById("branchLegendItem"),
     simplexSvg: document.getElementById("simplexSvg"),
     timelineSvg: document.getElementById("timelineSvg"),
@@ -619,6 +625,7 @@
 
     els.capacityStrip.classList.toggle("cliff-warn", belowBar && !r.enabled);
     els.capacityStrip.classList.toggle("cliff-active", r.cliff_active);
+    els.capacityStrip.classList.toggle("zoo-standby", r.enabled && !belowBar);
 
     if (els.capVal) {
       els.capVal.textContent = r.capacity_c.toFixed(3);
@@ -638,19 +645,41 @@
       els.capMarker.classList.toggle("danger", belowBar);
     }
 
+    if (els.zooOverlayBtn) {
+      els.zooOverlayBtn.classList.toggle("active", r.enabled);
+      els.zooOverlayBtn.classList.toggle("breach", r.cliff_active);
+      els.zooOverlayBtn.classList.toggle("warn", belowBar && !r.enabled);
+      els.zooOverlayBtn.setAttribute("aria-pressed", r.enabled ? "true" : "false");
+    }
+    if (els.zooOverlayTag) {
+      els.zooOverlayTag.textContent = r.cliff_active
+        ? `BREACH \u03c6=${Math.round(r.phi_zoo * 100)}%`
+        : r.enabled
+          ? "ON · SAFE"
+          : belowBar
+            ? "CLIFF!"
+            : "OFF";
+    }
+    if (els.vizZooBtn) {
+      els.vizZooBtn.classList.toggle("active", r.enabled);
+      els.vizZooBtn.classList.toggle("breach", r.cliff_active);
+      els.vizZooBtn.setAttribute("aria-pressed", r.enabled ? "true" : "false");
+    }
+    setHidden(els.zooLegendItem, !r.enabled);
+
     if (els.capRatchetQuickBtn) {
       els.capRatchetQuickBtn.className = "cap-status-btn";
       if (r.cliff_active) {
         els.capRatchetQuickBtn.classList.add("active");
-        els.capRatchetQuickBtn.textContent = `ZOO CLIFF ON (\u03c6=${Math.round(r.phi_zoo * 100)}%)`;
+        els.capRatchetQuickBtn.textContent = `p(zoo) BREACH (\u03c6=${Math.round(r.phi_zoo * 100)}%)`;
       } else if (r.enabled) {
         els.capRatchetQuickBtn.classList.add("safe-on");
-        els.capRatchetQuickBtn.textContent = "Ratchet ON · Safe";
+        els.capRatchetQuickBtn.textContent = "p(zoo) ON · Safe";
       } else if (belowBar) {
         els.capRatchetQuickBtn.classList.add("warn");
-        els.capRatchetQuickBtn.textContent = "Cliff Crossed · Enable Ratchet";
+        els.capRatchetQuickBtn.textContent = "Cliff Crossed · Enable p(zoo)";
       } else {
-        els.capRatchetQuickBtn.textContent = "Safe Margin · Ratchet OFF";
+        els.capRatchetQuickBtn.textContent = "Safe Margin · p(zoo) OFF";
       }
       els.capRatchetQuickBtn.setAttribute("aria-pressed", r.enabled ? "true" : "false");
     }
@@ -660,10 +689,13 @@
       const tail = r.cliff_active
         ? ` · Spill +${spillD.toFixed(2)} \u2192 Doom`
         : belowBar
-          ? " · Below c\u0304 (click pill to engage Stage 4.5)"
-          : " · Open weights & local hardware hold above c\u0304";
-      els.capMeta.textContent = `S+ ${r.sovereignty_plus.toFixed(2)} sovereignty · E\u2212 ${r.erosion_minus.toFixed(2)} erosion${tail}`;
+          ? " · Below c\u0304 (enable p(zoo) overlay to see breach)"
+          : " · Open weights & local silicon hold above c\u0304";
+      els.capMeta.textContent = `S+ ${r.sovereignty_plus.toFixed(2)} dike · E\u2212 ${r.erosion_minus.toFixed(2)} erosion${tail}`;
     }
+
+    const showJump = !belowBar && state.jurisdictionSlice !== "US-FED";
+    setHidden(els.jumpUsCliffBtn, !showJump);
   }
 
   function renderFieldTelemetry(portfolio, lens) {
@@ -1012,6 +1044,23 @@
       els.ledgerStats.textContent = `${activeTotal} active / ${sliceTotal} in slice`;
     }
 
+    const capRoles = Engine.MECHANISM_CAPACITY_ROLES || {};
+    const recordZooChip = (recObj) => {
+      let hasSov = false;
+      let hasEro = false;
+      const effScale = recObj.effect_scale === undefined || recObj.effect_scale === null ? 1.0 : Number(recObj.effect_scale);
+      if (effScale > 0) {
+        for (const m of recObj.mechanisms || []) {
+          if (capRoles[m] === "sovereignty_plus") hasSov = true;
+          else if (capRoles[m] === "erosion_minus") hasEro = true;
+        }
+      }
+      if (hasEro && hasSov) return '<span class="zoo-row-chip mixed" title="Feeds both Stage 4.5 Sovereignty S+ and Erosion E-">S+/E&minus;</span>';
+      if (hasEro) return '<span class="zoo-row-chip ero" title="Erodes Stage 4.5 p(zoo) Capacity Index (E-)">E&minus; p(zoo)</span>';
+      if (hasSov) return '<span class="zoo-row-chip sov" title="Reinforces Stage 4.5 Sovereignty Dike (S+)">S+ Dike</span>';
+      return "";
+    };
+
     els.ledgerList.innerHTML = visible.length
       ? visible
           .map((rec) => {
@@ -1032,6 +1081,7 @@
                     <span>${escapeHtml(rec.date)}</span>
                     <span class="jur-chip">${escapeHtml(rec.jurisdiction)}</span>
                     <span class="tier-chip">${escapeHtml(tierLabel(rec.tier))}</span>
+                    ${recordZooChip(eff)}
                     <span class="inst-nums"><span class="pole-o">O ${fmtSigned(attr.net_o, 2)}</span> &middot; <span class="pole-d">D ${fmtSigned(attr.net_d, 2)}</span> &middot; <span class="pole-a">A ${fmtSigned(attr.net_a, 2)}</span></span>
                   </div>
                 </div>
@@ -1603,6 +1653,11 @@
 
     const f = portfolio.final;
     const p0 = portfolio.prior;
+    const r = portfolio.ratchet;
+    const zooOffState =
+      r && r.cliff_active
+        ? Engine.computeSimplex(r.raw_w_o, r.raw_w_d, r.raw_w_a, lens)
+        : null;
 
     renderHorizonMeter(f, p0);
     renderGlobalSensitivity(active, attrById, lens);
@@ -1614,11 +1669,30 @@
     if (els.deltaO) els.deltaO.textContent = fmtDeltaPts(f.p_orwell, p0.p_orwell);
     if (els.deltaD) els.deltaD.textContent = fmtDeltaPts(f.p_doom, p0.p_doom);
     if (els.deltaA) els.deltaA.textContent = fmtDeltaPts(f.p_abundance, p0.p_abundance);
-    if (els.cumO) els.cumO.textContent = `Net shift ${fmtSigned(f.cumulative_w_o)} · prior ${fmtPct(p0.p_orwell)}`;
-    if (els.cumD) els.cumD.textContent = `Net shift ${fmtSigned(f.cumulative_w_d)} · prior ${fmtPct(p0.p_doom)}`;
-    if (els.cumA) els.cumA.textContent = `Net shift ${fmtSigned(f.cumulative_w_a)} · prior ${fmtPct(p0.p_abundance)}`;
-    if (els.dominantBadge) els.dominantBadge.textContent = `Leaning ${f.dominant_pole}`;
+    if (els.cumO) {
+      els.cumO.textContent = zooOffState
+        ? `${fmtDeltaPts(f.p_orwell, zooOffState.p_orwell)} via p(zoo) · Net ${fmtSigned(f.cumulative_w_o)}`
+        : `Net shift ${fmtSigned(f.cumulative_w_o)} · prior ${fmtPct(p0.p_orwell)}`;
+    }
+    if (els.cumD) {
+      els.cumD.textContent = zooOffState
+        ? `${fmtDeltaPts(f.p_doom, zooOffState.p_doom)} via p(zoo) · Net ${fmtSigned(f.cumulative_w_d)}`
+        : `Net shift ${fmtSigned(f.cumulative_w_d)} · prior ${fmtPct(p0.p_doom)}`;
+    }
+    if (els.cumA) {
+      els.cumA.textContent = zooOffState
+        ? `${fmtDeltaPts(f.p_abundance, zooOffState.p_abundance)} via p(zoo) · Net ${fmtSigned(f.cumulative_w_a)}`
+        : `Net shift ${fmtSigned(f.cumulative_w_a)} · prior ${fmtPct(p0.p_abundance)}`;
+    }
+    if (els.dominantBadge) {
+      els.dominantBadge.textContent = r && r.cliff_active ? "p(zoo) Breach" : `Leaning ${f.dominant_pole}`;
+    }
     if (els.activeCount) els.activeCount.textContent = `${active.length} active · prior ${fmtPct(p0.p_stasis)}`;
+
+    document.querySelectorAll(".horizon-stat.doom").forEach((el) => {
+      el.classList.toggle("zoo-breach-stat", Boolean(r && r.cliff_active));
+    });
+
     if (els.lensLabel) {
       els.lensLabel.textContent = `Lens: ${lens.name}${state.jurisdictionSlice !== "ALL" ? ` · ${state.jurisdictionSlice}` : ""}`;
     }
@@ -1634,6 +1708,14 @@
         b.classList.toggle("active", b.getAttribute("data-jur") === state.jurisdictionSlice);
       });
     }
+    document.querySelectorAll("[data-spotlight]").forEach((b) => {
+      const sp = b.getAttribute("data-spotlight");
+      const match =
+        (sp === "global" && state.jurisdictionSlice === "ALL" && !state.ratchetEnabled) ||
+        (sp === "us-zoo" && state.jurisdictionSlice === "US-FED" && state.ratchetEnabled) ||
+        (sp === "open-tech" && state.jurisdictionSlice === "GLOBAL");
+      b.classList.toggle("active", match);
+    });
     document.querySelectorAll("[data-filter]").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-filter") === state.filterMode);
     });
@@ -1682,6 +1764,37 @@
     document.querySelectorAll("[data-view-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         setView(btn.getAttribute("data-view-tab"));
+      });
+    });
+
+    const setRatchet = (nextVal) => {
+      state.ratchetEnabled = Boolean(nextVal);
+      if (els.toggleRatchet) els.toggleRatchet.checked = state.ratchetEnabled;
+      render();
+    };
+
+    document.querySelectorAll("[data-spotlight]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sp = btn.getAttribute("data-spotlight");
+        state.activeLensId = "balanced";
+        state.halfLifeOverride = null;
+        state.betaOverride = null;
+        state.includeSignals = true;
+        state.enableCoupling = true;
+        state.assumeEnacted = false;
+        if (els.toggleSignals) els.toggleSignals.checked = true;
+        if (els.toggleCoupling) els.toggleCoupling.checked = true;
+        if (els.toggleAssumeEnacted) els.toggleAssumeEnacted.checked = false;
+        if (sp === "us-zoo") {
+          state.jurisdictionSlice = "US-FED";
+          setRatchet(true);
+        } else if (sp === "open-tech") {
+          state.jurisdictionSlice = "GLOBAL";
+          setRatchet(false);
+        } else {
+          state.jurisdictionSlice = "ALL";
+          setRatchet(false);
+        }
       });
     });
 
@@ -1737,15 +1850,28 @@
     }
     if (els.toggleRatchet) {
       els.toggleRatchet.addEventListener("change", () => {
-        state.ratchetEnabled = els.toggleRatchet.checked;
-        render();
+        setRatchet(els.toggleRatchet.checked);
+      });
+    }
+    if (els.zooOverlayBtn) {
+      els.zooOverlayBtn.addEventListener("click", () => {
+        setRatchet(!state.ratchetEnabled);
+      });
+    }
+    if (els.vizZooBtn) {
+      els.vizZooBtn.addEventListener("click", () => {
+        setRatchet(!state.ratchetEnabled);
       });
     }
     if (els.capRatchetQuickBtn) {
       els.capRatchetQuickBtn.addEventListener("click", () => {
-        state.ratchetEnabled = !state.ratchetEnabled;
-        if (els.toggleRatchet) els.toggleRatchet.checked = state.ratchetEnabled;
-        render();
+        setRatchet(!state.ratchetEnabled);
+      });
+    }
+    if (els.jumpUsCliffBtn) {
+      els.jumpUsCliffBtn.addEventListener("click", () => {
+        state.jurisdictionSlice = "US-FED";
+        setRatchet(true);
       });
     }
     if (els.halfLifeSlider) {
@@ -1993,6 +2119,9 @@
 
     if (els.datasetDigest) {
       els.datasetDigest.textContent = `sha256: ${bundle.dataset_sha256.slice(0, 12)}`;
+    }
+    if (els.mastheadProof) {
+      els.mastheadProof.textContent = `${bundle.record_count} primary-sourced laws, dockets, open-weight releases & signals · Deterministic Python\u2194JS math · Zero LLM-as-judge`;
     }
     const initialProfCount = String(
       bundle.profile_count || (Array.isArray(bundle.profiles) ? bundle.profiles.length : 0)

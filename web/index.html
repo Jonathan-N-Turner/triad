@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=13" />
+  <link rel="stylesheet" href="./styles.css?v=14" />
 </head>
 <body>
   <div class="app-frame" id="appShell" data-view="explorer">
@@ -46,6 +46,33 @@
 
     <!-- ── WORKSPACE 1: LIVE EXPLORER ───────────────────────────────── -->
     <main id="explorerWorkspace" class="view-panel active">
+      <!-- Compact Editorial Masthead & One-Click Empirical Spotlights -->
+      <section class="masthead-strip" aria-label="TRIAD thesis and live empirical spotlights">
+        <div class="masthead-inner">
+          <div class="masthead-copy">
+            <div class="masthead-title">Fact-Anchored AI &amp; Sovereignty Trajectory Engine</div>
+            <div class="masthead-sub" id="mastheadProof">
+              137 primary-sourced laws, dockets, open-weight releases &amp; signals &middot; Deterministic Python&harr;JS math &middot; Zero LLM-as-judge
+            </div>
+          </div>
+          <div class="spotlight-group" role="group" aria-label="Live empirical spotlights">
+            <span class="selector-label hide-mobile">Explore</span>
+            <button class="spotlight-btn active" type="button" data-spotlight="global" title="All Global ledger: open weights keep Capacity C = 0.90 safely above the Zoo Cliff">
+              <span class="sp-name">Global Ledger</span>
+              <span class="sp-meta">C 0.90 Safe</span>
+            </button>
+            <button class="spotlight-btn spotlight-zoo" type="button" data-spotlight="us-zoo" title="US Federal slice with Stage 4.5 p(zoo) Overlay ON: C = 0.13 breaches the 0.35 cliff, spilling +11.7 pts into Doom">
+              <span class="sp-name">US Federal &middot; p(zoo) Cliff</span>
+              <span class="sp-meta">C 0.13 Breach</span>
+            </button>
+            <button class="spotlight-btn spotlight-abund" type="button" data-spotlight="open-tech" title="Global Tech & Science releases: open weights & local hardware drive 80.4% Abundance and hold C = 0.98">
+              <span class="sp-name">Open Tech &amp; Silicon</span>
+              <span class="sp-meta">80% Abundance</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
       <!-- Unified Above-the-Fold Live Probability Horizon Strip (~96px) -->
       <section class="horizon-strip" aria-label="Live simplex probability horizon and slice controls">
         <div class="horizon-meter" role="img" aria-label="Proportional 4-pole probability distribution">
@@ -128,17 +155,31 @@
               </div>
             </div>
 
-            <button
-              class="calibrate-toggle"
-              id="assumptionsToggleBtn"
-              type="button"
-              aria-expanded="false"
-              aria-controls="assumptionsDrawer"
-            >
-              <span class="calibrate-dot" aria-hidden="true"></span>
-              <span>Calibrate</span>
-              <span class="calibrate-chevron" id="assumptionsCaret" aria-hidden="true">&#9662;</span>
-            </button>
+            <div class="horizon-right-actions">
+              <button
+                class="zoo-overlay-toggle"
+                id="zooOverlayBtn"
+                type="button"
+                aria-pressed="false"
+                title="Toggle Stage 4.5 p(zoo) Zoo-Cliff Overlay on 3D Well, 2D Flow, and Timeline"
+              >
+                <span class="zoo-indicator" aria-hidden="true"></span>
+                <span>p(zoo) Overlay</span>
+                <span class="zoo-state-tag" id="zooOverlayTag">OFF</span>
+              </button>
+
+              <button
+                class="calibrate-toggle"
+                id="assumptionsToggleBtn"
+                type="button"
+                aria-expanded="false"
+                aria-controls="assumptionsDrawer"
+              >
+                <span class="calibrate-dot" aria-hidden="true"></span>
+                <span>Calibrate</span>
+                <span class="calibrate-chevron" id="assumptionsCaret" aria-hidden="true">&#9662;</span>
+              </button>
+            </div>
           </div>
 
           <!-- Expandable Assumptions & Calibration Drawer -->
@@ -154,8 +195,8 @@
                 <label title="Score pending proposed bills at full enacted-law weight (1.00)">
                   <input type="checkbox" id="toggleAssumeEnacted" /> Bills as Enacted
                 </label>
-                <label title="Stage 4.5 Zoo-Cliff Ratchet: when Capacity Index C drops below c̄=0.35, Orwellian control spills into Doom and Abundance locks behind hysteresis">
-                  <input type="checkbox" id="toggleRatchet" /> Zoo-Cliff Ratchet (C &lt; 0.35)
+                <label title="Stage 4.5 p(zoo) Zoo-Cliff Ratchet: when Capacity Index C drops below c̄=0.35, Orwellian control spills into Doom and Abundance locks behind hysteresis">
+                  <input type="checkbox" id="toggleRatchet" /> p(zoo) Zoo-Cliff Ratchet (C &lt; 0.35)
                 </label>
               </div>
 
@@ -206,15 +247,16 @@
                   <button class="viz-tab active" type="button" role="tab" aria-selected="true" data-viz-mode="3d">3D Well</button>
                   <button class="viz-tab" type="button" role="tab" aria-selected="false" data-viz-mode="2d">2D Flow</button>
                 </div>
+                <button class="viz-zoo-btn" id="vizZooBtn" type="button" aria-pressed="false" title="Toggle p(zoo) Spillway & Hysteresis Overlay on terrain">p(zoo)</button>
                 <button class="viz-reset-btn" id="resetCamBtn" type="button" title="Reset 3D camera angle">&#x21bb;</button>
               </div>
             </div>
 
             <div class="simplex-wrap">
               <div class="well-canvas-wrap" id="wellCanvasWrap">
-                <canvas id="wellCanvas" class="well-canvas" title="Drag to orbit 3D surface · Double-click to reset · Click any milestone" aria-label="Interactive 3D potential landscape showing Abundance ridge, Orwell trough, and Doom gravity well"></canvas>
+                <canvas id="wellCanvas" class="well-canvas" title="Drag to orbit 3D surface · Double-click to reset · Click any milestone" aria-label="Interactive 3D potential landscape showing Abundance ridge, Orwell trough, Doom gravity well, and optional p(zoo) spillway overlay"></canvas>
               </div>
-              <svg id="simplexSvg" class="simplex-svg" viewBox="0 0 460 390" role="img" aria-label="2D flow field and contour simplex plot" hidden></svg>
+              <svg id="simplexSvg" class="simplex-svg" viewBox="0 0 460 390" role="img" aria-label="2D flow field, contour simplex plot, and optional p(zoo) spillway overlay" hidden></svg>
             </div>
 
             <div class="field-telemetry" id="fieldTelemetry" aria-label="Local Jacobian leverage and potential field telemetry">
@@ -232,10 +274,10 @@
               </div>
             </div>
 
-            <div class="capacity-strip" id="capacityStrip" aria-label="Stage 4.5 Capacity Index and Zoo-Cliff Ratchet gauge">
+            <div class="capacity-strip" id="capacityStrip" aria-label="Stage 4.5 p(zoo) Capacity Index and Zoo-Cliff Ratchet gauge">
               <div class="cap-head">
                 <div class="cap-title-group">
-                  <span class="ft-label">Capacity C</span>
+                  <span class="ft-label">p(zoo) &middot; Capacity C</span>
                   <strong class="cap-val" id="capVal">--</strong>
                   <span class="cap-bar-ref" id="capBarRef">vs c&#x0304; 0.35</span>
                 </div>
@@ -243,24 +285,28 @@
                   type="button"
                   class="cap-status-btn"
                   id="capRatchetQuickBtn"
-                  title="Toggle Stage 4.5 Zoo-Cliff Ratchet ON/OFF"
+                  title="Toggle Stage 4.5 p(zoo) Overlay ON/OFF"
                 >
-                  Ratchet OFF
+                  p(zoo) OFF
                 </button>
               </div>
-              <div class="cap-track" role="img" aria-label="Capacity Index gauge from 0 to 1 with cliff threshold at 0.35">
+              <div class="cap-track" role="img" aria-label="Capacity Index gauge from 0 to 1 with p(zoo) cliff threshold at 0.35">
                 <div class="cap-cliff-zone" id="capCliffZone" style="width: 35%;"></div>
                 <div class="cap-fill" id="capFill" style="width: 50%;"></div>
                 <div class="cap-threshold" id="capThreshold" style="left: 35%;"></div>
                 <div class="cap-marker" id="capMarker" style="left: 50%;"></div>
               </div>
-              <div class="cap-meta" id="capMeta">S+ 0.00 sovereignty &middot; E&minus; 0.00 erosion</div>
+              <div class="cap-meta-row">
+                <div class="cap-meta" id="capMeta">S+ 0.00 sovereignty &middot; E&minus; 0.00 erosion</div>
+                <button type="button" class="cap-jump-btn" id="jumpUsCliffBtn" hidden>View US Federal Breach &rarr;</button>
+              </div>
             </div>
 
             <div class="chart-legend">
               <span class="legend-item"><span class="legend-dot" style="background:#07090e; border:2px solid #94a3b8;"></span>R&#x2080; Prior</span>
               <span class="legend-item"><span class="legend-dot" style="background:#cbd5e1;"></span>Milestone</span>
               <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Now</span>
+              <span class="legend-item" id="zooLegendItem" hidden><span class="legend-dot" style="background:#f59e0b;"></span>p(zoo) Spillway</span>
               <span class="legend-item" id="branchLegendItem" hidden><span class="legend-dot" style="background:transparent; border:1.5px dashed #cbd5e1;"></span>Baseline vs Branch</span>
             </div>
           </div>
@@ -394,8 +440,8 @@
     </div>
   </div>
 
-  <script src="./engine.js?v=13"></script>
-  <script src="./landscape.js?v=13"></script>
-  <script src="./app.js?v=13"></script>
+  <script src="./engine.js?v=14"></script>
+  <script src="./landscape.js?v=14"></script>
+  <script src="./app.js?v=14"></script>
 </body>
 </html>

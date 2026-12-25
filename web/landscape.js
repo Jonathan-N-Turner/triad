@@ -27,9 +27,18 @@
       : `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a.toFixed(3)})`;
   }
 
+  // Smooth Gaussian corridor bridging the Orwell trough to the Doom well along low-Abundance terrain.
+  function zooSpillwayFactor(tO, tD, tA) {
+    if (tA > 0.42) return 0;
+    const bandA = Math.exp(-((tA - 0.08) * (tA - 0.08)) / 0.028);
+    const bandO = Math.exp(-((tO - 0.50) * (tO - 0.50)) / 0.145);
+    const lowA = clamp(1.0 - tA * 2.1, 0, 1);
+    return bandA * bandO * lowA;
+  }
+
   // Compute local combined drift vector in canonical (u, v) space:
-  // downhill potential slope (-grad V) + coupling cross-pole shear C * p (when enabled).
-  function localFlowUV(tO, tD, tA, lens, enableCoupling) {
+  // downhill potential slope (-grad V) + coupling cross-pole shear C * p + Stage 4.5 p(zoo) spillover.
+  function localFlowUV(tO, tD, tA, lens, enableCoupling, ratchet = null) {
     const grad = potentialGradientUV(tO, tD, tA);
     // Downhill pull (-grad V) pulls strongly into Doom well & gently into Orwell trough
     let fu = -grad.gu * 0.22;
@@ -45,6 +54,19 @@
       const cv = cA - 0.5 * (cO + cD);
       fu += cu * 1.15;
       fv += cv * 1.15;
+    }
+
+    if (ratchet && ratchet.enabled && ratchet.cliff_active) {
+      // Stage 4.5 p(zoo) Orwell -> Doom spillway & Abundance hysteresis drag
+      const phi = clamp(ratchet.phi_zoo || 0, 0, 1);
+      const kappa = (lens && lens.ratchet_kappa !== undefined) ? lens.ratchet_kappa : 0.45;
+      const eta = (lens && lens.ratchet_eta !== undefined) ? lens.ratchet_eta : 0.65;
+      const spill = kappa * tO * phi;
+      const zO = -0.35 * spill;
+      const zD = spill;
+      const zA = -eta * phi * (tA + 0.35 * tO);
+      fu += SQRT3_HALF * (zD - zO) * 0.95;
+      fv += (zA - 0.5 * (zO + zD)) * 0.65;
     }
     return { fu, fv };
   }
@@ -116,8 +138,9 @@
         const tA = k / N;
         const { u, v } = ternaryToUV(tO, tD, tA);
         const zRaw = potentialElevation(tO, tD, tA);
+        const chute = zooSpillwayFactor(tO, tD, tA);
         idxGrid[i][j] = verts.length;
-        verts.push({ tO, tD, tA, u, v, zRaw, z: zRaw * Z_SCALE });
+        verts.push({ tO, tD, tA, u, v, zRaw, z: zRaw * Z_SCALE, chute });
       }
     }
 
@@ -153,6 +176,7 @@
       const tD = (va.tD + vb.tD + vc.tD) / 3;
       const tA = (va.tA + vb.tA + vc.tA) / 3;
       const zRaw = (va.zRaw + vb.zRaw + vc.zRaw) / 3;
+      const chute = (va.chute + vb.chute + vc.chute) / 3;
       const style = shadeTerrainFace(tO, tD, tA, zRaw, dot);
       faces.push({
         a,
@@ -161,6 +185,7 @@
         cu: (va.u + vb.u + vc.u) / 3,
         cv: (va.v + vb.v + vc.v) / 3,
         cz: (va.z + vb.z + vc.z) / 3,
+        chute,
         fill: style.fill,
         stroke: style.stroke,
       });
@@ -385,14 +410,22 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, cssW, cssH);
 
-      // Project all mesh vertices once
-      const projVerts = MESH.verts.map((v) => project3D(v.u, v.v, v.z, cssW, cssH));
+      const ratchet = portfolio && portfolio.ratchet ? portfolio.ratchet : null;
+      const zooOverlay = Boolean(ratchet && ratchet.enabled);
+      const cliffActive = Boolean(ratchet && ratchet.cliff_active);
+      const zooPhi = ratchet ? clamp(ratchet.phi_zoo || 0, 0, 1) : 0;
+      const chuteDrop = cliffActive ? 0.36 * zooPhi * Z_SCALE : 0;
+
+      // Project all mesh vertices once (carving the Orwell->Doom spillway channel when p(zoo) breaches!)
+      const projVerts = MESH.verts.map((v) =>
+        project3D(v.u, v.v, v.z - v.chute * chuteDrop, cssW, cssH)
+      );
 
       // Depth-sort triangles back-to-front (smaller y2 is farther back)
       const sortedFaces = MESH.faces
         .map((f) => ({
           f,
-          depth: project3D(f.cu, f.cv, f.cz, cssW, cssH).depth,
+          depth: project3D(f.cu, f.cv, f.cz - f.chute * chuteDrop, cssW, cssH).depth,
         }))
         .sort((a, b) => a.depth - b.depth);
 
@@ -411,7 +444,26 @@
         ctx.strokeStyle = f.stroke;
         ctx.lineWidth = 0.65;
         ctx.stroke();
+
+        // Translucent p(zoo) Spillway surface wash directly on the Orwell->Doom saddle
+        if (zooOverlay && f.chute > 0.08) {
+          const alpha = cliffActive
+            ? clamp(f.chute * (0.28 + 0.38 * zooPhi), 0, 0.56)
+            : clamp(f.chute * 0.22, 0, 0.22);
+          ctx.fillStyle = cliffActive
+            ? `rgba(245, 158, 11, ${alpha.toFixed(3)})`
+            : `rgba(245, 158, 11, ${alpha.toFixed(3)})`;
+          ctx.fill();
+          if (cliffActive && f.chute > 0.26) {
+            ctx.strokeStyle = `rgba(252, 211, 77, ${(f.chute * 0.42).toFixed(3)})`;
+            ctx.lineWidth = 0.85;
+            ctx.stroke();
+          }
+        }
       }
+
+      const elevAt = (tO, tD, tA) =>
+        potentialElevation(tO, tD, tA) * Z_SCALE - zooSpillwayFactor(tO, tD, tA) * chuteDrop;
 
       // Outer simplex perimeter ridge outline
       const edgeSteps = 28;
@@ -423,13 +475,17 @@
           const tD = mix(s1[1], s2[1], f);
           const tA = mix(s1[2], s2[2], f);
           const { u, v } = ternaryToUV(tO, tD, tA);
-          pts.push({ u, v, z: potentialElevation(tO, tD, tA) * Z_SCALE + 0.006 });
+          pts.push({ u, v, z: elevAt(tO, tD, tA) + 0.006 });
         }
         drawPath3D(ctx, pts, cssW, cssH, col, 1.35);
       };
       drawEdge([1, 0, 0], [0, 0, 1], "rgba(148, 163, 184, 0.34)");
       drawEdge([0, 0, 1], [0, 1, 0], "rgba(148, 163, 184, 0.34)");
-      drawEdge([1, 0, 0], [0, 1, 0], "rgba(245, 158, 11, 0.32)");
+      drawEdge(
+        [1, 0, 0],
+        [0, 1, 0],
+        cliffActive ? "rgba(252, 211, 77, 0.78)" : "rgba(245, 158, 11, 0.34)"
+      );
 
       // Draw Doom Gravity Well depth rings & Critical Rim + Abundance summit contour
       for (const ring of MESH.doomRings) {
@@ -443,30 +499,126 @@
           ring.isRim ? [4, 3] : null
         );
       }
-      drawSegmentedRing3D(ctx, MESH.abundanceRing, cssW, cssH, "rgba(16, 185, 129, 0.42)", 1.0, [3, 3]);
+      drawSegmentedRing3D(
+        ctx,
+        MESH.abundanceRing,
+        cssW,
+        cssH,
+        cliffActive ? "rgba(244, 63, 94, 0.72)" : "rgba(16, 185, 129, 0.42)",
+        cliffActive ? 1.55 : 1.0,
+        cliffActive ? [5, 3] : [3, 3]
+      );
 
-      // Subtle 3D Vector Field Ticks floating just above the terrain (responds live to Coupling C!)
+      // Dedicated p(zoo) Spillway Corridor Overlay (boundary contour + directional Orwell->Doom chevrons + label)
+      if (zooOverlay) {
+        const boundaryPts = [];
+        for (let i = 0; i <= 24; i++) {
+          const f = i / 24;
+          const tA = 0.25;
+          const tO = mix(0.73, 0.14, f);
+          const tD = 1 - tA - tO;
+          const { u, v } = ternaryToUV(tO, tD, tA);
+          boundaryPts.push({ u, v, z: elevAt(tO, tD, tA) + 0.014 });
+        }
+        drawPath3D(
+          ctx,
+          boundaryPts,
+          cssW,
+          cssH,
+          cliffActive ? "rgba(252, 211, 77, 0.88)" : "rgba(245, 158, 11, 0.45)",
+          cliffActive ? 1.65 : 1.15,
+          [5, 4]
+        );
+
+        // 3 Curved Directional Spillway Chevrons bridging Orwell -> Doom
+        const chevSegments = [
+          [0.75, 0.57],
+          [0.54, 0.36],
+          [0.33, 0.18],
+        ];
+        const chevCol = cliffActive ? "rgba(252, 211, 77, 0.95)" : "rgba(245, 158, 11, 0.46)";
+        for (const [oStart, oEnd] of chevSegments) {
+          const tA = 0.09;
+          const s0 = ternaryToUV(oStart, 1 - tA - oStart, tA);
+          const s1 = ternaryToUV(oEnd, 1 - tA - oEnd, tA);
+          const p0 = project3D(s0.u, s0.v, elevAt(oStart, 1 - tA - oStart, tA) + 0.022, cssW, cssH);
+          const p1 = project3D(s1.u, s1.v, elevAt(oEnd, 1 - tA - oEnd, tA) + 0.022, cssW, cssH);
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(p0.sx, p0.sy);
+          ctx.lineTo(p1.sx, p1.sy);
+          ctx.strokeStyle = chevCol;
+          ctx.lineWidth = cliffActive ? 2.1 : 1.35;
+          ctx.stroke();
+          const ang = Math.atan2(p1.sy - p0.sy, p1.sx - p0.sx);
+          const headLen = cliffActive ? 6.8 : 5.0;
+          ctx.beginPath();
+          ctx.moveTo(p1.sx, p1.sy);
+          ctx.lineTo(p1.sx - headLen * Math.cos(ang - 0.52), p1.sy - headLen * Math.sin(ang - 0.52));
+          ctx.lineTo(p1.sx - headLen * Math.cos(ang + 0.52), p1.sy - headLen * Math.sin(ang + 0.52));
+          ctx.closePath();
+          ctx.fillStyle = chevCol;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Crisp spillway label centered along the saddle
+        const midUV = ternaryToUV(0.46, 0.45, 0.09);
+        const midP = project3D(midUV.u, midUV.v, elevAt(0.46, 0.45, 0.09) + 0.032, cssW, cssH);
+        ctx.save();
+        ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        const tag = cliffActive ? "p(zoo) SPILLWAY \u2192 DOOM" : "p(zoo) CLIFF ZONE (SAFE)";
+        const tw = ctx.measureText(tag).width + 12;
+        ctx.fillStyle = cliffActive ? "rgba(28, 14, 6, 0.88)" : "rgba(12, 17, 29, 0.82)";
+        ctx.strokeStyle = cliffActive ? "rgba(252, 211, 77, 0.65)" : "rgba(245, 158, 11, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(midP.sx - tw / 2, midP.sy - 20, tw, 17, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = cliffActive ? "#fef08a" : "#fcd34d";
+        ctx.fillText(tag, midP.sx, midP.sy - 8.5);
+        ctx.restore();
+
+        // Abundance Hysteresis Lock annotation when breached
+        if (cliffActive) {
+          const lockUV = ternaryToUV(0.24, 0.24, 0.52);
+          const lockP = project3D(lockUV.u, lockUV.v, elevAt(0.24, 0.24, 0.52) + 0.03, cssW, cssH);
+          ctx.save();
+          ctx.font = "600 9px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "rgba(253, 164, 175, 0.92)";
+          ctx.fillText("Hysteresis Lock", lockP.sx, lockP.sy - 4);
+          ctx.restore();
+        }
+      }
+
+      // Subtle 3D Vector Field Ticks floating just above the terrain (responds live to Coupling C & p(zoo)!)
       for (const s of MESH.fieldSamples) {
-        const { fu, fv } = localFlowUV(s.tO, s.tD, s.tA, lens, enableCoupling);
+        const { fu, fv } = localFlowUV(s.tO, s.tD, s.tA, lens, enableCoupling, ratchet);
         const mag = Math.hypot(fu, fv);
         if (mag < 0.015) continue;
         const len = clamp(mag * 0.24, 0.045, 0.13);
         const du = (fu / mag) * len;
         const dv = (fv / mag) * len;
-        const p0 = project3D(s.u, s.v, s.z + 0.014, cssW, cssH);
-        const p1 = project3D(s.u + du, s.v + dv, s.z + 0.014, cssW, cssH);
+        const zBase = s.z - zooSpillwayFactor(s.tO, s.tD, s.tA) * chuteDrop;
+        const p0 = project3D(s.u, s.v, zBase + 0.014, cssW, cssH);
+        const p1 = project3D(s.u + du, s.v + dv, zBase + 0.014, cssW, cssH);
 
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(p0.sx, p0.sy);
         ctx.lineTo(p1.sx, p1.sy);
         ctx.strokeStyle =
-          s.tD > 0.32
-            ? "rgba(252, 211, 77, 0.56)"
-            : s.tO > 0.42
-              ? "rgba(253, 164, 175, 0.46)"
-              : "rgba(125, 211, 252, 0.42)";
-        ctx.lineWidth = 1.15;
+          cliffActive && s.tA < 0.35
+            ? "rgba(252, 211, 77, 0.78)"
+            : s.tD > 0.32
+              ? "rgba(252, 211, 77, 0.56)"
+              : s.tO > 0.42
+                ? "rgba(253, 164, 175, 0.46)"
+                : "rgba(125, 211, 252, 0.42)";
+        ctx.lineWidth = cliffActive && s.tA < 0.35 ? 1.35 : 1.15;
         ctx.stroke();
 
         // Tiny directional arrowhead tip
@@ -481,10 +633,10 @@
         ctx.restore();
       }
 
-      // Helper to map a SimplexState onto the 3D terrain surface
+      // Helper to map a SimplexState onto the 3D terrain surface (synchronized with live spillway deformation)
       const stateTo3D = (st, lift) => {
         const { u, v } = ternaryToUV(st.ternary_o, st.ternary_d, st.ternary_a);
-        const z = potentialElevation(st.ternary_o, st.ternary_d, st.ternary_a) * Z_SCALE + lift;
+        const z = elevAt(st.ternary_o, st.ternary_d, st.ternary_a) + lift;
         return { u, v, z };
       };
 
@@ -544,7 +696,7 @@
           ctx.moveTo(pb.sx, pb.sy);
           ctx.lineTo(pc.sx, pc.sy);
           ctx.strokeStyle = branchColor;
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.8;
           ctx.stroke();
           ctx.restore();
         }
@@ -623,20 +775,19 @@
         cssW,
         cssH
       );
-      const cliffActive = Boolean(portfolio.ratchet && portfolio.ratchet.cliff_active);
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(lastSurf.sx, lastSurf.sy);
       ctx.lineTo(lastTop.sx, lastTop.sy);
-      ctx.strokeStyle = cliffActive ? "rgba(245, 158, 11, 0.78)" : "rgba(56, 189, 248, 0.65)";
+      ctx.strokeStyle = cliffActive ? "rgba(245, 158, 11, 0.82)" : "rgba(56, 189, 248, 0.65)";
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
       if (cliffActive) {
         ctx.beginPath();
-        ctx.arc(lastTop.sx, lastTop.sy, 16, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(245, 158, 11, 0.62)";
-        ctx.lineWidth = 1.5;
+        ctx.arc(lastTop.sx, lastTop.sy, 17, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.72)";
+        ctx.lineWidth = 1.6;
         ctx.setLineDash([3, 3]);
         ctx.stroke();
         ctx.setLineDash([]);
@@ -645,7 +796,7 @@
       ctx.beginPath();
       ctx.arc(lastTop.sx, lastTop.sy, 12, 0, Math.PI * 2);
       ctx.fillStyle = cliffActive
-        ? "rgba(245, 158, 11, 0.28)"
+        ? "rgba(245, 158, 11, 0.30)"
         : hasDivergence
           ? `${branchColor}33`
           : "rgba(56, 189, 248, 0.24)";
@@ -661,7 +812,7 @@
 
       ctx.font = "700 11px 'JetBrains Mono', monospace";
       ctx.fillStyle = cliffActive ? "#fcd34d" : "#eef3fb";
-      ctx.fillText(cliffActive ? "Cliff" : hasDivergence ? "What-If" : "Now", lastTop.sx + 10, lastTop.sy + 4);
+      ctx.fillText(cliffActive ? "p(zoo)" : hasDivergence ? "What-If" : "Now", lastTop.sx + 10, lastTop.sy + 4);
       ctx.restore();
 
       // Vertex Landmark Labels (Abundance Summit, Orwell Trough, Doom Gravity Well)
@@ -710,21 +861,23 @@
       }
       ctx.restore();
 
-      // Compact Zoo-Cliff active badge in top-right when Stage 4.5 cliff is crossed
-      if (cliffActive && !hoveredId) {
-        const badgeTxt = `ZOO CLIFF · C=${portfolio.ratchet.capacity_c.toFixed(2)}`;
+      // Compact p(zoo) Overlay HUD Pill in top-right whenever p(zoo) Overlay is ON
+      if (zooOverlay && !hoveredId) {
+        const badgeTxt = cliffActive
+          ? `p(zoo) BREACH \u00b7 C=${ratchet.capacity_c.toFixed(2)} (\u03c6=${Math.round(zooPhi * 100)}%)`
+          : `p(zoo) STANDBY \u00b7 C=${ratchet.capacity_c.toFixed(2)} > ${ratchet.c_bar.toFixed(2)}`;
         ctx.save();
-        ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+        ctx.font = "700 10px 'JetBrains Mono', monospace";
         const bw = ctx.measureText(badgeTxt).width + 16;
         const bx = cssW - bw - 10;
-        ctx.fillStyle = "rgba(32, 18, 8, 0.88)";
-        ctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
+        ctx.fillStyle = cliffActive ? "rgba(34, 18, 6, 0.92)" : "rgba(10, 24, 28, 0.88)";
+        ctx.strokeStyle = cliffActive ? "rgba(245, 158, 11, 0.78)" : "rgba(16, 185, 129, 0.55)";
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.roundRect(bx, 10, bw, 22, 5);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#fcd34d";
+        ctx.fillStyle = cliffActive ? "#fef08a" : "#6ee7b7";
         ctx.textAlign = "left";
         ctx.fillText(badgeTxt, bx + 8, 24.5);
         ctx.restore();
@@ -918,6 +1071,11 @@
       parts.push(`<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="rgba(148,163,184,0.11)" stroke-width="1" />`);
     }
 
+    const ratchet = portfolio && portfolio.ratchet ? portfolio.ratchet : null;
+    const zooOverlay = Boolean(ratchet && ratchet.enabled);
+    const cliffActive = Boolean(ratchet && ratchet.cliff_active);
+    const zooPhi = ratchet ? clamp(ratchet.phi_zoo || 0, 0, 1) : 0;
+
     // Concentric Doom Gravity Well depth rings & Critical Rim
     for (const [rad, op, dash] of [
       [42, 0.55, ""],
@@ -928,11 +1086,51 @@
     }
     // Orwell valley wide contour + Abundance summit ridge contour
     parts.push(`<circle cx="${vO.x}" cy="${vO.y}" r="118" fill="none" stroke="rgba(244,63,94,0.28)" stroke-width="1" stroke-dasharray="3 4" />`);
-    parts.push(`<circle cx="${vA.x}" cy="${vA.y}" r="102" fill="none" stroke="rgba(16,185,129,0.34)" stroke-width="1" stroke-dasharray="3 4" />`);
+    parts.push(
+      `<circle cx="${vA.x}" cy="${vA.y}" r="102" fill="none" stroke="${
+        cliffActive ? "rgba(244,63,94,0.72)" : "rgba(16,185,129,0.34)"
+      }" stroke-width="${cliffActive ? 1.6 : 1}" stroke-dasharray="${cliffActive ? "5 3" : "3 4"}" />`
+    );
 
-    // Live Vector Field Arrows (-grad V + Coupling C)
+    // 2D p(zoo) Spillway Corridor Overlay (Orwell -> Doom saddle + chevrons + hysteresis lock)
+    if (zooOverlay) {
+      const pL = { x: vO.x + 0.25 * (vA.x - vO.x), y: vO.y + 0.25 * (vA.y - vO.y) };
+      const pR = { x: vD.x + 0.25 * (vA.x - vD.x), y: vD.y + 0.25 * (vA.y - vD.y) };
+      const bandFill = cliffActive ? "rgba(245,158,11,0.18)" : "rgba(245,158,11,0.08)";
+      const bandStroke = cliffActive ? "rgba(252,211,77,0.85)" : "rgba(245,158,11,0.42)";
+      parts.push(
+        `<polygon points="${vO.x},${vO.y} ${pL.x.toFixed(1)},${pL.y.toFixed(1)} ${pR.x.toFixed(1)},${pR.y.toFixed(1)} ${vD.x},${vD.y}" fill="${bandFill}" />`
+      );
+      parts.push(
+        `<line x1="${pL.x.toFixed(1)}" y1="${pL.y.toFixed(1)}" x2="${pR.x.toFixed(1)}" y2="${pR.y.toFixed(1)}" stroke="${bandStroke}" stroke-width="${cliffActive ? 1.6 : 1.1}" stroke-dasharray="5 4" />`
+      );
+
+      // 3 directional Orwell -> Doom spillway chevrons
+      const chevCol = cliffActive ? "rgba(252,211,77,0.92)" : "rgba(245,158,11,0.45)";
+      const yCh = vO.y - 24;
+      for (const [x1, x2] of [
+        [124, 178],
+        [198, 252],
+        [272, 326],
+      ]) {
+        parts.push(`<line x1="${x1}" y1="${yCh}" x2="${x2}" y2="${yCh}" stroke="${chevCol}" stroke-width="${cliffActive ? 2.1 : 1.3}" />`);
+        parts.push(`<polygon points="${x2 + 2},${yCh} ${x2 - 5},${yCh - 4} ${x2 - 5},${yCh + 4}" fill="${chevCol}" />`);
+      }
+      parts.push(
+        `<text x="${vA.x}" y="${(pL.y + 15).toFixed(1)}" text-anchor="middle" fill="${cliffActive ? "#fef08a" : "#fcd34d"}" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">${
+          cliffActive ? "p(zoo) SPILLWAY \u2192 DOOM" : "p(zoo) CLIFF ZONE (SAFE)"
+        }</text>`
+      );
+      if (cliffActive) {
+        parts.push(
+          `<text x="${vA.x}" y="${(vA.y + 114).toFixed(1)}" text-anchor="middle" fill="#fda4af" font-size="9" font-weight="600" font-family="JetBrains Mono, monospace">Hysteresis Lock</text>`
+        );
+      }
+    }
+
+    // Live Vector Field Arrows (-grad V + Coupling C + Stage 4.5 p(zoo) Spillover)
     for (const s of MESH.fieldSamples) {
-      const { fu, fv } = localFlowUV(s.tO, s.tD, s.tA, lens, enableCoupling);
+      const { fu, fv } = localFlowUV(s.tO, s.tD, s.tA, lens, enableCoupling, ratchet);
       const mag = Math.hypot(fu, fv);
       if (mag < 0.015) continue;
       const len = clamp(mag * 28, 7, 17);
@@ -942,17 +1140,19 @@
       const x2 = p0.x + ux;
       const y2 = p0.y + uy;
       const col =
-        s.tD > 0.32
-          ? "rgba(252,211,77,0.62)"
-          : s.tO > 0.42
-            ? "rgba(253,164,175,0.48)"
-            : "rgba(125,211,252,0.44)";
+        cliffActive && s.tA < 0.35
+          ? "rgba(252,211,77,0.82)"
+          : s.tD > 0.32
+            ? "rgba(252,211,77,0.62)"
+            : s.tO > 0.42
+              ? "rgba(253,164,175,0.48)"
+              : "rgba(125,211,252,0.44)";
       const ang = Math.atan2(uy, ux);
       const hx1 = x2 - 4.2 * Math.cos(ang - 0.55);
       const hy1 = y2 - 4.2 * Math.sin(ang - 0.55);
       const hx2 = x2 - 4.2 * Math.cos(ang + 0.55);
       const hy2 = y2 - 4.2 * Math.sin(ang + 0.55);
-      parts.push(`<line x1="${p0.x.toFixed(1)}" y1="${p0.y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="1.2" />`);
+      parts.push(`<line x1="${p0.x.toFixed(1)}" y1="${p0.y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${cliffActive && s.tA < 0.35 ? 1.4 : 1.2}" />`);
       parts.push(`<polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${hx1.toFixed(1)},${hy1.toFixed(1)} ${hx2.toFixed(1)},${hy2.toFixed(1)}" fill="${col}" />`);
     }
 
@@ -963,6 +1163,23 @@
     parts.push(`<text x="${vA.x}" y="22" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">p(ABUNDANCE)</text>`);
     parts.push(`<text x="${vO.x - 4}" y="356" text-anchor="start" fill="#fda4af" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">p(ORWELL)</text>`);
     parts.push(`<text x="${vD.x + 4}" y="356" text-anchor="end" fill="#fcd34d" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">p(DOOM) WELL</text>`);
+
+    // Compact p(zoo) HUD chip in top-right of 2D SVG
+    if (zooOverlay) {
+      const chipTxt = cliffActive
+        ? `p(zoo) BREACH \u00b7 C=${ratchet.capacity_c.toFixed(2)} (\u03c6=${Math.round(zooPhi * 100)}%)`
+        : `p(zoo) STANDBY \u00b7 C=${ratchet.capacity_c.toFixed(2)} > ${ratchet.c_bar.toFixed(2)}`;
+      const cw = chipTxt.length * 6.3 + 16;
+      const cx = 452 - cw;
+      parts.push(
+        `<rect x="${cx.toFixed(1)}" y="8" width="${cw.toFixed(1)}" height="22" rx="5" fill="${
+          cliffActive ? "rgba(34,18,6,0.92)" : "rgba(10,24,28,0.88)"
+        }" stroke="${cliffActive ? "rgba(245,158,11,0.78)" : "rgba(16,185,129,0.55)"}" stroke-width="1" />`
+      );
+      parts.push(
+        `<text x="${(cx + 8).toFixed(1)}" y="22.5" fill="${cliffActive ? "#fef08a" : "#6ee7b7"}" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">${escapeHtml(chipTxt)}</text>`
+      );
+    }
 
     // Ghost Baseline Path when diverging
     const hasDivergence = portfoliosDiverge(portfolio, baselinePortfolio);
@@ -986,7 +1203,7 @@
       const bEnd = toXY(baselinePortfolio.final);
       const cEnd = pts[pts.length - 1];
       if (Math.hypot(cEnd.x - bEnd.x, cEnd.y - bEnd.y) > 6) {
-        parts.push(`<line x1="${bEnd.x.toFixed(1)}" y1="${bEnd.y.toFixed(1)}" x2="${cEnd.x.toFixed(1)}" y2="${cEnd.y.toFixed(1)}" stroke="${branchColor}" stroke-width="1.5" stroke-dasharray="3 2" />`);
+        parts.push(`<line x1="${bEnd.x.toFixed(1)}" y1="${bEnd.y.toFixed(1)}" x2="${cEnd.x.toFixed(1)}" y2="${cEnd.y.toFixed(1)}" stroke="${branchColor}" stroke-width="1.8" stroke-dasharray="3 2" />`);
       }
     }
 
@@ -1000,8 +1217,9 @@
       const isFinal = idx === portfolio.trajectory.length - 1;
       if (isFinal) return;
       const tipTitle = (titleById && titleById.get(step.instrument_id)) || step.instrument_id;
+      const dotFill = isHighlighted ? "#38bdf8" : step.cliff_active ? "#f59e0b" : "#cbd5e1";
       parts.push(
-        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isHighlighted ? 6.2 : 3.4}" fill="${isHighlighted ? "#38bdf8" : "#cbd5e1"}" stroke="${isHighlighted ? "#ffffff" : "none"}" stroke-width="1.4" opacity="0.92" style="cursor:pointer" data-inst="${escapeHtml(step.instrument_id)}"><title>${escapeHtml(step.date)}: ${escapeHtml(tipTitle)}</title></circle>`
+        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isHighlighted ? 6.2 : step.cliff_active ? 3.8 : 3.4}" fill="${dotFill}" stroke="${isHighlighted ? "#ffffff" : "none"}" stroke-width="1.4" opacity="0.92" style="cursor:pointer" data-inst="${escapeHtml(step.instrument_id)}"><title>${escapeHtml(step.date)}: ${escapeHtml(tipTitle)}</title></circle>`
       );
     });
 
@@ -1011,9 +1229,12 @@
     const lastTip = lastStep
       ? `${escapeHtml(lastStep.date)}: ${escapeHtml((titleById && titleById.get(lastStep.instrument_id)) || lastStep.instrument_id)} (Current)`
       : "Current portfolio state";
-    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="12" fill="${hasDivergence ? `${branchColor}33` : "rgba(56,189,248,0.22)"}" />`);
-    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="5.8" fill="${branchColor}" stroke="#ffffff" stroke-width="1.8"${lastAttr}><title>${lastTip}</title></circle>`);
-    parts.push(`<text x="${(last.x + 11).toFixed(1)}" y="${(last.y + 4).toFixed(1)}" fill="#e0f2fe" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">${hasDivergence ? "What-If" : "Now"}</text>`);
+    if (cliffActive) {
+      parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="16" fill="none" stroke="rgba(245,158,11,0.72)" stroke-width="1.5" stroke-dasharray="3 3" />`);
+    }
+    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="12" fill="${cliffActive ? "rgba(245,158,11,0.28)" : hasDivergence ? `${branchColor}33` : "rgba(56,189,248,0.22)"}" />`);
+    parts.push(`<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="5.8" fill="${cliffActive ? "#f59e0b" : branchColor}" stroke="#ffffff" stroke-width="1.8"${lastAttr}><title>${lastTip}</title></circle>`);
+    parts.push(`<text x="${(last.x + 11).toFixed(1)}" y="${(last.y + 4).toFixed(1)}" fill="${cliffActive ? "#fcd34d" : "#e0f2fe"}" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">${cliffActive ? "p(zoo)" : hasDivergence ? "What-If" : "Now"}</text>`);
 
     svgEl.innerHTML = parts.join("");
     svgEl.querySelectorAll("[data-inst]").forEach((node) => {
