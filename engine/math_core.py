@@ -1,7 +1,7 @@
 """Pure-stdlib deterministic math core for Triad: p(Orwell) / p(doom) / p(Abundance).
 
 Pipeline per instrument (all steps exposed transparently in AttributionOutput):
-  1. Signed clause attribution from closed 15-mechanism vocabulary (scaled by effect_scale
+  1. Signed clause attribution from closed 17-mechanism vocabulary (scaled by effect_scale
      for repeals/postponements, decomposed into promised Abundance vs immediate drag,
      and saturated via tanh).
   2. Asymmetric temporal horizon discounting (immediate control bears full weight;
@@ -9,6 +9,9 @@ Pipeline per instrument (all steps exposed transparently in AttributionOutput):
   3. Gated-Abundance transfer (citizen/end-user conditionality above baseline
      reduces effective Abundance by (1 - g) and transfers beta * g * w_A_pos into Orwell).
   4. Toggleable second-order coupling matrix C over [O, D, A].
+  4.5 Toggleable Zoo-Cliff Ratchet (portfolio level, OFF by default): a Capacity Index C is
+     accumulated from verifiable sovereignty and erosion mechanisms; as C falls through c_bar the
+     gate phi_zoo damps cumulative Abundance (eta) and spills cumulative Orwell into Doom (kappa).
   5. Radially damped log-odds softmax projection onto the 4-pole simplex
      (Orwell, Doom, Abundance, Stasis).
 
@@ -41,6 +44,23 @@ MECHANISM_BASE_WEIGHTS: dict[str, tuple[float, float, float]] = {
     "anti_surveillance_sovereignty": (-0.32, 0.02, 0.18),
     "autonomous_frontier_capability": (-0.04, 0.30, 0.20),
     "frontier_compute_monoculture": (0.28, 0.24, -0.14),
+    "fiscal_tax_base_untethering": (0.32, 0.06, -0.18),
+    "human_review_erosion_rsi": (0.10, 0.36, -0.12),
+}
+
+CapacityRole = Literal["sovereignty_plus", "erosion_minus", "neutral"]
+
+# Mechanisms feeding the Stage 4.5 Capacity Index. Anything absent here is "neutral".
+MECHANISM_CAPACITY_ROLES: dict[str, CapacityRole] = {
+    "open_weight_release": "sovereignty_plus",
+    "local_hardware_capability": "sovereignty_plus",
+    "anti_surveillance_sovereignty": "sovereignty_plus",
+    "safety_eval_transparency": "sovereignty_plus",
+    "conditional_benefit_gating": "erosion_minus",
+    "fiscal_tax_base_untethering": "erosion_minus",
+    "frontier_compute_monoculture": "erosion_minus",
+    "central_licensing_gate": "erosion_minus",
+    "human_review_erosion_rsi": "erosion_minus",
 }
 
 # Direction-preserving radial log-odds cap preventing probability collapse as ledgers grow.
@@ -51,12 +71,20 @@ TIER_MULTIPLIERS: dict[str, float] = {
     "executive_action": 0.75,
     "technical_release": 0.55,
     "proposed_bill": 0.45,
-    "actor_signal": 0.25,
+    "actor_signal": 0.14,
 }
 
 
 def _clamp(value: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, float(value)))
+
+
+def _logistic(x: float) -> float:
+    # Overflow-safe 1 / (1 + exp(-x)); mirrored branch-for-branch in web/engine.js.
+    if x >= 0.0:
+        return 1.0 / (1.0 + math.exp(-x))
+    e = math.exp(x)
+    return e / (1.0 + e)
 
 
 @dataclass(frozen=True)
@@ -85,6 +113,14 @@ class LensConfig:
     coupling_ad: float = -0.20
     coupling_aa: float = 0.0
     log_odds_gain: float = 1.15
+    # Stage 4.5 Zoo-Cliff Ratchet (OFF by default for exact legacy parity).
+    ratchet_enabled: bool = False
+    c_bar: float = 0.35
+    ratchet_kappa: float = 0.45
+    ratchet_eta: float = 0.65
+    ratchet_tau: float = 0.08
+    capacity_k: float = 1.25
+    capacity_m0: float = 0.35
 
     def __post_init__(self) -> None:
         if self.half_life_years <= 0.0:
@@ -93,6 +129,16 @@ class LensConfig:
             raise ValueError("gated_transfer_beta must be >= 0.0")
         if self.log_odds_gain <= 0.0:
             raise ValueError("log_odds_gain must be > 0.0")
+        if not 0.05 <= self.c_bar <= 0.95:
+            raise ValueError("c_bar must be in [0.05, 0.95]")
+        if not 0.0 <= self.ratchet_kappa <= 2.0:
+            raise ValueError("ratchet_kappa must be in [0.0, 2.0]")
+        if not 0.0 <= self.ratchet_eta <= 1.0:
+            raise ValueError("ratchet_eta must be in [0.0, 1.0]")
+        if not self.ratchet_tau > 0.0:
+            raise ValueError("ratchet_tau must be > 0.0")
+        if not self.capacity_k > 0.0:
+            raise ValueError("capacity_k must be > 0.0")
         for label, p in (
             ("prior_orwell", self.prior_orwell),
             ("prior_doom", self.prior_doom),
@@ -179,6 +225,29 @@ class TrajectoryPoint:
     date: str
     instrument_id: str
     state: SimplexState
+    capacity_c: float
+    cliff_active: bool
+
+
+@dataclass(frozen=True)
+class RatchetState:
+    """Stage 4.5 Capacity Index, cliff gate, and pre/post-ratchet cumulative weights."""
+
+    enabled: bool
+    sovereignty_plus: float
+    erosion_minus: float
+    capacity_c: float
+    c_bar: float
+    # Smooth gate in (0, 1). Reported even when disabled, but only applied when enabled.
+    phi_zoo: float
+    # True only when the ratchet is enabled AND capacity_c < c_bar.
+    cliff_active: bool
+    raw_w_o: float
+    raw_w_d: float
+    raw_w_a: float
+    applied_w_o: float
+    applied_w_d: float
+    applied_w_a: float
 
 
 @dataclass(frozen=True)
@@ -190,6 +259,7 @@ class PortfolioOutput:
     final: SimplexState
     attributions: tuple[AttributionOutput, ...]
     trajectory: tuple[TrajectoryPoint, ...]
+    ratchet: RatchetState
 
 
 def temporal_discount(horizon_years: float, half_life_years: float, reliability: float) -> float:
@@ -402,14 +472,110 @@ def compute_simplex(
     )
 
 
+def capacity_contribution(
+    instrument: InstrumentInput,
+    lens: LensConfig = DEFAULT_LENS,
+    *,
+    assume_enacted: bool = False,
+) -> tuple[float, float]:
+    """Return one instrument's non-negative (S_plus, E_minus) Capacity Index contributions.
+
+    Erosion mechanisms add max(0, tier * effect_scale * (s_O*w_O + s_D*w_D)) on day one.
+    Sovereignty mechanisms credit distributed agency and independent oversight — relieving Orwell/Doom
+    pressure plus half-weighted distributed Abundance — discounted by r * 2^(-T / H) like Stage 2.
+    """
+    tier_mult = (
+        1.0
+        if (assume_enacted and instrument.tier == "proposed_bill")
+        else TIER_MULTIPLIERS[instrument.tier]
+    )
+    eff_scale = float(instrument.effect_scale)
+    d_time = temporal_discount(
+        instrument.horizon_years, lens.half_life_years, instrument.delivery_reliability
+    )
+    s_plus = 0.0
+    e_minus = 0.0
+    for code in instrument.mechanisms:
+        role = MECHANISM_CAPACITY_ROLES.get(code)
+        if role is None:
+            continue
+        bo, bd, ba = MECHANISM_BASE_WEIGHTS[code]
+        if role == "sovereignty_plus":
+            if eff_scale > 0.0:
+                gain = (
+                    tier_mult
+                    * eff_scale
+                    * (
+                        lens.scale_orwell * max(0.0, -bo)
+                        + lens.scale_doom * max(0.0, -bd)
+                        + 0.5 * lens.scale_abundance * max(0.0, ba)
+                    )
+                )
+                s_plus += gain * d_time
+        else:
+            pressure = (
+                tier_mult
+                * eff_scale
+                * (lens.scale_orwell * bo + lens.scale_doom * bd)
+            )
+            e_minus += max(0.0, pressure)
+    return s_plus, e_minus
+
+
+def compute_ratchet(
+    cum_o: float,
+    cum_d: float,
+    cum_a: float,
+    s_plus: float,
+    e_minus: float,
+    lens: LensConfig = DEFAULT_LENS,
+    *,
+    ratchet_enabled: bool | None = None,
+) -> RatchetState:
+    """Stage 4.5: capacity index, smooth cliff gate, hysteresis damping, and Orwell->Doom spillover."""
+    enabled = lens.ratchet_enabled if ratchet_enabled is None else ratchet_enabled
+    capacity = _logistic(-lens.capacity_k * (e_minus - s_plus - lens.capacity_m0))
+    phi = _logistic((lens.c_bar - capacity) / lens.ratchet_tau)
+    if enabled:
+        spill = lens.ratchet_kappa * max(0.0, cum_o) * phi
+        applied_o = cum_o - 0.35 * spill
+        applied_d = cum_d + spill
+        applied_a = cum_a - lens.ratchet_eta * phi * (max(0.0, cum_a) + 0.35 * max(0.0, cum_o))
+    else:
+        applied_o = cum_o
+        applied_d = cum_d
+        applied_a = cum_a
+    return RatchetState(
+        enabled=enabled,
+        sovereignty_plus=s_plus,
+        erosion_minus=e_minus,
+        capacity_c=capacity,
+        c_bar=lens.c_bar,
+        phi_zoo=phi,
+        cliff_active=enabled and capacity < lens.c_bar,
+        raw_w_o=cum_o,
+        raw_w_d=cum_d,
+        raw_w_a=cum_a,
+        applied_w_o=applied_o,
+        applied_w_d=applied_d,
+        applied_w_a=applied_a,
+    )
+
+
 def project_portfolio(
     instruments: Sequence[InstrumentInput],
     lens: LensConfig = DEFAULT_LENS,
     *,
     assume_enacted: bool = False,
     enable_coupling: bool = True,
+    ratchet_enabled: bool | None = None,
 ) -> PortfolioOutput:
-    """Score all active instruments chronologically and compute cumulative simplex trajectory."""
+    """Score all active instruments chronologically and compute cumulative simplex trajectory.
+
+    ``ratchet_enabled`` overrides ``lens.ratchet_enabled`` when not None. With the ratchet on,
+    ``cumulative_w_*`` in each state are the applied (post-ratchet) weights that produced the
+    probabilities; the untouched sums stay available as ``ratchet.raw_w_*``.
+    """
     ordered = sorted(instruments, key=lambda item: (item.date, item.id))
     prior = compute_simplex(0.0, 0.0, 0.0, lens)
 
@@ -418,6 +584,9 @@ def project_portfolio(
     cum_o = 0.0
     cum_d = 0.0
     cum_a = 0.0
+    s_plus = 0.0
+    e_minus = 0.0
+    ratchet = compute_ratchet(0.0, 0.0, 0.0, 0.0, 0.0, lens, ratchet_enabled=ratchet_enabled)
 
     for inst in ordered:
         attr = score_instrument(
@@ -430,8 +599,24 @@ def project_portfolio(
         cum_o += attr.net_o
         cum_d += attr.net_d
         cum_a += attr.net_a
-        state = compute_simplex(cum_o, cum_d, cum_a, lens)
-        trajectory.append(TrajectoryPoint(date=inst.date, instrument_id=inst.id, state=state))
+        s_i, e_i = capacity_contribution(inst, lens, assume_enacted=assume_enacted)
+        s_plus += s_i
+        e_minus += e_i
+        ratchet = compute_ratchet(
+            cum_o, cum_d, cum_a, s_plus, e_minus, lens, ratchet_enabled=ratchet_enabled
+        )
+        state = compute_simplex(
+            ratchet.applied_w_o, ratchet.applied_w_d, ratchet.applied_w_a, lens
+        )
+        trajectory.append(
+            TrajectoryPoint(
+                date=inst.date,
+                instrument_id=inst.id,
+                state=state,
+                capacity_c=ratchet.capacity_c,
+                cliff_active=ratchet.cliff_active,
+            )
+        )
 
     final_state = trajectory[-1].state if trajectory else prior
     return PortfolioOutput(
@@ -440,6 +625,7 @@ def project_portfolio(
         final=final_state,
         attributions=tuple(attributions),
         trajectory=tuple(trajectory),
+        ratchet=ratchet,
     )
 
 

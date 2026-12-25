@@ -842,13 +842,13 @@
     },
     {
       "id": "scott_wiener",
-      "name": "Scott Wiener (D-CA)",
+      "name": "Congressman-elect Scott Wiener (D-CA)",
       "type": "lawmaker",
       "group": "Lawmakers & officials",
-      "jurisdiction": "US-CA",
+      "jurisdiction": "US-CA / US federal",
       "role": "California State Senator; Congressman-elect for San Francisco (X bio)",
       "role_source": "https://x.com/Scott_Wiener",
-      "summary": "Author of SB 53, signed Sept 29, 2025. As representative-elect he called for a real federal regulator.",
+      "summary": "Author of SB 53, signed Sept 29, 2025. As Congressman-elect he is working on a federal proposal for a stringent compute cap.",
       "quotes": [
         {
           "text": "With this law, California is stepping up, once again, as a global leader on both technology innovation and safety,” said Senator Wiener.",
@@ -861,6 +861,13 @@
           "url": "https://www.axios.com/2026/12/03/scott-wiener-rep-elect-ai",
           "date": "2026-12-03",
           "label": "REPORT"
+        },
+        {
+          "text": "We have no time to lose when it comes to getting ahead of severe AI risk. We’re working on an aggressive legislative proposal to slow down frontier AI development with a stringent compute cap so safety can catch up.",
+          "url": "https://x.com/Scott_Wiener/status/2135792213590438188",
+          "date": "2026-12-23",
+          "label": "FACT",
+          "date_read": "2026-12-24"
         }
       ],
       "links": {

@@ -33,6 +33,8 @@
     anti_surveillance_sovereignty: "Explicit pushback against state surveillance, encryption backdoors, or centralized capability capture.",
     autonomous_frontier_capability: "Shipped frontier autonomous execution, CBRN/cyber threshold crossings, or recursive automated AI R&D.",
     frontier_compute_monoculture: "Single-point-of-failure compute/cloud/software monoculture raising correlated systemic tail risk.",
+    fiscal_tax_base_untethering: "Public revenue or household income shifts from human labor and ownership to centralized AI-profit or compute taxes funding dependent transfers.",
+    human_review_erosion_rsi: "Human review is reduced or removed inside frontier AI R&D or recursive self-improvement loops.",
   };
 
   const TIER_DESCRIPTIONS = {
@@ -721,21 +723,29 @@
 
     const tbody = document.getElementById("mechTableBody") || document.getElementById("mechWeightRows");
     if (tbody) {
+      const capRoles = Engine.MECHANISM_CAPACITY_ROLES || {};
       tbody.innerHTML = entries
-        .map(
-          ([code, [wo, wd, wa]]) => `
+        .map(([code, [wo, wd, wa]]) => {
+          const role = capRoles[code];
+          const roleBadge =
+            role === "sovereignty_plus"
+              ? '<span class="cap-role-badge sov" title="Feeds Stage 4.5 Sovereignty Capacity S+">S+</span>'
+              : role === "erosion_minus"
+                ? '<span class="cap-role-badge ero" title="Feeds Stage 4.5 Erosion Pressure E-">E&minus;</span>'
+                : "";
+          return `
           <tr>
             <td>
               <div style="font-weight:600; color:var(--text); margin-bottom:2px;">${escapeHtml(MECHANISM_LABELS[code] || code)}</div>
-              <code>${escapeHtml(code)}</code>
+              <code>${escapeHtml(code)}</code>${roleBadge}
             </td>
             <td style="color:var(--text-soft); line-height:1.45;">${escapeHtml(MECHANISM_DESCRIPTIONS[code] || "")}</td>
             <td>${divergingBar(wo, "var(--orwell)")}</td>
             <td>${divergingBar(wd, "var(--doom)")}</td>
             <td>${divergingBar(wa, "var(--abundance)")}</td>
           </tr>
-        `
-        )
+        `;
+        })
         .join("");
     }
 
@@ -1348,6 +1358,179 @@
       if (mathsWellCtrl) renderPotentialChapter();
     });
 
+    // Chapter 08: Stage 4.5 Zoo-Cliff Ratchet Lab
+    const RATCHET_SVG_GEOM = { W: 520, H: 275, padL: 52, padR: 22, padT: 28, padB: 40 };
+
+    function computeSliceRatchetSummary(kappaOverride) {
+      const baseLens = state.lenses.find((l) => l.id === "balanced") || state.lenses[0];
+      const testLens =
+        typeof kappaOverride === "number" ? { ...baseLens, ratchet_kappa: kappaOverride } : baseLens;
+      const slices = [
+        { label: "All Global", filter: () => true },
+        { label: "US Federal", filter: (r) => Engine.classifyJurisdictionGroup(r.jurisdiction) === "US-FED" },
+        { label: "US States", filter: (r) => Engine.classifyJurisdictionGroup(r.jurisdiction) === "US-STATES" },
+        { label: "EU", filter: (r) => Engine.classifyJurisdictionGroup(r.jurisdiction) === "EU" },
+        { label: "Tech & Science", filter: (r) => Engine.classifyJurisdictionGroup(r.jurisdiction) === "GLOBAL" },
+      ];
+      return slices.map((s) => {
+        const sub = state.realRecords.filter(s.filter);
+        const off = Engine.projectPortfolio(sub, testLens, { enableCoupling: true, ratchetEnabled: false });
+        const on = Engine.projectPortfolio(sub, testLens, { enableCoupling: true, ratchetEnabled: true });
+        return { label: s.label, count: sub.length, off, on };
+      });
+    }
+
+    function renderRatchetChapter() {
+      const sSlider = document.getElementById("labRatchetS");
+      const eSlider = document.getElementById("labRatchetE");
+      const kSlider = document.getElementById("labRatchetKappa");
+      const svg = document.getElementById("ratchetSvg");
+      if (!sSlider || !eSlider || !kSlider || !svg) return;
+
+      const sPlus = Number(sSlider.value);
+      const eMinus = Number(eSlider.value);
+      const kappa = Number(kSlider.value);
+      document.getElementById("labRatchetSVal").textContent = sPlus.toFixed(2);
+      document.getElementById("labRatchetEVal").textContent = eMinus.toFixed(2);
+      document.getElementById("labRatchetKappaVal").textContent = kappa.toFixed(2);
+
+      const baseLens = state.lenses.find((l) => l.id === "balanced") || state.lenses[0];
+      const lens = { ...baseLens, ratchet_kappa: kappa };
+      const rState = Engine.computeRatchet(2.4, 0.2, 0.4, sPlus, eMinus, lens, { ratchetEnabled: true });
+      const cNow = rState.capacity_c;
+      const phiNow = rState.phi_zoo;
+      const cBar = rState.c_bar;
+      const tau = lens.ratchet_tau || 0.08;
+
+      const cEl = document.getElementById("labRatchetC");
+      if (cEl) {
+        cEl.textContent = cNow.toFixed(3);
+        cEl.className = `readout-number ${cNow < cBar ? "pole-d" : "pole-a"}`;
+      }
+      const phiEl = document.getElementById("labRatchetPhi");
+      if (phiEl) phiEl.textContent = fmtPct(phiNow);
+
+      const verdictEl = document.getElementById("labRatchetVerdict");
+      if (verdictEl) {
+        if (rState.cliff_active) {
+          const spill = rState.applied_w_d - rState.raw_w_d;
+          verdictEl.innerHTML = `<span class="lean-pill lean-Doom" style="margin-right:6px;">Zoo Cliff Active</span> Capacity <code>C=${cNow.toFixed(3)} &lt; ${cBar.toFixed(2)}</code> engages <code>&phi;=${fmtPct(phiNow)}</code> &mdash; spilling <code>+${spill.toFixed(2)}</code> from Orwell into Doom and locking Abundance behind hysteresis.`;
+        } else {
+          verdictEl.innerHTML = `<span class="lean-pill lean-Abundance" style="margin-right:6px;">Safe Margin</span> Capacity <code>C=${cNow.toFixed(3)} &ge; ${cBar.toFixed(2)}</code> holds above the irreversibility cliff (<code>&phi;=${fmtPct(phiNow)}</code>).`;
+        }
+      }
+
+      const sliceRows = computeSliceRatchetSummary(kappa);
+      const globalPin = sliceRows.find((r) => r.label === "All Global");
+      const usPin = sliceRows.find((r) => r.label === "US Federal");
+
+      const { W, H: Hsvg, padL, padR, padT, padB } = RATCHET_SVG_GEOM;
+      const iw = W - padL - padR;
+      const ih = Hsvg - padT - padB;
+      const xOf = (c) => padL + c * iw;
+      const yOf = (p) => padT + (1 - p) * ih;
+      const logistic = (x) => (x >= 0 ? 1 / (1 + Math.exp(-x)) : Math.exp(x) / (1 + Math.exp(x)));
+
+      const parts = [];
+      for (const v of [0, 0.25, 0.5, 0.75, 1.0]) {
+        const y = yOf(v);
+        parts.push(`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#1c2538" stroke-width="1" />`);
+        parts.push(`<text x="${padL - 9}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#8a9bb5" font-size="11.5" font-family="JetBrains Mono, monospace">${Math.round(v * 100)}%</text>`);
+      }
+      for (const cv of [0, 0.25, 0.5, 0.75, 1.0]) {
+        const x = xOf(cv);
+        parts.push(`<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${Hsvg - padB}" stroke="#151d2e" stroke-width="1" />`);
+        parts.push(`<text x="${x.toFixed(1)}" y="${Hsvg - 14}" text-anchor="middle" fill="#8a9bb5" font-size="11.5" font-family="JetBrains Mono, monospace">C=${cv.toFixed(2)}</text>`);
+      }
+
+      // Shaded Zoo-Cliff region (C < c_bar)
+      const xBar = xOf(cBar);
+      parts.push(`<rect x="${padL}" y="${padT}" width="${(xBar - padL).toFixed(1)}" height="${ih}" fill="rgba(245,158,11,0.10)" />`);
+      parts.push(`<line x1="${xBar.toFixed(1)}" y1="${padT}" x2="${xBar.toFixed(1)}" y2="${Hsvg - padB}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 4" />`);
+      parts.push(`<text x="${(xBar + 6).toFixed(1)}" y="${padT + 15}" text-anchor="start" fill="#fcd34d" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">cliff c\u0304=${cBar.toFixed(2)}</text>`);
+
+      // Smooth logistic cliff gate phi_zoo(C)
+      const pts = [];
+      for (let i = 0; i <= 80; i++) {
+        const c = i / 80;
+        const p = logistic((cBar - c) / tau);
+        pts.push(`${xOf(c).toFixed(1)},${yOf(p).toFixed(1)}`);
+      }
+      const areaStr = `${padL},${yOf(0).toFixed(1)} ${pts.join(" ")} ${xOf(1).toFixed(1)},${yOf(0).toFixed(1)}`;
+      parts.push(`<polygon points="${areaStr}" fill="rgba(245,158,11,0.12)" />`);
+      parts.push(`<polyline points="${pts.join(" ")}" fill="none" stroke="#f59e0b" stroke-width="2.6" />`);
+
+      // Live ledger pins for US Federal & All Global
+      const drawPin = (pin, tag, color, dy) => {
+        if (!pin) return;
+        const pc = pin.on.ratchet.capacity_c;
+        const pp = pin.on.ratchet.phi_zoo;
+        const px = xOf(pc);
+        const py = yOf(pp);
+        parts.push(`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${(Hsvg - padB).toFixed(1)}" stroke="${color}" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.7" />`);
+        parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.2" fill="${color}" stroke="#080b12" stroke-width="1.4" />`);
+        const anchor = pc > 0.72 ? "end" : "start";
+        const lx = pc > 0.72 ? px - 8 : px + 8;
+        parts.push(`<text x="${lx.toFixed(1)}" y="${(py + dy).toFixed(1)}" text-anchor="${anchor}" fill="${color}" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">${tag} (${pc.toFixed(2)})</text>`);
+      };
+      drawPin(usPin, "US-FED", "#fda4af", 18);
+      drawPin(globalPin, "Global", "#6ee7b7", -10);
+
+      // Active scrubber cursor
+      const cx = xOf(cNow);
+      const cy = yOf(phiNow);
+      parts.push(`<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${Hsvg - padB}" stroke="rgba(56,189,248,0.55)" stroke-width="1.4" />`);
+      parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="10" fill="rgba(56,189,248,0.22)" />`);
+      parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="#38bdf8" stroke="#eef3fb" stroke-width="1.7" />`);
+
+      svg.innerHTML = parts.join("");
+
+      const tblBody = document.getElementById("ratchetSliceTableBody");
+      if (tblBody) {
+        tblBody.innerHTML = sliceRows
+          .map((row) => {
+            const c = row.on.ratchet.capacity_c;
+            const cliff = row.on.ratchet.cliff_active;
+            const off = row.off.final;
+            const on = row.on.final;
+            const dDoom = (on.p_doom - off.p_doom) * 100;
+            const dTag = dDoom > 0.5 ? ` <strong class="pole-d">(+${dDoom.toFixed(1)} D)</strong>` : "";
+            return `
+              <tr${cliff ? ' style="background: rgba(245, 158, 11, 0.08);"' : ""}>
+                <td style="font-weight:600; color:var(--text);">${escapeHtml(row.label)} <span style="color:var(--muted); font-weight:400;">(${row.count})</span></td>
+                <td class="${cliff ? "pole-d" : "pole-a"}" style="font-weight:700;">${c.toFixed(3)}</td>
+                <td>${cliff ? '<span class="lean-pill lean-Doom">ACTIVE</span>' : '<span class="lean-pill lean-Abundance">Safe</span>'}</td>
+                <td><span class="pole-o">${fmtPct(off.p_orwell)}</span> / <span class="pole-d">${fmtPct(off.p_doom)}</span> / <span class="pole-a">${fmtPct(off.p_abundance)}</span></td>
+                <td><span class="pole-o">${fmtPct(on.p_orwell)}</span> / <span class="pole-d">${fmtPct(on.p_doom)}</span> / <span class="pole-a">${fmtPct(on.p_abundance)}</span>${dTag}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+    }
+
+    ["labRatchetS", "labRatchetE", "labRatchetKappa"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", renderRatchetChapter);
+    });
+    bindSvgHorizontalScrub(
+      document.getElementById("ratchetSvg"),
+      RATCHET_SVG_GEOM.padL,
+      RATCHET_SVG_GEOM.padR,
+      RATCHET_SVG_GEOM.W,
+      (ratio) => {
+        const cTarget = Math.max(0.02, Math.min(0.98, ratio));
+        const baseLens = state.lenses.find((l) => l.id === "balanced") || state.lenses[0];
+        const k = baseLens.capacity_k || 1.25;
+        const m0 = baseLens.capacity_m0 || 0.35;
+        const sNow = Number(document.getElementById("labRatchetS").value);
+        // Solve C = logistic(-k * (E - S - m0)) for E: E = S + m0 - ln(C / (1 - C)) / k
+        const eSolved = Math.max(0, Math.min(6, sNow + m0 - Math.log(cTarget / (1 - cTarget)) / k));
+        document.getElementById("labRatchetE").value = (Math.round(eSolved * 20) / 20).toFixed(2);
+        renderRatchetChapter();
+      }
+    );
+
     renderPipeline();
     renderTemporalLab();
     renderGatingLab();
@@ -1355,6 +1538,7 @@
     renderWeightsTable();
     renderComposer();
     renderPotentialChapter();
+    renderRatchetChapter();
   }
 
   init().catch((err) => {

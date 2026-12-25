@@ -3687,6 +3687,11 @@ input[type="range"]::-moz-range-thumb {
   .brand-mark {
     min-height: 40px;
   }
+
+  .cap-status-btn {
+    min-height: 40px;
+    padding: 6px 10px;
+  }
 }
 
 @media (max-width: 639px) {
@@ -3699,4 +3704,188 @@ input[type="range"]::-moz-range-thumb {
     white-space: normal;
     max-width: 100%;
   }
+}
+
+/* ── Stage 4.5 Capacity Index & Zoo-Cliff Ratchet Strip ────────────────── */
+
+.capacity-strip {
+  padding: 8px 10px 9px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface-1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.capacity-strip.cliff-warn {
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.capacity-strip.cliff-active {
+  background: rgba(245, 158, 11, 0.11);
+  border-bottom-color: rgba(245, 158, 11, 0.35);
+}
+
+.cap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cap-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.cap-val {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--abundance);
+}
+
+.cap-val.danger {
+  color: var(--doom);
+}
+
+.cap-bar-ref {
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  color: var(--muted-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.cap-status-btn {
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-2);
+  color: var(--text-soft);
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.cap-status-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.cap-status-btn.warn {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.12);
+  color: #fcd34d;
+}
+
+.cap-status-btn.active {
+  border-color: rgba(245, 158, 11, 0.85);
+  background: rgba(245, 158, 11, 0.24);
+  color: #fef3c7;
+}
+
+.cap-status-btn.safe-on {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.14);
+  color: #e0f2fe;
+}
+
+.cap-track {
+  position: relative;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+  overflow: visible;
+}
+
+.cap-cliff-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px 0 0 999px;
+  background: rgba(244, 63, 94, 0.22);
+}
+
+.cap-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.45), var(--abundance));
+  transition: width 0.2s ease;
+}
+
+.cap-fill.danger {
+  background: linear-gradient(90deg, var(--orwell), var(--doom));
+}
+
+.cap-threshold {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: #f8fafc;
+  opacity: 0.72;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.cap-marker {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--abundance);
+  border: 2px solid #f8fafc;
+  transform: translate(-50%, -50%);
+  transition: left 0.2s ease;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
+  pointer-events: none;
+}
+
+.cap-marker.danger {
+  background: var(--doom);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
+}
+
+.cap-meta {
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.cap-role-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.cap-role-badge.sov {
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.cap-role-badge.ero {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.35);
 }

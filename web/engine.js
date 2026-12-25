@@ -28,6 +28,32 @@
     anti_surveillance_sovereignty: [-0.32, 0.02, 0.18],
     autonomous_frontier_capability: [-0.04, 0.3, 0.2],
     frontier_compute_monoculture: [0.28, 0.24, -0.14],
+    fiscal_tax_base_untethering: [0.32, 0.06, -0.18],
+    human_review_erosion_rsi: [0.1, 0.36, -0.12],
+  });
+
+  // Mechanisms feeding the Stage 4.5 Capacity Index. Anything absent here is "neutral".
+  const MECHANISM_CAPACITY_ROLES = Object.freeze({
+    open_weight_release: "sovereignty_plus",
+    local_hardware_capability: "sovereignty_plus",
+    anti_surveillance_sovereignty: "sovereignty_plus",
+    safety_eval_transparency: "sovereignty_plus",
+    conditional_benefit_gating: "erosion_minus",
+    fiscal_tax_base_untethering: "erosion_minus",
+    frontier_compute_monoculture: "erosion_minus",
+    central_licensing_gate: "erosion_minus",
+    human_review_erosion_rsi: "erosion_minus",
+  });
+
+  // Used for any ratchet field a lens leaves out. Same defaults as LensConfig in math_core.py.
+  const RATCHET_DEFAULTS = Object.freeze({
+    ratchet_enabled: false,
+    c_bar: 0.35,
+    ratchet_kappa: 0.45,
+    ratchet_eta: 0.65,
+    ratchet_tau: 0.08,
+    capacity_k: 1.25,
+    capacity_m0: 0.35,
   });
 
   const SIMPLEX_DAMPENING_CAP = 2.6;
@@ -37,7 +63,7 @@
     executive_action: 0.75,
     technical_release: 0.55,
     proposed_bill: 0.45,
-    actor_signal: 0.25,
+    actor_signal: 0.14,
   });
 
   const TIER_LABELS = Object.freeze({
@@ -71,6 +97,8 @@
     anti_surveillance_sovereignty: "Anti-Surveillance & Sovereignty",
     autonomous_frontier_capability: "Autonomous Frontier Capability",
     frontier_compute_monoculture: "Frontier Compute Monoculture",
+    fiscal_tax_base_untethering: "Fiscal Tax-Base Untethering",
+    human_review_erosion_rsi: "Human Review Erosion (RSI)",
   });
 
   function clamp(value, lo, hi) {
@@ -317,6 +345,108 @@
     };
   }
 
+  // Overflow-safe 1 / (1 + exp(-x)); mirrors _logistic in math_core.py.
+  function logistic(x) {
+    if (x >= 0.0) return 1.0 / (1.0 + Math.exp(-x));
+    const e = Math.exp(x);
+    return e / (1.0 + e);
+  }
+
+  function ratchetParams(lens) {
+    const out = {};
+    for (const key of Object.keys(RATCHET_DEFAULTS)) {
+      const value = lens[key];
+      out[key] = value === undefined || value === null ? RATCHET_DEFAULTS[key] : value;
+    }
+    if (!(out.c_bar >= 0.05 && out.c_bar <= 0.95)) throw new Error("c_bar must be in [0.05, 0.95]");
+    if (!(out.ratchet_kappa >= 0.0 && out.ratchet_kappa <= 2.0)) {
+      throw new Error("ratchet_kappa must be in [0.0, 2.0]");
+    }
+    if (!(out.ratchet_eta >= 0.0 && out.ratchet_eta <= 1.0)) {
+      throw new Error("ratchet_eta must be in [0.0, 1.0]");
+    }
+    if (!(out.ratchet_tau > 0.0)) throw new Error("ratchet_tau must be > 0.0");
+    if (!(out.capacity_k > 0.0)) throw new Error("capacity_k must be > 0.0");
+    return out;
+  }
+
+  // One instrument's non-negative Capacity Index contributions. See capacity_contribution in math_core.py.
+  function capacityContribution(instrument, lens, options = {}) {
+    const tierMult =
+      Boolean(options.assumeEnacted) && instrument.tier === "proposed_bill"
+        ? 1.0
+        : TIER_MULTIPLIERS[instrument.tier];
+    const effScale =
+      instrument.effect_scale === undefined || instrument.effect_scale === null
+        ? 1.0
+        : Number(instrument.effect_scale);
+    const dTime = temporalDiscount(
+      instrument.horizon_years,
+      lens.half_life_years,
+      Number(instrument.delivery_reliability)
+    );
+    let sPlus = 0.0;
+    let eMinus = 0.0;
+    for (const code of instrument.mechanisms) {
+      const role = MECHANISM_CAPACITY_ROLES[code];
+      if (!role) continue;
+      const weights = MECHANISM_BASE_WEIGHTS[code];
+      if (role === "sovereignty_plus") {
+        if (effScale > 0.0) {
+          const gain =
+            tierMult *
+            effScale *
+            (lens.scale_orwell * Math.max(0.0, -weights[0]) +
+              lens.scale_doom * Math.max(0.0, -weights[1]) +
+              0.5 * lens.scale_abundance * Math.max(0.0, weights[2]));
+          sPlus += gain * dTime;
+        }
+      } else {
+        const pressure =
+          tierMult * effScale * (lens.scale_orwell * weights[0] + lens.scale_doom * weights[1]);
+        eMinus += Math.max(0.0, pressure);
+      }
+    }
+    return { s_plus: sPlus, e_minus: eMinus };
+  }
+
+  // Stage 4.5: capacity index, smooth cliff gate, hysteresis damping, and Orwell->Doom spillover.
+  function computeRatchet(cumO, cumD, cumA, sPlus, eMinus, lens, options = {}) {
+    const p = ratchetParams(lens);
+    const enabled =
+      options.ratchetEnabled === undefined || options.ratchetEnabled === null
+        ? Boolean(p.ratchet_enabled)
+        : Boolean(options.ratchetEnabled);
+    const capacity = logistic(-p.capacity_k * (eMinus - sPlus - p.capacity_m0));
+    const phi = logistic((p.c_bar - capacity) / p.ratchet_tau);
+    const spill = enabled ? p.ratchet_kappa * Math.max(0.0, cumO) * phi : 0.0;
+    const appliedO = enabled ? cumO - 0.35 * spill : cumO;
+    const appliedD = enabled ? cumD + spill : cumD;
+    const appliedA = enabled
+      ? cumA - p.ratchet_eta * phi * (Math.max(0.0, cumA) + 0.35 * Math.max(0.0, cumO))
+      : cumA;
+    return {
+      enabled,
+      sovereignty_plus: sPlus,
+      erosion_minus: eMinus,
+      capacity_c: capacity,
+      c_bar: p.c_bar,
+      phi_zoo: phi,
+      cliff_active: enabled && capacity < p.c_bar,
+      raw_w_o: cumO,
+      raw_w_d: cumD,
+      raw_w_a: cumA,
+      applied_w_o: appliedO,
+      applied_w_d: appliedD,
+      applied_w_a: appliedA,
+    };
+  }
+
+  /**
+   * Score a ledger. options: { assumeEnacted, enableCoupling, ratchetEnabled }.
+   * ratchetEnabled overrides lens.ratchet_enabled when set. log_odds_sum holds the applied weights
+   * behind probs; log_odds_sum_raw holds them before the ratchet (identical when it is off).
+   */
   function projectPortfolio(instruments, lens, options = {}) {
     const ordered = [...instruments].sort((a, b) =>
       a.date !== b.date ? cmpOrdinal(a.date, b.date) : cmpOrdinal(a.id, b.id)
@@ -327,6 +457,9 @@
     let cumO = 0.0;
     let cumD = 0.0;
     let cumA = 0.0;
+    let sPlus = 0.0;
+    let eMinus = 0.0;
+    let ratchet = computeRatchet(0.0, 0.0, 0.0, 0.0, 0.0, lens, options);
 
     for (const inst of ordered) {
       const attr = scoreInstrument(inst, lens, options);
@@ -334,16 +467,49 @@
       cumO += attr.net_o;
       cumD += attr.net_d;
       cumA += attr.net_a;
-      const state = computeSimplex(cumO, cumD, cumA, lens);
-      trajectory.push({ date: inst.date, instrument_id: inst.id, state });
+      const cap = capacityContribution(inst, lens, options);
+      sPlus += cap.s_plus;
+      eMinus += cap.e_minus;
+      ratchet = computeRatchet(cumO, cumD, cumA, sPlus, eMinus, lens, options);
+      const state = computeSimplex(
+        ratchet.applied_w_o,
+        ratchet.applied_w_d,
+        ratchet.applied_w_a,
+        lens
+      );
+      trajectory.push({
+        date: inst.date,
+        instrument_id: inst.id,
+        state,
+        capacity_c: ratchet.capacity_c,
+        cliff_active: ratchet.cliff_active,
+      });
     }
 
+    const final = trajectory.length ? trajectory[trajectory.length - 1].state : prior;
     return {
       lens_id: lens.id,
       prior,
-      final: trajectory.length ? trajectory[trajectory.length - 1].state : prior,
+      final,
       attributions,
       trajectory,
+      ratchet,
+      probs: {
+        orwell: final.p_orwell,
+        doom: final.p_doom,
+        abundance: final.p_abundance,
+        stasis: final.p_stasis,
+      },
+      capacity_C: ratchet.capacity_c,
+      cliff_active: ratchet.cliff_active,
+      log_odds_sum: { o: ratchet.applied_w_o, d: ratchet.applied_w_d, a: ratchet.applied_w_a },
+      log_odds_sum_raw: { o: ratchet.raw_w_o, d: ratchet.raw_w_d, a: ratchet.raw_w_a },
+      delta_pts: {
+        orwell: 100.0 * (final.p_orwell - prior.p_orwell),
+        doom: 100.0 * (final.p_doom - prior.p_doom),
+        abundance: 100.0 * (final.p_abundance - prior.p_abundance),
+        stasis: 100.0 * (final.p_stasis - prior.p_stasis),
+      },
     };
   }
 
@@ -486,6 +652,8 @@
 
   return {
     MECHANISM_BASE_WEIGHTS,
+    MECHANISM_CAPACITY_ROLES,
+    RATCHET_DEFAULTS,
     SIMPLEX_DAMPENING_CAP,
     TIER_MULTIPLIERS,
     TIER_LABELS,
@@ -501,6 +669,8 @@
     temporalDiscount,
     scoreInstrument,
     computeSimplex,
+    capacityContribution,
+    computeRatchet,
     projectPortfolio,
     ternaryToUV,
     potentialElevation,

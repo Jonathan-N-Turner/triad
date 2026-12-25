@@ -94,6 +94,7 @@
     includeSignals: true,
     enableCoupling: true,
     assumeEnacted: false,
+    ratchetEnabled: false,
     filterMode: "all",
     searchQuery: "",
     records: [],
@@ -157,6 +158,15 @@
     ftRegime: document.getElementById("ftRegime"),
     ftLeverage: document.getElementById("ftLeverage"),
     ftDoomPull: document.getElementById("ftDoomPull"),
+    capacityStrip: document.getElementById("capacityStrip"),
+    capVal: document.getElementById("capVal"),
+    capBarRef: document.getElementById("capBarRef"),
+    capRatchetQuickBtn: document.getElementById("capRatchetQuickBtn"),
+    capCliffZone: document.getElementById("capCliffZone"),
+    capFill: document.getElementById("capFill"),
+    capThreshold: document.getElementById("capThreshold"),
+    capMarker: document.getElementById("capMarker"),
+    capMeta: document.getElementById("capMeta"),
     branchLegendItem: document.getElementById("branchLegendItem"),
     simplexSvg: document.getElementById("simplexSvg"),
     timelineSvg: document.getElementById("timelineSvg"),
@@ -164,6 +174,7 @@
     toggleSignals: document.getElementById("toggleSignals"),
     toggleCoupling: document.getElementById("toggleCoupling"),
     toggleAssumeEnacted: document.getElementById("toggleAssumeEnacted"),
+    toggleRatchet: document.getElementById("toggleRatchet"),
     halfLifeBox: document.getElementById("halfLifeBox"),
     halfLifeSens: document.getElementById("halfLifeSens"),
     halfLifeHint: document.getElementById("halfLifeHint"),
@@ -342,6 +353,7 @@
     if (!state.includeSignals) params.set("signals", "0");
     if (!state.enableCoupling) params.set("coupling", "0");
     if (state.assumeEnacted) params.set("enacted", "1");
+    if (state.ratchetEnabled) params.set("ratchet", "1");
     if (state.selectedId) params.set("inst", state.selectedId);
     if (state.customParamRaw) params.set("custom", state.customParamRaw);
     const qs = params.toString();
@@ -406,6 +418,10 @@
     if (params.get("enacted") === "1") {
       state.assumeEnacted = true;
       if (els.toggleAssumeEnacted) els.toggleAssumeEnacted.checked = true;
+    }
+    if (params.get("ratchet") === "1") {
+      state.ratchetEnabled = true;
+      if (els.toggleRatchet) els.toggleRatchet.checked = true;
     }
 
     const inst = params.get("inst");
@@ -555,6 +571,7 @@
       !state.includeSignals ||
       !state.enableCoupling ||
       state.assumeEnacted ||
+      state.ratchetEnabled ||
       state.halfLifeOverride !== null ||
       state.betaOverride !== null;
     if (els.assumptionsToggleBtn) els.assumptionsToggleBtn.classList.toggle("modified", assumptionsModified);
@@ -568,6 +585,7 @@
     return Engine.projectPortfolio(baseRecs, baseLens, {
       assumeEnacted: false,
       enableCoupling: true,
+      ratchetEnabled: false,
     });
   }
 
@@ -577,6 +595,7 @@
       !state.includeSignals ||
       !state.enableCoupling ||
       state.assumeEnacted ||
+      state.ratchetEnabled ||
       state.halfLifeOverride !== null ||
       state.betaOverride !== null ||
       state.customParamRaw !== null
@@ -591,7 +610,64 @@
     return false;
   }
 
+  function renderCapacityStrip(portfolio) {
+    if (!els.capacityStrip || !portfolio || !portfolio.ratchet) return;
+    const r = portfolio.ratchet;
+    const capPct = Math.max(0, Math.min(100, r.capacity_c * 100));
+    const barPct = Math.max(5, Math.min(95, r.c_bar * 100));
+    const belowBar = r.capacity_c < r.c_bar;
+
+    els.capacityStrip.classList.toggle("cliff-warn", belowBar && !r.enabled);
+    els.capacityStrip.classList.toggle("cliff-active", r.cliff_active);
+
+    if (els.capVal) {
+      els.capVal.textContent = r.capacity_c.toFixed(3);
+      els.capVal.classList.toggle("danger", belowBar);
+    }
+    if (els.capBarRef) {
+      els.capBarRef.textContent = `vs c\u0304 ${r.c_bar.toFixed(2)}`;
+    }
+    if (els.capCliffZone) els.capCliffZone.style.width = `${barPct.toFixed(1)}%`;
+    if (els.capThreshold) els.capThreshold.style.left = `${barPct.toFixed(1)}%`;
+    if (els.capFill) {
+      els.capFill.style.width = `${capPct.toFixed(1)}%`;
+      els.capFill.classList.toggle("danger", belowBar);
+    }
+    if (els.capMarker) {
+      els.capMarker.style.left = `${capPct.toFixed(1)}%`;
+      els.capMarker.classList.toggle("danger", belowBar);
+    }
+
+    if (els.capRatchetQuickBtn) {
+      els.capRatchetQuickBtn.className = "cap-status-btn";
+      if (r.cliff_active) {
+        els.capRatchetQuickBtn.classList.add("active");
+        els.capRatchetQuickBtn.textContent = `ZOO CLIFF ON (\u03c6=${Math.round(r.phi_zoo * 100)}%)`;
+      } else if (r.enabled) {
+        els.capRatchetQuickBtn.classList.add("safe-on");
+        els.capRatchetQuickBtn.textContent = "Ratchet ON · Safe";
+      } else if (belowBar) {
+        els.capRatchetQuickBtn.classList.add("warn");
+        els.capRatchetQuickBtn.textContent = "Cliff Crossed · Enable Ratchet";
+      } else {
+        els.capRatchetQuickBtn.textContent = "Safe Margin · Ratchet OFF";
+      }
+      els.capRatchetQuickBtn.setAttribute("aria-pressed", r.enabled ? "true" : "false");
+    }
+
+    if (els.capMeta) {
+      const spillD = r.applied_w_d - r.raw_w_d;
+      const tail = r.cliff_active
+        ? ` · Spill +${spillD.toFixed(2)} \u2192 Doom`
+        : belowBar
+          ? " · Below c\u0304 (click pill to engage Stage 4.5)"
+          : " · Open weights & local hardware hold above c\u0304";
+      els.capMeta.textContent = `S+ ${r.sovereignty_plus.toFixed(2)} sovereignty · E\u2212 ${r.erosion_minus.toFixed(2)} erosion${tail}`;
+    }
+  }
+
   function renderFieldTelemetry(portfolio, lens) {
+    renderCapacityStrip(portfolio);
     if (!Engine.localFieldMetrics) return;
     const fm = Engine.localFieldMetrics(portfolio.final, lens, {
       enableCoupling: state.enableCoupling,
@@ -701,7 +777,7 @@
     }
 
     const states = [
-      { x: padL, label: "Prior", date: "Prior", id: null, state: portfolio.prior },
+      { x: padL, label: "Prior", date: "Prior", id: null, state: portfolio.prior, capacity_c: null, cliff_active: false },
       ...traj.map((t) => {
         const frac = (parseDayMs(t.date) - minMs) / (maxMs - minMs);
         const x = padL + innerW * (0.06 + 0.94 * frac);
@@ -712,6 +788,8 @@
           id: t.instrument_id,
           title: titleById.get(t.instrument_id) || t.instrument_id,
           state: t.state,
+          capacity_c: t.capacity_c,
+          cliff_active: Boolean(t.cliff_active),
         };
       }),
     ];
@@ -721,6 +799,18 @@
       const y = padT + innerH * (1 - pct);
       parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1c2538" stroke-width="1" />`);
       parts.push(`<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">${Math.round(pct * 100)}%</text>`);
+    }
+
+    // Shade Stage 4.5 Zoo-Cliff active zone on timeline when crossed
+    const firstCliff = states.find((pt) => pt.cliff_active);
+    if (firstCliff) {
+      const cx = firstCliff.x;
+      const cw = Math.max(0, W - padR - cx);
+      parts.push(`<rect x="${cx.toFixed(1)}" y="${padT}" width="${cw.toFixed(1)}" height="${innerH}" fill="rgba(245,158,11,0.10)" />`);
+      parts.push(`<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${H - padB}" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 3" />`);
+      const anchor = cx > W - padR - 95 ? "end" : "start";
+      const tx = cx > W - padR - 95 ? cx - 5 : cx + 5;
+      parts.push(`<text x="${tx.toFixed(1)}" y="${padT + 11}" text-anchor="${anchor}" fill="#fcd34d" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">Cliff C&lt;0.35</text>`);
     }
 
     const series = [
@@ -772,9 +862,13 @@
     if (els.timelineReadout) {
       if (focusPt) {
         const st = focusPt.state;
+        const cTxt =
+          typeof focusPt.capacity_c === "number"
+            ? ` &middot; <span class="${focusPt.capacity_c < 0.35 ? "pole-d" : "pole-a"}">C ${focusPt.capacity_c.toFixed(2)}</span>`
+            : "";
         els.timelineReadout.innerHTML = `
-          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:65%;"><strong>${escapeHtml(focusPt.date)}</strong> &middot; ${escapeHtml(focusPt.title)}</span>
-          <span><span class="pole-o">O ${fmtPct(st.p_orwell)}</span> &middot; <span class="pole-d">D ${fmtPct(st.p_doom)}</span> &middot; <span class="pole-a">A ${fmtPct(st.p_abundance)}</span></span>
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:60%;"><strong>${escapeHtml(focusPt.date)}</strong> &middot; ${escapeHtml(focusPt.title)}</span>
+          <span><span class="pole-o">O ${fmtPct(st.p_orwell)}</span> &middot; <span class="pole-d">D ${fmtPct(st.p_doom)}</span> &middot; <span class="pole-a">A ${fmtPct(st.p_abundance)}</span>${cTxt}</span>
         `;
       } else {
         els.timelineReadout.innerHTML = `<span>Hover or click along the timeline to inspect how individual events moved the probabilities.</span>`;
@@ -1501,6 +1595,7 @@
     const options = {
       assumeEnacted: state.assumeEnacted,
       enableCoupling: state.enableCoupling,
+      ratchetEnabled: state.ratchetEnabled,
     };
     const active = activeRecords();
     const portfolio = Engine.projectPortfolio(active, lens, options);
@@ -1640,6 +1735,19 @@
         render();
       });
     }
+    if (els.toggleRatchet) {
+      els.toggleRatchet.addEventListener("change", () => {
+        state.ratchetEnabled = els.toggleRatchet.checked;
+        render();
+      });
+    }
+    if (els.capRatchetQuickBtn) {
+      els.capRatchetQuickBtn.addEventListener("click", () => {
+        state.ratchetEnabled = !state.ratchetEnabled;
+        if (els.toggleRatchet) els.toggleRatchet.checked = state.ratchetEnabled;
+        render();
+      });
+    }
     if (els.halfLifeSlider) {
       els.halfLifeSlider.addEventListener("input", () => {
         state.halfLifeOverride = Number(els.halfLifeSlider.value);
@@ -1718,6 +1826,7 @@
         state.includeSignals = true;
         state.enableCoupling = true;
         state.assumeEnacted = false;
+        state.ratchetEnabled = false;
         state.filterMode = "all";
         state.searchQuery = "";
         state.customParamRaw = null;
@@ -1730,6 +1839,7 @@
         if (els.toggleSignals) els.toggleSignals.checked = true;
         if (els.toggleCoupling) els.toggleCoupling.checked = true;
         if (els.toggleAssumeEnacted) els.toggleAssumeEnacted.checked = false;
+        if (els.toggleRatchet) els.toggleRatchet.checked = false;
         render();
       });
     }

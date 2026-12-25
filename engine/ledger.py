@@ -18,6 +18,8 @@ from engine.math_core import (
 )
 from engine.schemas import InstrumentRecord, RecordStatus, WorldviewLensModel
 
+SCHEMA_VERSION = "0.4.0"
+
 
 def is_default_active(record: InstrumentRecord) -> bool:
     """Return True if a record belongs in the default live real-world portfolio."""
@@ -56,6 +58,13 @@ def lens_to_config(model: WorldviewLensModel) -> LensConfig:
         coupling_ad=model.coupling_ad,
         coupling_aa=model.coupling_aa,
         log_odds_gain=model.log_odds_gain,
+        ratchet_enabled=model.ratchet_enabled,
+        c_bar=model.c_bar,
+        ratchet_kappa=model.ratchet_kappa,
+        ratchet_eta=model.ratchet_eta,
+        ratchet_tau=model.ratchet_tau,
+        capacity_k=model.capacity_k,
+        capacity_m0=model.capacity_m0,
     )
 
 
@@ -108,6 +117,7 @@ def discover_jsonl_files(data_dir: str | Path) -> list[Path]:
 def load_all_records(data_dir: str | Path) -> list[InstrumentRecord]:
     """Load, validate, and deduplicate all fuel records from ``data_dir``."""
     seen: dict[str, Path] = {}
+    seen_status: dict[str, str] = {}
     records: list[InstrumentRecord] = []
     for file_path in discover_jsonl_files(data_dir):
         for rec in load_jsonl_file(file_path):
@@ -116,6 +126,13 @@ def load_all_records(data_dir: str | Path) -> list[InstrumentRecord]:
                     f"Duplicate instrument id '{rec.id}' in {file_path} "
                     f"(already defined in {seen[rec.id]})."
                 )
+            if rec.x_status_id is not None:
+                if rec.x_status_id in seen_status:
+                    raise ValueError(
+                        f"Duplicate x_status_id '{rec.x_status_id}' on '{rec.id}' in {file_path} "
+                        f"(already used by '{seen_status[rec.x_status_id]}')."
+                    )
+                seen_status[rec.x_status_id] = rec.id
             seen[rec.id] = file_path
             records.append(rec)
     records.sort(key=lambda r: (r.date, r.id))
@@ -129,6 +146,11 @@ def compute_dataset_digest(records: list[InstrumentRecord]) -> str:
         for r in records
     )
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def compute_updated_at(records: list[InstrumentRecord]) -> str | None:
+    """Return the latest source read date in the ledger (deterministic; never the wall clock)."""
+    return max((r.date_read for r in records if r.date_read is not None), default=None)
 
 
 def load_profiles(data_dir: str | Path) -> tuple[list[dict[str, Any]], str]:
@@ -179,14 +201,16 @@ def export_web_bundle(
     records = load_all_records(root)
     profiles, profiles_note = load_profiles(root)
     digest = compute_dataset_digest(records)
+    updated_at = compute_updated_at(records)
 
     default_inputs = [record_to_input(r) for r in records if is_default_active(r)]
     default_lens = lens_to_config(lenses[0])
     default_portfolio = project_portfolio(default_inputs, default_lens)
 
     bundle: dict[str, Any] = {
-        "schema_version": "0.3.0",
+        "schema_version": SCHEMA_VERSION,
         "dataset_sha256": digest,
+        "updated_at": updated_at,
         "record_count": len(records),
         "active_default_count": len(default_inputs),
         "profile_count": len(profiles),
@@ -209,7 +233,8 @@ def export_web_bundle(
     prof_out = Path(profiles_output_path) if profiles_output_path else (out.parent / "profiles.json")
     prof_out.parent.mkdir(parents=True, exist_ok=True)
     prof_payload = {
-        "schema_version": "0.3.0",
+        "schema_version": SCHEMA_VERSION,
+        "updated_at": updated_at,
         "profile_count": len(profiles),
         "profiles_note": profiles_note,
         "profiles": profiles,

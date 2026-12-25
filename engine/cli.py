@@ -10,6 +10,7 @@ from pathlib import Path
 
 from engine.ledger import (
     compute_dataset_digest,
+    compute_updated_at,
     export_web_bundle,
     is_default_active,
     lens_to_config,
@@ -36,6 +37,10 @@ def _cmd_validate(args: argparse.Namespace) -> int:
         "total_records": len(records),
         "hard_instruments": hard_count,
         "actor_signals": signal_count,
+        "x_status_ids": sum(1 for r in records if r.x_status_id is not None),
+        "missing_date_read": sum(1 for r in records if r.date_read is None),
+        "missing_source_channel": sum(1 for r in records if r.source_channel is None),
+        "updated_at": compute_updated_at(records),
         "dataset_sha256": digest,
     }
     if args.json:
@@ -110,6 +115,7 @@ def _cmd_score(args: argparse.Namespace) -> int:
         lens=lens_cfg,
         assume_enacted=args.assume_enacted,
         enable_coupling=not args.no_coupling,
+        ratchet_enabled=True if args.ratchet else None,
     )
 
     if args.json:
@@ -127,6 +133,11 @@ def _cmd_score(args: argparse.Namespace) -> int:
             f"  p(Abundance) = {f.p_abundance * 100:5.1f}%  (cum w_A = {f.cumulative_w_a:+.3f})"
         )
         print(f"  p(Stasis)    = {f.p_stasis * 100:5.1f}%  | Dominant: {f.dominant_pole}")
+        z = portfolio.ratchet
+        print(
+            f"  Capacity C   = {z.capacity_c:.3f} (c_bar {z.c_bar:.2f})  | Zoo-Cliff Ratchet: "
+            f"{'on' if z.enabled else 'off'}, cliff {'active' if z.cliff_active else 'inactive'}"
+        )
     return 0
 
 
@@ -185,6 +196,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_score.add_argument("--include-inactive", action="store_true")
     p_score.add_argument("--assume-enacted", action="store_true")
     p_score.add_argument("--no-coupling", action="store_true")
+    p_score.add_argument(
+        "--ratchet", action="store_true", help="Enable the Stage 4.5 Zoo-Cliff Ratchet."
+    )
     p_score.add_argument("--json", action="store_true")
     p_score.set_defaults(func=_cmd_score)
 
