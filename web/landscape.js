@@ -683,9 +683,10 @@
         ctx.restore();
 
         ctx.save();
-        ctx.font = "600 10.5px 'JetBrains Mono', monospace";
+        ctx.font = isPlain ? "600 10.5px 'Inter', -apple-system, sans-serif" : "600 10.5px 'JetBrains Mono', monospace";
+        ctx.textAlign = "right";
         ctx.fillStyle = "rgba(203, 213, 225, 0.85)";
-        ctx.fillText("Baseline", bEnd.sx + 8, bEnd.sy + 3);
+        ctx.fillText("Baseline", bEnd.sx - 8, bEnd.sy - 6);
         ctx.restore();
       }
 

@@ -4398,7 +4398,9 @@ input[type="range"]::-moz-range-thumb {
 
 .hero-canvas-wrap {
   width: 100%;
-  height: clamp(350px, 47vh, 470px);
+  max-width: none;
+  aspect-ratio: auto;
+  height: clamp(360px, 47vh, 470px);
   margin: 0;
   border: none;
   border-radius: 0;
