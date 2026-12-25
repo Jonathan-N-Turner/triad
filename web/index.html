@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=13" />
 </head>
 <body>
   <div class="app-frame" id="appShell" data-view="explorer">
@@ -27,7 +27,7 @@
               Explorer
             </button>
             <button class="view-tab" type="button" role="tab" aria-selected="false" data-view-tab="players" id="jumpPlayersBtn">
-              Players <span class="tab-count" id="topProfileCount">50</span>
+              Players <span class="tab-count" id="topProfileCount">76</span>
             </button>
             <a class="view-tab" href="./maths.html">The Maths</a>
           </nav>
@@ -36,7 +36,7 @@
         </div>
 
         <div class="topbar-actions">
-          <button class="btn primary" id="openScoutBtn" type="button" title="Inject X Scout JSONL records in local browser sandbox">+ Add Signal</button>
+          <button class="btn primary" id="openScoutBtn" type="button" title="Add signal records in the local browser sandbox">+ Add Signal</button>
           <button class="btn" id="shareViewBtn" type="button" title="Copy deep-link URL for current slice, lens, and selected event">Share</button>
           <button class="btn" id="resetAllBtn" type="button" title="Restore default lens, slice, active records, and counterfactual overrides">Reset</button>
           <a class="btn hide-mobile" href="https://github.com/Jonathan-N-Turner/triad" target="_blank" rel="noopener">GitHub &nearr;</a>
@@ -154,6 +154,9 @@
                 <label title="Score pending proposed bills at full enacted-law weight (1.00)">
                   <input type="checkbox" id="toggleAssumeEnacted" /> Bills as Enacted
                 </label>
+                <label title="Stage 4.5 Zoo-Cliff Ratchet: when Capacity Index C drops below c̄=0.35, Orwellian control spills into Doom and Abundance locks behind hysteresis">
+                  <input type="checkbox" id="toggleRatchet" /> Zoo-Cliff Ratchet (C &lt; 0.35)
+                </label>
               </div>
 
               <div class="sliders">
@@ -191,7 +194,7 @@
         </div>
       </section>
 
-      <!-- 3-Pane Desktop Workbench (>= 1340px) / 2-Pane + Slide Drawer (< 1340px) -->
+      <!-- Workbench: visual plane, evidence stream, and event inspector -->
       <div class="workbench">
         <!-- Pane 1: Sticky Left Visual Plane -->
         <section class="visual-plane" aria-label="Potential landscape, simplex, and calendar trajectory">
@@ -227,6 +230,31 @@
                 <span class="ft-label">Doom / Shear</span>
                 <strong class="ft-val" id="ftDoomPull">--</strong>
               </div>
+            </div>
+
+            <div class="capacity-strip" id="capacityStrip" aria-label="Stage 4.5 Capacity Index and Zoo-Cliff Ratchet gauge">
+              <div class="cap-head">
+                <div class="cap-title-group">
+                  <span class="ft-label">Capacity C</span>
+                  <strong class="cap-val" id="capVal">--</strong>
+                  <span class="cap-bar-ref" id="capBarRef">vs c&#x0304; 0.35</span>
+                </div>
+                <button
+                  type="button"
+                  class="cap-status-btn"
+                  id="capRatchetQuickBtn"
+                  title="Toggle Stage 4.5 Zoo-Cliff Ratchet ON/OFF"
+                >
+                  Ratchet OFF
+                </button>
+              </div>
+              <div class="cap-track" role="img" aria-label="Capacity Index gauge from 0 to 1 with cliff threshold at 0.35">
+                <div class="cap-cliff-zone" id="capCliffZone" style="width: 35%;"></div>
+                <div class="cap-fill" id="capFill" style="width: 50%;"></div>
+                <div class="cap-threshold" id="capThreshold" style="left: 35%;"></div>
+                <div class="cap-marker" id="capMarker" style="left: 50%;"></div>
+              </div>
+              <div class="cap-meta" id="capMeta">S+ 0.00 sovereignty &middot; E&minus; 0.00 erosion</div>
             </div>
 
             <div class="chart-legend">
@@ -296,7 +324,7 @@
           <div class="ledger-list" id="ledgerList"></div>
         </section>
 
-        <!-- Pane 3: Live Event Inspector (Inline Sticky >= 1340px, Slide Drawer / Sheet < 1340px) -->
+        <!-- Pane 3: Live Event Inspector -->
         <aside class="inspector-plane inspector-drawer" id="inspectorCard" aria-label="Selected event inspector and counterfactual controls">
           <div class="drawer-grabber" aria-hidden="true"></div>
           <div class="inspector-topbar">
@@ -326,7 +354,7 @@
         <div class="players-toolbar">
           <div class="players-top-header">
             <h2 class="pane-header" style="margin-bottom: 0;">
-              <span>Players &amp; Companies Directory (<span id="profileCountBadge">50</span>)</span>
+              <span>Players &amp; Companies Directory (<span id="profileCountBadge">76</span>)</span>
               <span class="badge">Verbatim Quotes Separated From Editorial Lean</span>
             </h2>
             <button class="btn" id="backToExplorerBtn" type="button">&larr; Back to Explorer</button>
@@ -348,15 +376,15 @@
     </section>
   </div>
 
-  <!-- ── X SCOUT SANDBOX MODAL ────────────────────────────────────── -->
+  <!-- ── ADD SIGNAL SANDBOX MODAL ─────────────────────────────────── -->
   <div class="modal-backdrop" id="scoutModal" aria-hidden="true">
     <div class="modal">
       <h2 class="pane-header" style="margin-bottom: 6px;">
-        <span>Paste X Scout JSONL Fuel (Local Browser Sandbox)</span>
+        <span>Paste Signal JSONL (Local Browser Sandbox)</span>
         <button class="btn" id="closeScoutBtn" type="button">Close</button>
       </h2>
       <p style="margin: 0; font-size: var(--text-sm); color: var(--muted);">
-        Paste one or more JSONL objects from Grok X Scout matching <code>prompts/x_scout_ingest.md</code>. Valid records score immediately in your browser—nothing is uploaded.
+        Paste one or more JSONL signal objects matching the Triad signal schema. Valid records score immediately in your browser—nothing is uploaded.
       </p>
       <textarea id="scoutTextarea" placeholder='{"id":"example_bill_2026","date":"2026-12-15","title":"...","tier":"proposed_bill","jurisdiction":"US-FED","actors":["Congress"],"source_url":"https://...","section_or_quote":"...","mechanisms":["energy_permitting_expansion"],"horizon_years":2.0,"gating_index":0.0,"delivery_reliability":0.8,"effect_scale":1.0,"falsifiable_12m_indicator":"..."}'></textarea>
       <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
@@ -366,8 +394,8 @@
     </div>
   </div>
 
-  <script src="./engine.js?v=11"></script>
-  <script src="./landscape.js?v=11"></script>
-  <script src="./app.js?v=11"></script>
+  <script src="./engine.js?v=13"></script>
+  <script src="./landscape.js?v=13"></script>
+  <script src="./app.js?v=13"></script>
 </body>
 </html>

@@ -63,7 +63,7 @@ def test_seed_is_deterministic_and_covers_the_ledger() -> None:
     bundle = json.loads((REPO_ROOT / "web" / "data.json").read_text(encoding="utf-8"))
     rows = summary["rows"]
     assert summary["dataset_sha256"] == bundle["dataset_sha256"]
-    assert rows["instruments"] == bundle["record_count"] == 104
+    assert rows["instruments"] == bundle["record_count"] == 137
     assert rows["player_profiles"] == bundle["profile_count"] == 76
     assert (rows["mechanisms"], rows["lenses"], rows["attribution_runs"]) == (17, 3, 6)
     for table in TABLES:

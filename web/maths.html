@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Maths — TRIAD p(Orwell) / p(doom) / p(Abundance) Explorable Monograph</title>
-  <meta name="description" content="Explorable mathematical monograph for TRIAD: 4-stage clause attribution, asymmetric temporal discounting, Gated-Abundance conditionality transfer, 3x3 worldview coupling matrix, 15 mechanism weights, and live scenario composer." />
+  <meta name="description" content="Explorable mathematical monograph for TRIAD: 4-stage clause attribution, asymmetric temporal discounting, Gated-Abundance conditionality transfer, 3x3 worldview coupling matrix, 17 mechanism weights, Stage 4.5 Zoo-Cliff Ratchet, and live scenario composer." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=7" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=13" />
   <style id="maths-monograph-v04">
     .monograph-shell {
       max-width: 1280px;
@@ -1073,7 +1073,7 @@
         </a>
         <nav class="view-tabs" aria-label="Primary workspace">
           <a class="view-tab" href="./">Explorer</a>
-          <a class="view-tab" href="./?view=players">Players <span class="tab-count" id="navProfileCount">50</span></a>
+          <a class="view-tab" href="./?view=players">Players <span class="tab-count" id="navProfileCount">76</span></a>
           <a class="view-tab active" href="./maths.html" aria-current="page">The Maths</a>
         </nav>
         <span class="badge hide-mobile" id="mathsDigest" title="Deterministic dataset SHA-256 digest">sha256: loading&hellip;</span>
@@ -1092,9 +1092,9 @@
       <h1>How Real-World Actions Move Probability Mass Across Orwell, Doom, and Abundance</h1>
       <p class="monograph-lead">
         Every statute, executive order, open-weight release, and verified public stance in TRIAD passes through
-        the exact same four-stage calculation before projecting onto the four-pole simplex. Nothing is hidden inside
-        an opaque prompt: every interactive figure below executes live in your browser at
-        <code>&lt; 10<sup>&minus;9</sup></code> floating-point parity with <code>engine/math_core.py</code>.
+        the exact same four-stage calculation&mdash;plus the opt-in Stage 4.5 Zoo-Cliff Ratchet&mdash;before projecting
+        onto the four-pole simplex. Nothing is hidden inside an opaque prompt: every interactive figure below executes
+        live in your browser at <code>&lt; 10<sup>&minus;9</sup></code> floating-point parity with <code>engine/math_core.py</code>.
       </p>
 
       <div class="spec-ledger" aria-label="Engine verification invariants">
@@ -1104,7 +1104,7 @@
         </div>
         <div class="spec-item">
           <div class="spec-label">Closed Vocabulary</div>
-          <div class="spec-val" id="statMechanisms">15 mechanisms</div>
+          <div class="spec-val" id="statMechanisms">17 mechanisms</div>
         </div>
         <div class="spec-item">
           <div class="spec-label">Python &harr; JS Parity</div>
@@ -1139,7 +1139,7 @@
           </a>
           <a class="chapter-link" href="#weights" data-chapter="weights">
             <span class="chapter-link-num">05</span>
-            <span>15 Mechanism Weights</span>
+            <span>17 Mechanism Weights</span>
           </a>
           <a class="chapter-link" href="#composer" data-chapter="composer">
             <span class="chapter-link-num">06</span>
@@ -1148,6 +1148,10 @@
           <a class="chapter-link" href="#potential" data-chapter="potential">
             <span class="chapter-link-num">07</span>
             <span>Doom Well &amp; Gradients</span>
+          </a>
+          <a class="chapter-link" href="#ratchet" data-chapter="ratchet">
+            <span class="chapter-link-num">08</span>
+            <span>Zoo-Cliff Ratchet</span>
           </a>
         </nav>
         <div class="rail-colophon">
@@ -1403,24 +1407,24 @@
           </div>
         </section>
 
-        <!-- CHAPTER 05: 15 Mechanism Weights -->
+        <!-- CHAPTER 05: 17 Mechanism Weights -->
         <section class="chapter-section" id="weights">
           <div class="chapter-eyebrow">
             <span>Chapter 05</span>
             <span class="chapter-eyebrow-tag">&middot; Zero Hidden Constants</span>
           </div>
-          <h2 class="chapter-title">The 15 Mechanism Weights &amp; Evidence Tiers</h2>
+          <h2 class="chapter-title">The 17 Mechanism Weights &amp; Evidence Tiers</h2>
 
           <p class="editorial-thesis">
             <span class="editorial-thesis-kicker">Core Thesis</span>Every base constant in TRIAD&rsquo;s scoring vocabulary is published below. Redundant clause stacking saturates smoothly via <code>tanh</code>, while repeals, court injunctions, and formal delays invert direction via signed polarity <code>s &isin; [&minus;1, +1]</code>.
           </p>
           <p class="editorial-prose">
-            Each ledger record maps to 1&ndash;4 verifiable mechanisms from this closed 15-code vocabulary, scaled by its Evidence Tier multiplier <code>&tau;</code> (binding statutes carry full <code>1.00</code> force; public discourse signals carry <code>0.25</code>).
+            Each ledger record maps to 1&ndash;4 verifiable mechanisms from this closed 17-code vocabulary, scaled by its Evidence Tier multiplier <code>&tau;</code> (binding statutes carry full <code>1.00</code> force; public discourse signals carry <code>0.14</code> so rhetoric cannot drown enacted law). Mechanisms tagged <code>S+</code> or <code>E&minus;</code> also feed the Stage 4.5 Capacity Index.
           </p>
 
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
             <div class="chip-row" id="mechFilterBar" role="group" aria-label="Filter mechanism table by primary pole">
-              <button type="button" class="chip-btn active" data-mfilter="all">All 15 Mechanisms</button>
+              <button type="button" class="chip-btn active" data-mfilter="all">All 17 Mechanisms</button>
               <button type="button" class="chip-btn" data-mfilter="orwell">Orwell Drivers (+w_O)</button>
               <button type="button" class="chip-btn" data-mfilter="doom">Doom Shifters (&plusmn;w_D)</button>
               <button type="button" class="chip-btn" data-mfilter="abundance">Abundance Drivers (+w_A)</button>
@@ -1428,7 +1432,7 @@
           </div>
 
           <div class="mobile-scroll-hint">&larr; Swipe horizontally to compare diverging O / D / A weight bars &rarr;</div>
-          <div class="table-scroll-wrap" role="region" aria-label="15 mechanism base weights table" tabindex="0">
+          <div class="table-scroll-wrap" role="region" aria-label="17 mechanism base weights table" tabindex="0">
             <table class="mech-table">
               <thead>
                 <tr>
@@ -1488,7 +1492,7 @@
                       <option value="executive_action">Executive Action (&tau; = 0.75)</option>
                       <option value="technical_release">Tech Release (&tau; = 0.55)</option>
                       <option value="proposed_bill">Proposed Bill (&tau; = 0.45)</option>
-                      <option value="actor_signal">Public Signal (&tau; = 0.25)</option>
+                      <option value="actor_signal">Public Signal (&tau; = 0.14)</option>
                     </select>
                     <select id="compLens" class="select-input" aria-label="Worldview lens"></select>
                   </div>
@@ -1638,6 +1642,102 @@
           </div>
         </section>
 
+        <!-- CHAPTER 08: Zoo-Cliff Ratchet (Stage 4.5 / p(zoo)) -->
+        <section class="chapter-section" id="ratchet">
+          <div class="chapter-eyebrow">
+            <span>Chapter 08</span>
+            <span class="chapter-eyebrow-tag">&middot; Stage 4.5 &middot; The p(zoo) Irreversibility Cliff</span>
+          </div>
+          <h2 class="chapter-title">The Zoo-Cliff Ratchet &amp; Capacity Threshold (c&#x0304; = 0.35)</h2>
+
+          <p class="editorial-thesis">
+            <span class="editorial-thesis-kicker">Core Thesis</span>Orwellian control stays politically reversible only while citizens retain distributed technical, legal, and economic agency. Once fiscal untethering, compute monoculture, licensing gates, and unreviewed automated R&amp;D erode the Capacity Index <code>C</code> below <code>c&#x0304; = 0.35</code>, the Orwell trough drains directly into the Doom Gravity Well and Abundance locks behind hysteresis.
+          </p>
+          <p class="editorial-prose">
+            Stage 4.5 is <strong>opt-in (OFF by default)</strong> so you can compare the pure linear-additive ledger directly against the nonlinear <code>p(zoo)</code> phase transition. Four sovereignty mechanisms (<code>open_weight_release</code>, <code>local_hardware_capability</code>, <code>anti_surveillance_sovereignty</code>, <code>safety_eval_transparency</code>) accumulate <code>S+</code>, while five erosion mechanisms accumulate Day-1 <code>E&minus;</code>.
+          </p>
+
+          <div class="eq-specimen">
+            <div class="eq-formula">
+              C = &sigma;(&minus;k &middot; (E<sub>&minus;</sub> &minus; S<sub>+</sub> &minus; m<sub>0</sub>)), &nbsp;&nbsp;
+              &phi;<sub>zoo</sub>(C) = &sigma;((c&#x0304; &minus; C) / &tau;<sub>r</sub>) &nbsp;&nbsp;[k=1.25, m<sub>0</sub>=0.35, c&#x0304;=0.35, &tau;<sub>r</sub>=0.08]<br />
+              spill = &kappa; &middot; max(0, W<sub>O</sub>) &middot; &phi;<sub>zoo</sub> &nbsp;&nbsp;&rArr;&nbsp;&nbsp;
+              <span class="pole-o">W<sub>O</sub>&prime; = W<sub>O</sub> &minus; 0.35&middot;spill</span>, &nbsp;
+              <span class="pole-d">W<sub>D</sub>&prime; = W<sub>D</sub> + spill</span>, &nbsp;
+              <span class="pole-a">W<sub>A</sub>&prime; = W<sub>A</sub> &minus; &eta;&middot;&phi;<sub>zoo</sub>&middot;(max(0, W<sub>A</sub>) + 0.35&middot;max(0, W<sub>O</sub>))</span>
+            </div>
+            <div class="eq-annotation">
+              Continuous everywhere (<code>C<sup>0</sup></code> across <code>W<sub>A</sub> = 0</code>), strictly monotone in erosion <code>E<sub>&minus;</sub></code>, order-invariant, and guaranteed never to inflate <code>p(Abundance)</code> when the cliff fires. Default parameters: <code>&kappa; = 0.45</code> (Orwell&rarr;Doom spillover), <code>&eta; = 0.65</code> (Abundance hysteresis).
+            </div>
+          </div>
+
+          <div class="figure-plate">
+            <div class="lab-split">
+              <div class="lab-canvas-pane">
+                <svg id="ratchetSvg" class="lab-svg-interactive" viewBox="0 0 520 275" role="img" aria-label="Interactive Stage 4.5 Zoo-Cliff logistic gate chart"></svg>
+                <div class="lab-canvas-caption">
+                  <span>Drag anywhere on chart to scrub Capacity Index (C)</span>
+                  <span>Pins show live Global vs. US Federal ledger positions</span>
+                </div>
+              </div>
+              <div class="lab-control-pane">
+                <div class="param-stack">
+                  <div class="param-control">
+                    <label for="labRatchetS"><span>Sovereignty Capacity (S+)</span><span class="param-val pole-a" id="labRatchetSVal">0.42</span></label>
+                    <input type="range" id="labRatchetS" min="0" max="6" step="0.05" value="0.42" />
+                    <div class="param-bounds"><span>0.00 (no local weights)</span><span>6.00 (open ecosystem)</span></div>
+                  </div>
+                  <div class="param-control">
+                    <label for="labRatchetE"><span>Erosion Pressure (E&minus;)</span><span class="param-val pole-o" id="labRatchetEVal">2.29</span></label>
+                    <input type="range" id="labRatchetE" min="0" max="6" step="0.05" value="2.29" />
+                    <div class="param-bounds"><span>0.00</span><span>6.00 (severe lock-in)</span></div>
+                  </div>
+                  <div class="param-control">
+                    <label for="labRatchetKappa"><span>Orwell &rarr; Doom Spillover (&kappa;)</span><span class="param-val pole-d" id="labRatchetKappaVal">0.45</span></label>
+                    <input type="range" id="labRatchetKappa" min="0" max="1.2" step="0.05" value="0.45" />
+                    <div class="param-bounds"><span>0.00 (none)</span><span>1.20 (sharp cascade)</span></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="readout-strip">
+                    <div class="readout-metric">
+                      <div class="readout-label">Capacity Index (C)</div>
+                      <div class="readout-number" id="labRatchetC">--</div>
+                    </div>
+                    <div class="readout-metric">
+                      <div class="readout-label">Cliff Gate (&phi;<sub>zoo</sub>)</div>
+                      <div class="readout-number pole-d" id="labRatchetPhi">--%</div>
+                    </div>
+                  </div>
+                  <div id="labRatchetVerdict" class="lab-verdict-line"></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="padding: 16px 18px; border-top: 1px solid var(--border); background: rgba(8, 11, 18, 0.35);">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                <strong class="step-kicker" style="margin: 0;">Live Ledger: Ratchet OFF vs. Ratchet ON (Balanced Lens)</strong>
+                <a class="chip-btn" href="./?jur=US-FED&amp;ratchet=1">Inspect US Federal Cliff Live &rarr;</a>
+              </div>
+              <div class="table-scroll-wrap" style="border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+                <table class="math-table" style="margin: 0; min-width: 580px;">
+                  <thead>
+                    <tr>
+                      <th>Jurisdiction Slice</th>
+                      <th>Capacity C</th>
+                      <th>Cliff</th>
+                      <th>Ratchet OFF (O / D / A)</th>
+                      <th>Ratchet ON (O / D / A)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ratchetSliceTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <footer class="inspector-footer" style="border-top: none; padding-top: 0; margin-top: 0;">
           <span>
             Open-source MIT &middot; Pure-stdlib Python (<code>engine/math_core.py</code>) verified to <code>&lt; 10<sup>&minus;9</sup></code> parity with browser JS (<code>web/engine.js</code>).
@@ -1651,8 +1751,8 @@
     </div>
   </div>
 
-  <script src="./engine.js?v=11"></script>
-  <script src="./landscape.js?v=11"></script>
-  <script src="./maths.js?v=11"></script>
+  <script src="./engine.js?v=13"></script>
+  <script src="./landscape.js?v=13"></script>
+  <script src="./maths.js?v=13"></script>
 </body>
 </html>

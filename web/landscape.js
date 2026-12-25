@@ -593,8 +593,12 @@
         if (isFinal) return;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(p.sx, p.sy, isFocus ? 5.8 : 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = isFocus ? "#38bdf8" : "rgba(226, 232, 240, 0.88)";
+        ctx.arc(p.sx, p.sy, isFocus ? 5.8 : step.cliff_active ? 3.5 : 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = isFocus
+          ? "#38bdf8"
+          : step.cliff_active
+            ? "rgba(245, 158, 11, 0.92)"
+            : "rgba(226, 232, 240, 0.88)";
         ctx.fill();
         if (isFocus) {
           ctx.strokeStyle = "#ffffff";
@@ -619,30 +623,45 @@
         cssW,
         cssH
       );
+      const cliffActive = Boolean(portfolio.ratchet && portfolio.ratchet.cliff_active);
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(lastSurf.sx, lastSurf.sy);
       ctx.lineTo(lastTop.sx, lastTop.sy);
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+      ctx.strokeStyle = cliffActive ? "rgba(245, 158, 11, 0.78)" : "rgba(56, 189, 248, 0.65)";
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
+      if (cliffActive) {
+        ctx.beginPath();
+        ctx.arc(lastTop.sx, lastTop.sy, 16, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.62)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
       ctx.beginPath();
       ctx.arc(lastTop.sx, lastTop.sy, 12, 0, Math.PI * 2);
-      ctx.fillStyle = hasDivergence ? `${branchColor}33` : "rgba(56, 189, 248, 0.24)";
+      ctx.fillStyle = cliffActive
+        ? "rgba(245, 158, 11, 0.28)"
+        : hasDivergence
+          ? `${branchColor}33`
+          : "rgba(56, 189, 248, 0.24)";
       ctx.fill();
 
       ctx.beginPath();
       ctx.arc(lastTop.sx, lastTop.sy, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = hasDivergence ? branchColor : "#38bdf8";
+      ctx.fillStyle = cliffActive ? "#f59e0b" : hasDivergence ? branchColor : "#38bdf8";
       ctx.fill();
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 1.8;
       ctx.stroke();
 
       ctx.font = "700 11px 'JetBrains Mono', monospace";
-      ctx.fillStyle = "#eef3fb";
-      ctx.fillText(hasDivergence ? "What-If" : "Now", lastTop.sx + 10, lastTop.sy + 4);
+      ctx.fillStyle = cliffActive ? "#fcd34d" : "#eef3fb";
+      ctx.fillText(cliffActive ? "Cliff" : hasDivergence ? "What-If" : "Now", lastTop.sx + 10, lastTop.sy + 4);
       ctx.restore();
 
       // Vertex Landmark Labels (Abundance Summit, Orwell Trough, Doom Gravity Well)
@@ -690,6 +709,26 @@
         ctx.fillText(lp.sub, x, y + 13);
       }
       ctx.restore();
+
+      // Compact Zoo-Cliff active badge in top-right when Stage 4.5 cliff is crossed
+      if (cliffActive && !hoveredId) {
+        const badgeTxt = `ZOO CLIFF · C=${portfolio.ratchet.capacity_c.toFixed(2)}`;
+        ctx.save();
+        ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+        const bw = ctx.measureText(badgeTxt).width + 16;
+        const bx = cssW - bw - 10;
+        ctx.fillStyle = "rgba(32, 18, 8, 0.88)";
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(bx, 10, bw, 22, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fcd34d";
+        ctx.textAlign = "left";
+        ctx.fillText(badgeTxt, bx + 8, 24.5);
+        ctx.restore();
+      }
 
       // Hover Tooltip Banner inside canvas top-left when pointing at a milestone
       if (hoveredId) {

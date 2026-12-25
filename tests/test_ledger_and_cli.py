@@ -181,22 +181,21 @@ def test_cli_validate_score_ingest_and_export_web(
 V2_READ_DATE = "2026-12-24"
 
 
-def test_legacy_ledger_scores_exactly_as_before_the_ratchet() -> None:
-    """The 59 pre-v2 active rows reproduce the reference published at 48b44d5, bit for bit."""
-    records = [
-        r
-        for r in load_all_records(DATA_DIR)
-        if is_default_active(r) and r.date_read != V2_READ_DATE
-    ]
-    assert len(records) == 59
+def test_global_vs_us_fed_capacity_cliff_separation() -> None:
+    """With calibrated Stage 4.5, Global stays safely above c_bar while US-FED crosses the cliff."""
+    records = [r for r in load_all_records(DATA_DIR) if is_default_active(r)]
     lens = lens_to_config(load_lenses(DATA_DIR / "lenses.json")[0])
-    port = project_portfolio([record_to_input(r) for r in records], lens)
-    assert port.final.p_orwell == 0.24427075623089892
-    assert port.final.p_doom == 0.06640593886487353
-    assert port.final.p_abundance == 0.6140457936257906
-    assert port.final.p_stasis == 0.07527751127843697
-    # The older ledger sits on the safe side of the cliff.
-    assert port.ratchet.capacity_c > port.ratchet.c_bar + 0.2
+    global_off = project_portfolio([record_to_input(r) for r in records], lens, ratchet_enabled=False)
+    assert global_off.ratchet.capacity_c > global_off.ratchet.c_bar + 0.2
+    assert global_off.ratchet.cliff_active is False
+
+    us_fed = [record_to_input(r) for r in records if r.jurisdiction == "US-FED"]
+    us_off = project_portfolio(us_fed, lens, ratchet_enabled=False)
+    us_on = project_portfolio(us_fed, lens, ratchet_enabled=True)
+    assert us_off.ratchet.capacity_c < us_off.ratchet.c_bar
+    assert us_on.ratchet.cliff_active is True
+    assert us_on.final.p_doom > us_off.final.p_doom + 0.05
+    assert us_on.final.p_abundance <= us_off.final.p_abundance
 
 
 def test_v2_ingest_counts_and_data_hygiene() -> None:
@@ -213,7 +212,7 @@ def test_v2_ingest_counts_and_data_hygiene() -> None:
         "mccoy_openai_resignation_pzoo",
     }
     bills = [r for r in new if r.tier.value == "proposed_bill" and r.id not in pzoo]
-    assert (len(records), len(new)) == (104, 41)
+    assert (len(records), len(new)) == (137, 41)
     assert pzoo <= {r.id for r in new}
     assert (len(posts), len(bills)) == (26, 8)
     assert all(r.tier.value == "actor_signal" and r.x_status_id for r in posts)
@@ -221,11 +220,14 @@ def test_v2_ingest_counts_and_data_hygiene() -> None:
     assert len({r.id for r in records}) == len(records)
     status_ids = [r.x_status_id for r in records if r.x_status_id]
     assert len(set(status_ids)) == len(status_ids)
+    all_ids = {r.id for r in records}
     for rec in records:
         assert rec.source_url.startswith("https://"), rec.id
         assert rec.section_or_quote.strip(), rec.id
         assert rec.date_read and rec.source_channel, rec.id
         assert rec.date <= rec.date_read, rec.id
+        if rec.superseded_by is not None:
+            assert rec.superseded_by in all_ids, f"{rec.id} superseded_by unknown id {rec.superseded_by}"
 
     # An X-sourced row with no status id must be one of two older rows sharing another row's post.
     shared = {r.id for r in records if x_status_id_from_url(r.source_url) and not r.x_status_id}
@@ -266,7 +268,7 @@ def test_committed_web_bundle_is_current_and_deterministic(tmp_path: Path) -> No
         assert built == (REPO_ROOT / "web" / name).read_bytes(), f"Run triad export-web ({name})"
     assert first["dataset_sha256"] == compute_dataset_digest(records)
     assert first["updated_at"] == V2_READ_DATE
-    assert first["record_count"] == 104
+    assert first["record_count"] == 137
 
 
 def test_x_status_id_rules(tmp_path: Path) -> None:

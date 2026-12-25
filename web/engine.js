@@ -63,7 +63,7 @@
     executive_action: 0.75,
     technical_release: 0.55,
     proposed_bill: 0.45,
-    actor_signal: 0.25,
+    actor_signal: 0.14,
   });
 
   const TIER_LABELS = Object.freeze({
@@ -391,18 +391,26 @@
       const role = MECHANISM_CAPACITY_ROLES[code];
       if (!role) continue;
       const weights = MECHANISM_BASE_WEIGHTS[code];
-      const pressure =
-        tierMult * effScale * (lens.scale_orwell * weights[0] + lens.scale_doom * weights[1]);
       if (role === "sovereignty_plus") {
-        sPlus += Math.max(0.0, -pressure) * dTime;
+        if (effScale > 0.0) {
+          const gain =
+            tierMult *
+            effScale *
+            (lens.scale_orwell * Math.max(0.0, -weights[0]) +
+              lens.scale_doom * Math.max(0.0, -weights[1]) +
+              0.5 * lens.scale_abundance * Math.max(0.0, weights[2]));
+          sPlus += gain * dTime;
+        }
       } else {
+        const pressure =
+          tierMult * effScale * (lens.scale_orwell * weights[0] + lens.scale_doom * weights[1]);
         eMinus += Math.max(0.0, pressure);
       }
     }
     return { s_plus: sPlus, e_minus: eMinus };
   }
 
-  // Stage 4.5: capacity index, smooth cliff gate, hysteresis damping, and Doom spillover.
+  // Stage 4.5: capacity index, smooth cliff gate, hysteresis damping, and Orwell->Doom spillover.
   function computeRatchet(cumO, cumD, cumA, sPlus, eMinus, lens, options = {}) {
     const p = ratchetParams(lens);
     const enabled =
@@ -411,6 +419,12 @@
         : Boolean(options.ratchetEnabled);
     const capacity = logistic(-p.capacity_k * (eMinus - sPlus - p.capacity_m0));
     const phi = logistic((p.c_bar - capacity) / p.ratchet_tau);
+    const spill = enabled ? p.ratchet_kappa * Math.max(0.0, cumO) * phi : 0.0;
+    const appliedO = enabled ? cumO - 0.35 * spill : cumO;
+    const appliedD = enabled ? cumD + spill : cumD;
+    const appliedA = enabled
+      ? cumA - p.ratchet_eta * phi * (Math.max(0.0, cumA) + 0.35 * Math.max(0.0, cumO))
+      : cumA;
     return {
       enabled,
       sovereignty_plus: sPlus,
@@ -422,9 +436,9 @@
       raw_w_o: cumO,
       raw_w_d: cumD,
       raw_w_a: cumA,
-      applied_w_o: cumO,
-      applied_w_d: enabled ? cumD + p.ratchet_kappa * Math.max(0.0, cumO) * phi : cumD,
-      applied_w_a: enabled ? cumA * (1.0 - p.ratchet_eta * phi) : cumA,
+      applied_w_o: appliedO,
+      applied_w_d: appliedD,
+      applied_w_a: appliedA,
     };
   }
 

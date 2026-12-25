@@ -71,7 +71,7 @@ TIER_MULTIPLIERS: dict[str, float] = {
     "executive_action": 0.75,
     "technical_release": 0.55,
     "proposed_bill": 0.45,
-    "actor_signal": 0.25,
+    "actor_signal": 0.14,
 }
 
 
@@ -480,16 +480,16 @@ def capacity_contribution(
 ) -> tuple[float, float]:
     """Return one instrument's non-negative (S_plus, E_minus) Capacity Index contributions.
 
-    Each mechanism's human-control pressure is h = tier * effect_scale * (w_O + w_D), using the
-    lens scales. Erosion mechanisms add max(0, h) at full weight on day one. Sovereignty mechanisms
-    add max(0, -h) (the control pressure they relieve), discounted by r * 2^(-T / H) like any other
-    promised benefit in Stage 2.
+    Erosion mechanisms add max(0, tier * effect_scale * (s_O*w_O + s_D*w_D)) on day one.
+    Sovereignty mechanisms credit distributed agency and independent oversight — relieving Orwell/Doom
+    pressure plus half-weighted distributed Abundance — discounted by r * 2^(-T / H) like Stage 2.
     """
     tier_mult = (
         1.0
         if (assume_enacted and instrument.tier == "proposed_bill")
         else TIER_MULTIPLIERS[instrument.tier]
     )
+    eff_scale = float(instrument.effect_scale)
     d_time = temporal_discount(
         instrument.horizon_years, lens.half_life_years, instrument.delivery_reliability
     )
@@ -499,15 +499,25 @@ def capacity_contribution(
         role = MECHANISM_CAPACITY_ROLES.get(code)
         if role is None:
             continue
-        bo, bd, _ = MECHANISM_BASE_WEIGHTS[code]
-        pressure = (
-            tier_mult
-            * float(instrument.effect_scale)
-            * (lens.scale_orwell * bo + lens.scale_doom * bd)
-        )
+        bo, bd, ba = MECHANISM_BASE_WEIGHTS[code]
         if role == "sovereignty_plus":
-            s_plus += max(0.0, -pressure) * d_time
+            if eff_scale > 0.0:
+                gain = (
+                    tier_mult
+                    * eff_scale
+                    * (
+                        lens.scale_orwell * max(0.0, -bo)
+                        + lens.scale_doom * max(0.0, -bd)
+                        + 0.5 * lens.scale_abundance * max(0.0, ba)
+                    )
+                )
+                s_plus += gain * d_time
         else:
+            pressure = (
+                tier_mult
+                * eff_scale
+                * (lens.scale_orwell * bo + lens.scale_doom * bd)
+            )
             e_minus += max(0.0, pressure)
     return s_plus, e_minus
 
@@ -522,14 +532,17 @@ def compute_ratchet(
     *,
     ratchet_enabled: bool | None = None,
 ) -> RatchetState:
-    """Stage 4.5: capacity index, smooth cliff gate, hysteresis damping, and Doom spillover."""
+    """Stage 4.5: capacity index, smooth cliff gate, hysteresis damping, and Orwell->Doom spillover."""
     enabled = lens.ratchet_enabled if ratchet_enabled is None else ratchet_enabled
     capacity = _logistic(-lens.capacity_k * (e_minus - s_plus - lens.capacity_m0))
     phi = _logistic((lens.c_bar - capacity) / lens.ratchet_tau)
     if enabled:
-        applied_d = cum_d + lens.ratchet_kappa * max(0.0, cum_o) * phi
-        applied_a = cum_a * (1.0 - lens.ratchet_eta * phi)
+        spill = lens.ratchet_kappa * max(0.0, cum_o) * phi
+        applied_o = cum_o - 0.35 * spill
+        applied_d = cum_d + spill
+        applied_a = cum_a - lens.ratchet_eta * phi * (max(0.0, cum_a) + 0.35 * max(0.0, cum_o))
     else:
+        applied_o = cum_o
         applied_d = cum_d
         applied_a = cum_a
     return RatchetState(
@@ -543,7 +556,7 @@ def compute_ratchet(
         raw_w_o=cum_o,
         raw_w_d=cum_d,
         raw_w_a=cum_a,
-        applied_w_o=cum_o,
+        applied_w_o=applied_o,
         applied_w_d=applied_d,
         applied_w_a=applied_a,
     )

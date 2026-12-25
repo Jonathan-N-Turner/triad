@@ -127,7 +127,7 @@ def test_anti_surveillance_sovereignty_reduces_orwell_and_lifts_abundance() -> N
         delivery_reliability=0.9,
     )
     out = score_instrument(sig, DEFAULT_LENS, enable_coupling=False)
-    assert out.raw_o < -0.05
+    assert out.raw_o < -0.04
     assert out.raw_a > 0.02
     assert out.net_o < 0.0
 
@@ -349,12 +349,13 @@ def test_compute_ratchet_matches_spec_equations_below_and_above_the_cliff() -> N
         z = compute_ratchet(1.4, 0.3, 2.0, s_plus, e_minus, lens)
         c = 1.0 / (1.0 + math.exp(1.25 * (e_minus - s_plus - 0.35)))
         phi = 1.0 / (1.0 + math.exp((c - 0.35) / 0.08))
+        spill = 0.45 * 1.4 * phi
         assert math.isclose(z.capacity_c, c, abs_tol=1e-12)
         assert math.isclose(z.phi_zoo, phi, abs_tol=1e-12)
         assert z.cliff_active is below
-        assert z.applied_w_o == 1.4
-        assert math.isclose(z.applied_w_a, 2.0 * (1.0 - 0.65 * phi), abs_tol=1e-12)
-        assert math.isclose(z.applied_w_d, 0.3 + 0.45 * 1.4 * phi, abs_tol=1e-12)
+        assert math.isclose(z.applied_w_o, 1.4 - 0.35 * spill, abs_tol=1e-12)
+        assert math.isclose(z.applied_w_a, 2.0 - 0.65 * phi * (2.0 + 0.35 * 1.4), abs_tol=1e-12)
+        assert math.isclose(z.applied_w_d, 0.3 + spill, abs_tol=1e-12)
 
 
 def test_ratchet_edge_cases() -> None:
@@ -366,6 +367,14 @@ def test_ratchet_edge_cases() -> None:
     assert math.isclose(at_bar.phi_zoo, 0.5, abs_tol=1e-9)
     # Negative cumulative Orwell never spills into Doom.
     assert compute_ratchet(-1.0, 0.2, 1.0, 0.0, 5.0, lens).applied_w_d == 0.2
+    # Crossing the cliff must NEVER increase p(Abundance), even when raw cumulative Abundance is negative.
+    for cum_o, cum_d, cum_a in ((3.5, 0.2, -1.8), (2.2, 0.4, 0.8), (4.0, -0.1, -0.2)):
+        s_off = compute_simplex(cum_o, cum_d, cum_a, DEFAULT_LENS)
+        r_on = compute_ratchet(cum_o, cum_d, cum_a, 0.1, 3.2, lens)
+        s_on = compute_simplex(r_on.applied_w_o, r_on.applied_w_d, r_on.applied_w_a, DEFAULT_LENS)
+        assert r_on.cliff_active is True
+        assert s_on.p_doom > s_off.p_doom
+        assert s_on.p_abundance <= s_off.p_abundance
     # Extreme inputs stay finite and inside [0, 1].
     for s_plus, e_minus in ((0.0, 1e6), (1e6, 0.0)):
         z = compute_ratchet(1.0, 1.0, 1.0, s_plus, e_minus, LensConfig(ratchet_tau=1e-6))
@@ -395,6 +404,7 @@ def test_ratchet_is_monotone_and_keeps_a_valid_simplex() -> None:
             assert math.isclose(total, 1.0, abs_tol=1e-12)
         if on.ratchet.cliff_active:
             assert on.final.p_doom > off.final.p_doom
+            assert on.final.p_abundance <= off.final.p_abundance
     assert crossed
 
 
@@ -421,6 +431,10 @@ def test_sovereignty_capacity_is_discounted_but_erosion_is_not() -> None:
         "y", "2026-01-01", "enacted_law", ("central_licensing_gate",), effect_scale=-1.0
     )
     assert capacity_contribution(repealed) == (0.0, 0.0)
+    repealed_sov = InstrumentInput(
+        "z", "2026-01-01", "enacted_law", ("open_weight_release",), effect_scale=-1.0
+    )
+    assert capacity_contribution(repealed_sov) == (0.0, 0.0)
 
 
 def test_ratchet_parameters_are_validated() -> None:
