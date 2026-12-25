@@ -562,11 +562,11 @@
           ctx.restore();
         }
 
-        // Crisp spillway label centered along the saddle
-        const midUV = ternaryToUV(0.46, 0.45, 0.09);
-        const midP = project3D(midUV.u, midUV.v, elevAt(0.46, 0.45, 0.09) + 0.032, cssW, cssH);
+        // Crisp spillway label centered cleanly inside the open amber saddle channel
+        const midUV = ternaryToUV(0.36, 0.53, 0.11);
+        const midP = project3D(midUV.u, midUV.v, elevAt(0.36, 0.53, 0.11) + 0.032, cssW, cssH);
         ctx.save();
-        ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+        ctx.font = "700 9px 'JetBrains Mono', monospace";
         ctx.textAlign = "center";
         const tag = cliffActive ? "p(zoo) SPILLWAY \u2192 DOOM" : "p(zoo) CLIFF ZONE (SAFE)";
         const tw = ctx.measureText(tag).width + 12;
@@ -581,15 +581,15 @@
         ctx.fillText(tag, midP.sx, midP.sy - 8.5);
         ctx.restore();
 
-        // Abundance Hysteresis Lock annotation when breached
+        // Abundance Hysteresis Lock annotation offset clear of trajectory path
         if (cliffActive) {
-          const lockUV = ternaryToUV(0.24, 0.24, 0.52);
-          const lockP = project3D(lockUV.u, lockUV.v, elevAt(0.24, 0.24, 0.52) + 0.03, cssW, cssH);
+          const lockUV = ternaryToUV(0.11, 0.36, 0.53);
+          const lockP = project3D(lockUV.u, lockUV.v, elevAt(0.11, 0.36, 0.53) + 0.03, cssW, cssH);
           ctx.save();
           ctx.font = "600 9px 'JetBrains Mono', monospace";
-          ctx.textAlign = "center";
+          ctx.textAlign = "left";
           ctx.fillStyle = "rgba(253, 164, 175, 0.92)";
-          ctx.fillText("Hysteresis Lock", lockP.sx, lockP.sy - 4);
+          ctx.fillText("Hysteresis Lock", lockP.sx + 4, lockP.sy - 2);
           ctx.restore();
         }
       }
@@ -861,25 +861,25 @@
       }
       ctx.restore();
 
-      // Compact p(zoo) Overlay HUD Pill in top-right whenever p(zoo) Overlay is ON
+      // Compact p(zoo) Overlay HUD Pill anchored in top-left open sky (never collides with p(ABUNDANCE) apex)
       if (zooOverlay && !hoveredId) {
         const badgeTxt = cliffActive
-          ? `p(zoo) BREACH \u00b7 C=${ratchet.capacity_c.toFixed(2)} (\u03c6=${Math.round(zooPhi * 100)}%)`
-          : `p(zoo) STANDBY \u00b7 C=${ratchet.capacity_c.toFixed(2)} > ${ratchet.c_bar.toFixed(2)}`;
+          ? `p(zoo) BREACH \u00b7 \u03c6=${Math.round(zooPhi * 100)}%`
+          : `p(zoo) SAFE \u00b7 C=${ratchet.capacity_c.toFixed(2)}`;
         ctx.save();
-        ctx.font = "700 10px 'JetBrains Mono', monospace";
-        const bw = ctx.measureText(badgeTxt).width + 16;
-        const bx = cssW - bw - 10;
+        ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+        const bw = ctx.measureText(badgeTxt).width + 14;
+        const bx = 8;
         ctx.fillStyle = cliffActive ? "rgba(34, 18, 6, 0.92)" : "rgba(10, 24, 28, 0.88)";
         ctx.strokeStyle = cliffActive ? "rgba(245, 158, 11, 0.78)" : "rgba(16, 185, 129, 0.55)";
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect(bx, 10, bw, 22, 5);
+        ctx.roundRect(bx, 8, bw, 20, 5);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = cliffActive ? "#fef08a" : "#6ee7b7";
         ctx.textAlign = "left";
-        ctx.fillText(badgeTxt, bx + 8, 24.5);
+        ctx.fillText(badgeTxt, bx + 7, 21);
         ctx.restore();
       }
 
@@ -1164,20 +1164,20 @@
     parts.push(`<text x="${vO.x - 4}" y="356" text-anchor="start" fill="#fda4af" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">p(ORWELL)</text>`);
     parts.push(`<text x="${vD.x + 4}" y="356" text-anchor="end" fill="#fcd34d" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">p(DOOM) WELL</text>`);
 
-    // Compact p(zoo) HUD chip in top-right of 2D SVG
+    // Compact p(zoo) HUD chip anchored top-left clear of p(ABUNDANCE) apex
     if (zooOverlay) {
       const chipTxt = cliffActive
-        ? `p(zoo) BREACH \u00b7 C=${ratchet.capacity_c.toFixed(2)} (\u03c6=${Math.round(zooPhi * 100)}%)`
-        : `p(zoo) STANDBY \u00b7 C=${ratchet.capacity_c.toFixed(2)} > ${ratchet.c_bar.toFixed(2)}`;
-      const cw = chipTxt.length * 6.3 + 16;
-      const cx = 452 - cw;
+        ? `p(zoo) BREACH \u00b7 \u03c6=${Math.round(zooPhi * 100)}%`
+        : `p(zoo) SAFE \u00b7 C=${ratchet.capacity_c.toFixed(2)}`;
+      const cw = chipTxt.length * 6.0 + 14;
+      const cx = 8;
       parts.push(
-        `<rect x="${cx.toFixed(1)}" y="8" width="${cw.toFixed(1)}" height="22" rx="5" fill="${
+        `<rect x="${cx}" y="8" width="${cw.toFixed(1)}" height="20" rx="5" fill="${
           cliffActive ? "rgba(34,18,6,0.92)" : "rgba(10,24,28,0.88)"
         }" stroke="${cliffActive ? "rgba(245,158,11,0.78)" : "rgba(16,185,129,0.55)"}" stroke-width="1" />`
       );
       parts.push(
-        `<text x="${(cx + 8).toFixed(1)}" y="22.5" fill="${cliffActive ? "#fef08a" : "#6ee7b7"}" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">${escapeHtml(chipTxt)}</text>`
+        `<text x="${cx + 7}" y="21" fill="${cliffActive ? "#fef08a" : "#6ee7b7"}" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">${escapeHtml(chipTxt)}</text>`
       );
     }
 

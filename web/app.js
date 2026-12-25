@@ -632,7 +632,7 @@
       els.capVal.classList.toggle("danger", belowBar);
     }
     if (els.capBarRef) {
-      els.capBarRef.textContent = `vs c\u0304 ${r.c_bar.toFixed(2)}`;
+      els.capBarRef.textContent = `/ ${r.c_bar.toFixed(2)}`;
     }
     if (els.capCliffZone) els.capCliffZone.style.width = `${barPct.toFixed(1)}%`;
     if (els.capThreshold) els.capThreshold.style.left = `${barPct.toFixed(1)}%`;
@@ -671,15 +671,15 @@
       els.capRatchetQuickBtn.className = "cap-status-btn";
       if (r.cliff_active) {
         els.capRatchetQuickBtn.classList.add("active");
-        els.capRatchetQuickBtn.textContent = `p(zoo) BREACH (\u03c6=${Math.round(r.phi_zoo * 100)}%)`;
+        els.capRatchetQuickBtn.textContent = `BREACH \u03c6=${Math.round(r.phi_zoo * 100)}%`;
       } else if (r.enabled) {
         els.capRatchetQuickBtn.classList.add("safe-on");
         els.capRatchetQuickBtn.textContent = "p(zoo) ON · Safe";
       } else if (belowBar) {
         els.capRatchetQuickBtn.classList.add("warn");
-        els.capRatchetQuickBtn.textContent = "Cliff Crossed · Enable p(zoo)";
+        els.capRatchetQuickBtn.textContent = "Cliff · Enable p(zoo)";
       } else {
-        els.capRatchetQuickBtn.textContent = "Safe Margin · p(zoo) OFF";
+        els.capRatchetQuickBtn.textContent = "Safe · p(zoo) OFF";
       }
       els.capRatchetQuickBtn.setAttribute("aria-pressed", r.enabled ? "true" : "false");
     }
@@ -1671,18 +1671,18 @@
     if (els.deltaA) els.deltaA.textContent = fmtDeltaPts(f.p_abundance, p0.p_abundance);
     if (els.cumO) {
       els.cumO.textContent = zooOffState
-        ? `${fmtDeltaPts(f.p_orwell, zooOffState.p_orwell)} via p(zoo) · Net ${fmtSigned(f.cumulative_w_o)}`
-        : `Net shift ${fmtSigned(f.cumulative_w_o)} · prior ${fmtPct(p0.p_orwell)}`;
+        ? `${fmtDeltaPts(f.p_orwell, zooOffState.p_orwell)} p(zoo) · W ${fmtSigned(f.cumulative_w_o, 2)}`
+        : `Net ${fmtSigned(f.cumulative_w_o, 2)} · prior ${fmtPct(p0.p_orwell)}`;
     }
     if (els.cumD) {
       els.cumD.textContent = zooOffState
-        ? `${fmtDeltaPts(f.p_doom, zooOffState.p_doom)} via p(zoo) · Net ${fmtSigned(f.cumulative_w_d)}`
-        : `Net shift ${fmtSigned(f.cumulative_w_d)} · prior ${fmtPct(p0.p_doom)}`;
+        ? `${fmtDeltaPts(f.p_doom, zooOffState.p_doom)} p(zoo) · W ${fmtSigned(f.cumulative_w_d, 2)}`
+        : `Net ${fmtSigned(f.cumulative_w_d, 2)} · prior ${fmtPct(p0.p_doom)}`;
     }
     if (els.cumA) {
       els.cumA.textContent = zooOffState
-        ? `${fmtDeltaPts(f.p_abundance, zooOffState.p_abundance)} via p(zoo) · Net ${fmtSigned(f.cumulative_w_a)}`
-        : `Net shift ${fmtSigned(f.cumulative_w_a)} · prior ${fmtPct(p0.p_abundance)}`;
+        ? `${fmtDeltaPts(f.p_abundance, zooOffState.p_abundance)} p(zoo) · W ${fmtSigned(f.cumulative_w_a, 2)}`
+        : `Net ${fmtSigned(f.cumulative_w_a, 2)} · prior ${fmtPct(p0.p_abundance)}`;
     }
     if (els.dominantBadge) {
       els.dominantBadge.textContent = r && r.cliff_active ? "p(zoo) Breach" : `Leaning ${f.dominant_pole}`;
@@ -2131,10 +2131,16 @@
     if (els.profilesNote) els.profilesNote.textContent = state.profilesNoteText;
 
     if (els.lensButtons) {
+      const shortLensLabel = (l) => {
+        if (l.id === "balanced") return "Balanced";
+        if (l.id === "sovereignty") return "Sovereignty";
+        if (l.id === "safety_first") return "Safety-First";
+        return l.name;
+      };
       els.lensButtons.innerHTML = state.lenses
         .map(
           (l) =>
-            `<button type="button" class="pill" data-lens="${escapeHtml(l.id)}">${escapeHtml(l.name)}</button>`
+            `<button type="button" class="pill" data-lens="${escapeHtml(l.id)}" title="${escapeHtml(l.name)}">${escapeHtml(shortLensLabel(l))}</button>`
         )
         .join("");
       els.lensButtons.querySelectorAll("[data-lens]").forEach((btn) => {
